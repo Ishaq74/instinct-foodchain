@@ -62,3 +62,32 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
 
   expect(browserErrors).toEqual([]);
 });
+
+test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  // The fake clock advances the real simulation without a 90-second wall-clock wait.
+  await page.clock.install();
+  await page.goto("/pilot.html");
+  await page.getByTestId("start-button").click();
+
+  await page.clock.runFor(100_000);
+
+  await expect(page.getByTestId("result-panel")).toBeVisible();
+  await expect(page.getByTestId("result-title")).toHaveText(
+    /La proie a gagné|Le prédateur a gagné/,
+  );
+  await expect(page.getByTestId("result-description")).not.toBeEmpty();
+
+  await page.getByTestId("menu-button").click();
+  await expect(page.getByTestId("pilot-menu")).toBeVisible();
+  await expect(page.getByTestId("pilot-hud")).toBeHidden();
+  await expect(page.getByTestId("result-panel")).toBeHidden();
+
+  await page.getByTestId("start-button").click();
+  await expect(page.getByTestId("pilot-menu")).toBeHidden();
+  await expect(page.getByTestId("pilot-hud")).toBeVisible();
+  await expect(page.getByTestId("pause-button")).toBeVisible();
+
+  expect(browserErrors).toEqual([]);
+});
