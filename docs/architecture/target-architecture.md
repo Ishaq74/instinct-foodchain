@@ -252,6 +252,22 @@ Le joueur peut incarner l'un ou l'autre camp ; l'orchestrateur vérifie que les 
 
 Cette fonction n'a pas de dépendance Client, DOM, Three.js ou horloge. Elle ne gère pas la création de partie, le statut running/paused/finished, la boucle à pas fixe, les entrées physiques, les sons ou le rendu. Ces responsabilités appartiennent respectivement à Application et Client. Elle est testée, mais reste non intégrée au prototype.
 
+### Cycle de vie Application réellement implémenté
+
+Le premier contrat Application est maintenant dans `src/application/match-lifecycle.ts`. Il reste volontairement distinct de `MatchState` : Core ne connaît pas les écrans ni la pause.
+
+Les phases sont un type discriminé :
+- `playing` contient un `MatchState` actif ;
+- `paused` conserve exactement le même `MatchState`, sans faire progresser ses timers ;
+- `finished` exige un `VictoryResult` non nul dans le match ;
+- `menu` ne contient aucune donnée de simulation.
+
+Les transitions sont explicites : `startMatch()`, `pauseMatch()`, `resumeMatch()`, `advancePlayingMatch()` et `returnToMenu()`. L'avancement n'accepte qu'un état `playing` ; il délègue à `advanceMatchState()` et passe automatiquement à `finished` quand Core déclare une victoire. Le Client reste responsable de la durée d'affichage du résultat puis appelle `returnToMenu()`.
+
+Le prototype confirme une pause liée à l'ouverture du panneau d'options : `G.over` arrête la simulation et le booléen `paused` permet de la reprendre à la fermeture. La fin de partie affiche d'abord le résultat, puis le wrapper historique revient au menu après un délai de deux secondes. Le nouveau modèle sépare ces cas sans reproduire le booléen ambigu `G.over`.
+
+La sélection du biome et des espèces, la génération du monde, le compte à rebours visuel avant le duel et la présentation des écrans restent côté Client. La boucle fixe n'est pas encore implémentée.
+
 ## 6. Arborescence progressive
 
 ~~~text
