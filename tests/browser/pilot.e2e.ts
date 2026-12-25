@@ -91,6 +91,22 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
   expect(browserErrors).toEqual([]);
 });
 
+test("legacy prototype preferences are imported into the pilot settings", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("instinct", JSON.stringify({ vol: 0.6, sens: 1.75, diff: 1.12 }));
+  });
+
+  await page.goto("/pilot.html");
+  await expect(page.getByTestId("audio-volume")).toHaveValue("60");
+  await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1.75");
+  await expect(page.getByTestId("difficulty")).toHaveValue("hard");
+  await expect.poll(() => page.evaluate(() => ({
+    volume: localStorage.getItem("instinct.client.audio.volume"),
+    sensitivity: localStorage.getItem("instinct.client.camera.sensitivity"),
+    difficulty: localStorage.getItem("instinct.client.ai.difficulty"),
+  }))).toEqual({ volume: "0.6", sensitivity: "1.75", difficulty: "hard" });
+});
+
 test("the selected savanna species are used by the active match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
