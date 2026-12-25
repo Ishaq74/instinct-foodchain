@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Modèles distincts pour les quatre espèces actuellement sélectionnables de la savane ; les sept silhouettes historiques disponibles dans le prototype sont portées dans la factory Client, avec locomotion des membres, battement des ailes et bond du lapin. Les espèces des autres biomes ne sont pas encore sélectionnables dans le pilote. |
 | Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche des modèles, pose d'impact et caméra orbitale/secouée ; parité complète non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche, pose d'impact et caméra orbitale/secouée ; audio synthétisé branché aux actions, cris, flair, impact, proximité et résultats ; parité complète non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -54,7 +54,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Modèles : `create-animal-model.ts` reconstruit les silhouettes historiques de la lionne, du guépard, de la gazelle, du zèbre, du faucon, du renard et du lapin. Le pilote instancie les modèles de la gazelle, du zèbre, de la lionne ou du guépard selon la sélection ; la marche/course, les ailes du faucon et le bond du lapin sont animés côté Client.
 - Biomes : prairie, forêt et désert non reconstruits.
 - Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules de présentation ; les sons d'impact et les autres effets audio restent à migrer.
-- Audio : système historique non migré intégralement.
+- Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Les réglages de volume, les préférences audio et une validation d'écoute sur appareils réels restent à faire.
 - Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
 
@@ -62,19 +62,19 @@ Les fonctions annoncées dans le README sont une vision produit, pas une preuve 
 
 ## 6. Validation
 
-Le développeur a confirmé localement, après récupération du commit `b9a04b42abbc2ff22c5a03ec4bdfdc169a8a421f` (25 décembre 2026), les résultats suivants :
+Le développeur a confirmé localement, après récupération du commit `acb586cd57a8b7095224ecd8318d4aa2fe4663e6` (25 décembre 2026), les résultats suivants :
 - `pnpm exec tsc --noEmit` : aucune erreur TypeScript ;
-- `pnpm test` : 32 fichiers et 231 tests réussis ;
+- `pnpm test` : 36 fichiers et 248 tests réussis ;
 - `pnpm test:e2e` : 7 scénarios sur 7 réussis, dont la fin de partie, le retour au menu et le démarrage d'une nouvelle partie ;
 - `pnpm build` : réussi.
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents à cette date. Le lot des modèles animaux spécifiques (factory des sept silhouettes historiques, intégration des quatre espèces de savane sélectionnables et tests dédiés), puis le lot du flair directionnel à 14 particules, ont été validés localement par le développeur. Le lot de l'introduction cinématique de confrontation est publié et reste à valider localement avec les commandes ci-dessus. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date, y compris les modèles animaux spécifiques, le flair directionnel et l'introduction cinématique de confrontation. Le lot audio décrit dans ce document est postérieur à ce commit et reste à valider localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
-1. Vérifier visuellement les modèles d'espèces, le flair directionnel et l'introduction cinématique migrés ; poursuivre ensuite la migration du système audio.
+1. Valider localement le lot audio, puis écouter et vérifier les sons sur navigateur et appareil tactile ; les réglages de volume restent à migrer.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
