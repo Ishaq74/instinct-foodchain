@@ -652,6 +652,8 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
+  savannaMotes.geometry.dispose();
+  savannaMotes.material.dispose();
   renderer.dispose();
 });
 
