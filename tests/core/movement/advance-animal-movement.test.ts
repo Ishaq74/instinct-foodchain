@@ -10,6 +10,7 @@ const animal: AnimalMovementState = {
   speed: 0,
   stamina: 50,
   actionCooldownSeconds: 0,
+  cryCooldownSeconds: 0,
   frozenRemainingSeconds: 0,
   dashRemainingSeconds: 0,
   velocityX: 0,
@@ -148,11 +149,12 @@ describe("advanceAnimalMovement", () => {
     expect(result.animal.speed).toBe(5);
   });
 
-  it("decrements cooldown and freeze timers before applying movement", () => {
+  it("decrements action, cry, and freeze cooldowns before applying movement", () => {
     const result = advanceAnimalMovement({
       animal: {
         ...animal,
         actionCooldownSeconds: 0.2,
+        cryCooldownSeconds: 0.1,
         frozenRemainingSeconds: 0.2,
       },
       definition: groundPredator,
@@ -162,6 +164,7 @@ describe("advanceAnimalMovement", () => {
     });
 
     expect(result.animal.actionCooldownSeconds).toBe(0);
+    expect(result.animal.cryCooldownSeconds).toBe(0);
     expect(result.animal.frozenRemainingSeconds).toBe(0);
     expect(result.animal.z).toBe(1);
   });
