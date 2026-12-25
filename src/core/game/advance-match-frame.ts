@@ -9,13 +9,17 @@ import { applyCry } from "@/core/game/apply-cry";
 import { advanceMatchTimers } from "@/core/game/advance-match-timers";
 import { evaluateVictory } from "@/core/game/evaluate-victory";
 import type { VictoryResult } from "@/core/game/evaluate-victory";
+import type { ActionInitializationResult } from "@/core/movement/initialize-action";
+
+export type MatchAnimalFrameResult<T extends AiControlledAnimal> =
+  Omit<T, keyof AiControlledAnimal> & AiControlledAnimal;
 
 export interface AdvanceMatchFrameInput<
   TPlayer extends AiControlledAnimal,
   TAi extends AiControlledAnimal,
 > {
-  readonly player: TPlayer;
-  readonly ai: TAi;
+  readonly player: MatchAnimalFrameResult<TPlayer>;
+  readonly ai: MatchAnimalFrameResult<TAi>;
   readonly playerDefinition: AnimalDefinition;
   readonly aiDefinition: AnimalDefinition;
   readonly playerMovement: AnimalMovementCommand;
@@ -41,8 +45,8 @@ export interface AdvanceMatchFrameResult<
   readonly remainingTime: number;
   readonly predatorHunger: number;
   readonly flairSeconds: number;
-  readonly playerAction: ReturnType<typeof advanceAnimalFrame>["action"];
-  readonly aiAction: ReturnType<typeof advanceAnimalAiFrame>["action"];
+  readonly playerAction: ActionInitializationResult | null;
+  readonly aiAction: ActionInitializationResult | null;
   readonly cryEmitted: boolean;
   readonly manualFlairActivated: boolean;
   readonly playerPredatorDashPenaltyApplied: boolean;
@@ -172,8 +176,8 @@ export function advanceMatchFrame<
   });
 
   return {
-    player: { ...player, ...playerFrame.animal } as TPlayer,
-    ai: { ...ai, ...aiFrame.animal } as TAi,
+    player: { ...player, ...playerFrame.animal },
+    ai: { ...ai, ...aiFrame.animal },
     remainingTime: timers.remainingTime,
     predatorHunger: timers.predatorHunger,
     flairSeconds: timers.flairSeconds,
