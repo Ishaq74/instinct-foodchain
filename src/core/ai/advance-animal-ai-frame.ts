@@ -35,13 +35,7 @@ export interface AnimalAiFrameInput<T extends AiControlledAnimal> {
 }
 
 export interface AnimalAiFrameResult<T extends AiControlledAnimal> {
-  readonly animal: Omit<
-    T,
-    "knownTarget" | keyof AnimalMovementState
-  > &
-    AnimalMovementState & {
-      readonly knownTarget: KnownTargetPosition | null;
-    };
+  readonly animal: T;
   readonly hunger: number;
   readonly action: ActionInitializationResult | null;
   readonly predatorDashPenaltyApplied: boolean;
@@ -117,7 +111,9 @@ export function advanceAnimalAiFrame<T extends AiControlledAnimal>(
   });
 
   return {
-    animal: frame.animal,
+    // advanceAnimalFrame preserves caller-owned fields at runtime; spreading
+    // over the original generic value keeps those fields visible to TypeScript.
+    animal: { ...animal, ...frame.animal },
     hunger: frame.hunger,
     action: frame.action,
     predatorDashPenaltyApplied: frame.predatorDashPenaltyApplied,
