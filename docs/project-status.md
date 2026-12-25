@@ -43,7 +43,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers, état initial, avancement d'état et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
-| Tests navigateur | 5 scénarios implémentés, validation partielle | Playwright couvre le chargement du pilote, le canvas WebGL, la pause/reprise par bouton et Échap, la fin de partie, le retour au menu et le redémarrage. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. Les sélecteurs reposent sur `data-test` et les scénarios WebGL sont sérialisés (`workers: 1`). Le scénario maintient la gazelle en course avec les entrées clavier jusqu'à une fin de partie réelle. Il accepte les deux issues valides (capture par le prédateur ou victoire de la proie), vérifie le texte correspondant, puis le retour au menu et le redémarrage. |
+| Tests navigateur | 5 scénarios implémentés et validés localement | Playwright couvre le chargement du pilote, le canvas WebGL, la pause/reprise par bouton et Échap, la fin de partie, le retour au menu et le redémarrage. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. Les sélecteurs reposent sur `data-test` et les scénarios WebGL sont sérialisés (`workers: 1`). Le scénario maintient la gazelle en course avec les entrées clavier jusqu'à une fin de partie réelle. Il accepte les deux issues valides (capture par le prédateur ou victoire de la proie), vérifie le texte correspondant, puis le retour au menu et le redémarrage. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
 
@@ -74,7 +74,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Pilote navigateur en cours de validation
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Le développeur a confirmé son fonctionnement manuel. Quatre scénarios Playwright couvrent maintenant le chargement, la pause/reprise, la fin de partie et le redémarrage ; les trois premiers ont été validés localement, le scénario de fin/retour/redémarrage vient d'être ajouté et doit être validé localement.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Son fonctionnement manuel a été confirmé. Cinq scénarios Playwright sont validés localement : chargement et canvas WebGL sans erreur navigateur, pause/reprise par bouton, pause/reprise par Échap, déplacement clavier vers le refuge, puis fin de partie réelle avec retour au menu et redémarrage. La dernière validation locale confirme aussi TypeScript, les 207 tests Vitest et le build de production.
 
 ## 6. Environnement et validation locale
 
@@ -98,18 +98,18 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 
 ### Adaptateur de frame Client
 
-- État : intégré au pilote isolé ; tests unitaires existants, nouvelle validation locale à faire.
+- État : intégré au pilote isolé ; tests unitaires et validation navigateur locale confirmés.
 - Fichier : `src/client/advance-client-match-frame.ts`.
 - Responsabilité : relier l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`.
 - Limite : aucune dépendance au DOM ou à Three.js ; le pilote navigateur reste un adaptateur séparé.
 
 
-| Collecte clavier Client | Branchée au pilote isolé ; nouvelle validation locale à faire | `src/client/keyboard-match-input.ts` traduit W/A/S/D, Z/Q/S/D et les flèches en commandes maintenues, et conserve les commandes ponctuelles jusqu'à confirmation de consommation. `src/client/pilot.ts` relaie les événements DOM et traite séparément le changement de caméra. |
+| Collecte clavier Client | Branchée et validée localement | `src/client/keyboard-match-input.ts` traduit W/A/S/D, Z/Q/S/D et les flèches en commandes maintenues, et conserve les commandes ponctuelles jusqu'à confirmation de consommation. `src/client/pilot.ts` relaie les événements DOM et traite séparément le changement de caméra. |
 
 
-| Pilote navigateur isolé | Implémenté, validation navigateur en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
+| Pilote navigateur isolé | Implémenté et validé localement | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
 
-| Typage Three.js du Client | Correctif en cours | `@types/three` est une dépendance de développement alignée sur Three.js `0.188.0`. Elle fournit les déclarations TypeScript manquantes sans ajouter de code au bundle navigateur. Le lockfile pnpm doit être régénéré avec `pnpm install`. |
+| Typage Three.js du Client | Corrigé et validé localement | `@types/three` est une dépendance de développement alignée sur Three.js `0.188.0`. Elle fournit les déclarations TypeScript manquantes sans ajouter de code au bundle navigateur. Le lockfile pnpm doit être régénéré avec `pnpm install`. |
 
 
 ### Tests navigateur Playwright
@@ -119,4 +119,4 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 - Scénarios : `tests/browser/pilot.e2e.ts` (chargement, pause/reprise, Échap, fin/retour menu/redémarrage).
 - Exécution locale : Chrome stable doit être installé ; lancer `pnpm test:e2e`. Playwright utilise Chrome localement pour éviter un téléchargement séparé du navigateur. En CI, installer Chromium avec `pnpm exec playwright install --with-deps chromium` avant l'exécution.
 - Les fichiers `.e2e.ts` ne correspondent pas au motif de découverte Vitest ; les tests unitaires restent exécutés séparément avec `pnpm test`.
-- État : quatre scénarios E2E ont été ajoutés ; le développeur a confirmé localement les trois premiers après correction de la favicon. Le nouveau scénario fin/retour/redémarrage doit encore être exécuté localement.
+- État : cinq scénarios E2E passent localement avec Chrome stable et un worker. Les sélecteurs utilisent `data-test`. La dernière exécution confirme également `pnpm exec tsc --noEmit`, 28 fichiers / 207 tests Vitest et `pnpm build`. Le build signale un chunk pilote de 566,65 kB (141,57 kB gzip) ; optimisation à traiter après profilage, sans masquer l'avertissement.
