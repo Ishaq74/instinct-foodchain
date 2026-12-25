@@ -203,6 +203,14 @@ Règles rapportées :
 
 Le seuil de course est strictement st > 1. Le ralentissement est lié au seuil st < 5.
 
+#### Extraction du calcul continu
+
+Le module `src/core/movement/calculate-stamina.ts` isole la variation continue d'endurance. Il reçoit l'endurance courante, le drain propre à l'espèce, l'état de course, l'intention de déplacement et le delta temporel. Il retourne une endurance bornée entre 0 et 100.
+
+L'ordre des règles est conservé : la course applique le drain ; sinon, une intention de déplacement récupère 6 par seconde ; sans intention de déplacement, la récupération est de 14 par seconde. La fonction ne décide pas elle-même si l'animal court : cette décision appartient à l'orchestration du mouvement.
+
+Le coût supplémentaire de 18 après un dash raté reste un effet distinct, appliqué par le code appelant avant la variation continue de la frame. Cette fonction est pure, testée et pas encore intégrée au prototype.
+
 ### Vol
 
 - Les animaux avec fly démarrent à y = 14.
