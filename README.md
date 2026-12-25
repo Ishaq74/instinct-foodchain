@@ -1,5 +1,9 @@
 # Instinct: Food Chain Arena
 
+> **Documentation technique et mémoire du projet : [consulter le dossier docs/](docs/README.md).**
+>
+> Les audits, les règles de gameplay observées, l'architecture cible, le registre des décisions et le plan de validation y sont conservés. Le README ci-dessous décrit la vision produit ; il ne constitue pas une preuve que chaque fonctionnalité est déjà implémentée.
+
 ## Le cœur du jeu
 
 - Matchs en ligne asymétriques : un joueur prédateur contre un ou plusieurs joueurs proies.
