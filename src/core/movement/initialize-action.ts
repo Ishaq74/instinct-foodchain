@@ -26,17 +26,36 @@ export type ActionInitializationResult =
   | GroundPredatorDash
   | PreyDodge;
 
-export interface ActionInitializationInput {
+interface ActionInputBase {
   readonly stamina: number;
   readonly cooldown: number;
-  readonly isPredator: boolean;
-  readonly isFlying: boolean;
+}
+
+export interface FlyingPredatorActionInput extends ActionInputBase {
+  readonly isPredator: true;
+  readonly isFlying: true;
   readonly directionX: number;
   readonly directionY: number;
   readonly directionZ: number;
+}
+
+export interface GroundPredatorActionInput extends ActionInputBase {
+  readonly isPredator: true;
+  readonly isFlying: false;
+  readonly directionX: number;
+  readonly directionZ: number;
+}
+
+export interface PreyActionInput extends ActionInputBase {
+  readonly isPredator: false;
   readonly heading: number;
   readonly dodgeSide: DodgeSide;
 }
+
+export type ActionInitializationInput =
+  | FlyingPredatorActionInput
+  | GroundPredatorActionInput
+  | PreyActionInput;
 
 const ACTION_STAMINA_COST = 15;
 const ACTION_COOLDOWN_SECONDS = 1.5;
@@ -55,7 +74,7 @@ const PREY_DODGE_SPEED = 15;
 export function initializeAction(
   input: ActionInitializationInput,
 ): ActionInitializationResult | null {
-  const { stamina, cooldown, isPredator, isFlying } = input;
+  const { stamina, cooldown } = input;
 
   if (cooldown || stamina < ACTION_STAMINA_COST) {
     return null;
@@ -66,7 +85,7 @@ export function initializeAction(
     cooldownAfter: ACTION_COOLDOWN_SECONDS,
   };
 
-  if (isPredator && isFlying) {
+  if (input.isPredator && input.isFlying) {
     return {
       ...shared,
       kind: "flying-predator-dash",
@@ -78,7 +97,7 @@ export function initializeAction(
     };
   }
 
-  if (isPredator) {
+  if (input.isPredator) {
     const horizontalLength =
       Math.hypot(input.directionX, input.directionZ) || 1;
 
