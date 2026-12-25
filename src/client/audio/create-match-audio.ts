@@ -25,6 +25,7 @@ export interface MatchAudio {
   playAction(action: ActionInitializationResult | null): void;
   playCry(role: "predator" | "prey"): void;
   playManualFlair(): void;
+  playClashImpact(): void;
   playVictory(playerWon: boolean): void;
   update(deltaSeconds: number, frame: MatchAudioFrame): void;
   dispose(): void;
@@ -142,6 +143,11 @@ export function createMatchAudio(
 
     playManualFlair(): void {
       play(2500, 0.4, 0.15, true);
+    },
+
+    playClashImpact(): void {
+      play(90, 1.2, 0.6);
+      play(500, 0.5, 0.5, true);
     },
 
     playVictory(playerWon): void {
