@@ -79,3 +79,9 @@ Les résultats doivent être consignés depuis le terminal de développement ; l
 - `decide-animal-behavior.ts` normalise la composante verticale à `0` lorsque l'animal est au sol, au lieu de produire JavaScript `-0`. Le test de caractérisation existant compare déjà cette direction exacte.
 
 Ces corrections sont publiées, mais ne sont pas considérées comme validées tant que TypeScript, Vitest et le build n'ont pas été relancés localement.
+
+## 8. Correction de typage complémentaire en attente de validation
+
+Le contrat générique de `advanceAnimalFrame()` a été simplifié : l'application d'une action travaille sur le contrat explicite `AnimalMovementState`, puis le résultat de simulation est fusionné sur l'objet animal d'origine. Cela sépare les champs de simulation mutables des propriétés métier supplémentaires et évite de composer deux transformations génériques `Omit` incompatibles.
+
+Cette correction est publiée, mais doit encore être vérifiée localement avec TypeScript, Vitest et le build.
