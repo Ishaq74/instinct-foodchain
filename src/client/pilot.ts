@@ -322,14 +322,17 @@ function updateHud(): void {
     },
     match.concealmentZones,
   );
-  const refugeDistance = Math.round(
-    Math.hypot(player.x - match.refuge.x, player.z - match.refuge.z),
+  const exactRefugeDistance = Math.hypot(
+    player.x - match.refuge.x,
+    player.z - match.refuge.z,
   );
+  const displayedRefugeDistance = Math.round(exactRefugeDistance);
 
   staminaBar.style.width = `${player.stamina}%`;
   hungerBar.style.width = `${Math.min(100, match.predatorHunger)}%`;
+  statusText.dataset.refugeDistance = exactRefugeDistance.toString();
   statusText.textContent =
-    `${Math.ceil(match.remainingTime)} s · refuge : ${refugeDistance} m` +
+    `${Math.ceil(match.remainingTime)} s · refuge : ${displayedRefugeDistance} m` +
     (hidden ? " · cachée dans les herbes" : "");
 }
 
