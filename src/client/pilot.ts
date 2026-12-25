@@ -628,7 +628,14 @@ renderer.domElement.addEventListener("pointerdown", (event: PointerEvent) => {
   if (event.isTrusted) renderer.domElement.setPointerCapture(event.pointerId);
 });
 
-renderer.domElement.addEventListener("click", () => {
+renderer.domElement.addEventListener("click", (event: MouseEvent) => {
+  if (
+    event instanceof PointerEvent &&
+    event.pointerType !== "mouse"
+  ) {
+    return;
+  }
+
   if (
     applicationState.status === "playing" &&
     document.pointerLockElement !== renderer.domElement
