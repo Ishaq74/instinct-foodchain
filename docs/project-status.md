@@ -18,10 +18,11 @@ Dernière mise à jour : 25 décembre 2026.
 | Vision produit | Documentée | README racine décrit l'ambition et les fonctionnalités visées. |
 | Prototype de référence | Sauvegardé | Parcours manuel rapporté : menu, sélection, démarrage, contrôles, pause, fin et retour menu. |
 | Stack TypeScript / Vite | En place | Node.js 26, pnpm 10, TypeScript strict, Vite et Three.js installés. |
-| Tests unitaires | En place | Vitest configuré ; catalogue animal et première primitive Core testés. |
+| Tests unitaires | En place | Vitest configuré ; catalogue animal et primitives Core testés. |
 | Catalogue animal | Extrait | 14 espèces réparties dans quatre fichiers de biome, avec types et tests. |
-| Première règle Core | Extraite | Distance horizontale XZ isolée dans `src/core/math/horizontal-distance.ts`, sans dépendance navigateur ou Three.js. |
-| Extraction du gameplay | En cours | Une primitive géométrique est extraite ; les systèmes de déplacement, perception et victoire restent dans le prototype. |
+| Géométrie Core | Extraite | Distance horizontale XZ dans `src/core/math/horizontal-distance.ts`. |
+| Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
+| Extraction du gameplay | En cours | Distance et camouflage sont isolés ; perception complète, déplacement et victoire restent dans le prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -49,7 +50,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Continuer l'extraction par règles simples et caractérisables. Après la distance horizontale, traiter le camouflage en conservant ses comparaisons strictes et ses cas limites, puis la perception. Ne pas déplacer `move()` ou `update()` en bloc.
+Après validation du camouflage, extraire la perception complète en réutilisant `horizontalDistance` et `isHidden`. Caractériser séparément les trois canaux historiques : vue, mouvement et direction du vent, y compris les comparaisons strictes et le cas de distance nulle. Ne pas déplacer `move()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
