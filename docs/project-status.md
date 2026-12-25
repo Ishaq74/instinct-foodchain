@@ -70,7 +70,7 @@ Le développeur a confirmé localement, après récupération du commit `acb586c
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents à cette date, y compris les modèles animaux spécifiques, le flair directionnel et l'introduction cinématique de confrontation. Le lot audio décrit dans ce document est postérieur à ce commit et reste à valider localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date, y compris les modèles animaux spécifiques, le flair directionnel et l'introduction cinématique de confrontation. Le développeur a ensuite confirmé que toutes les vérifications locales étaient vertes après le commit `6ff1c631b53d7f9ce6c86afb4a0828afde3a4639`, qui ajoute le contrôle de volume audio. Le lot suivant — sensibilité caméra, difficulté IA et import des anciennes préférences — est postérieur à cette validation et reste à vérifier localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
