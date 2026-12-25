@@ -42,15 +42,16 @@ export class KeyboardMatchInput {
       return false;
     }
 
+    if (code === "Space" && this.pendingAction === undefined && createAction === undefined) {
+      throw new Error("A Space press requires an action factory.");
+    }
+
     this.pressedKeys.add(code);
 
     switch (code) {
       case "Space":
         if (this.pendingAction === undefined) {
-          if (createAction === undefined) {
-            throw new Error("A Space press requires an action factory.");
-          }
-          this.pendingAction = createAction();
+          this.pendingAction = createAction!();
         }
         break;
       case "KeyE":
