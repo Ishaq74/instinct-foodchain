@@ -381,6 +381,7 @@ function updateHud(): void {
   staminaBar.style.width = `${player.stamina}%`;
   hungerBar.style.width = `${Math.min(100, match.predatorHunger)}%`;
   statusText.dataset.refugeDistance = exactRefugeDistance.toString();
+  statusText.dataset.flairActive = String(match.flairSeconds > 0);
   statusText.textContent =
     `${Math.ceil(match.remainingTime)} s · refuge : ${displayedRefugeDistance} m` +
     (hidden ? " · cachée dans les herbes" : "");
