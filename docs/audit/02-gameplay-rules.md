@@ -308,6 +308,9 @@ Le module `src/core/game/advance-match-frame.ts` relie les extractions précéde
 
 Le module accepte le joueur dans l'un ou l'autre camp. Il vérifie que les deux définitions représentent des rôles opposés et refuse un delta nul ou négatif, car le calcul de vitesse par frame nécessite un delta strictement positif.
 
+
+Dans le prototype, `act()` est appelé juste avant `cry()`. Dans cet orchestrateur, les effets du cri sont préparés avant l'appel à `advanceAnimalFrame()`, qui initialise l'action et avance ensuite le joueur. Cet ordre interne est équivalent pour les règles actuelles : l'action modifie endurance, cooldown d'action et dash ; le cri modifie cooldown de cri, mémoire adverse, gel et flair. Ces champs ne se recouvrent pas et aucune des deux opérations ne lit les champs modifiés par l'autre. Si une future capacité crée une dépendance entre ces effets, il faudra séparer explicitement la préparation de l'action de son avancement.
+
 Le résultat retourne les deux états, les timers, les actions initialisées, l'émission effective du cri, l'activation du flair manuel, les pénalités de dash prédateur et le résultat éventuel de victoire. Les sons, messages, animations, entrées clavier et transitions de partie restent à l'extérieur.
 
 La source aléatoire de l'IA reste injectée. L'orchestrateur ne possède pas la boucle de temps, ne choisit pas le pas fixe, ne gère pas la pause et ne crée pas l'état initial. Cette fonction est pure du point de vue des dépendances externes, testée et non intégrée au prototype.
