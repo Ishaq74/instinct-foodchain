@@ -43,7 +43,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers, état initial, avancement d'état et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
-| Tests navigateur | Configurés, exécution locale en attente | Playwright couvre le chargement du pilote, le canvas WebGL, le démarrage, la pause/reprise et les erreurs navigateur. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. Les sélecteurs reposent sur `data-test`, les scénarios WebGL sont sérialisés (`workers: 1`) et l'horloge navigateur est figée pour tester les transitions UI sans course contre l'IA. |
+| Tests navigateur | Configurés, exécution locale en attente | Playwright couvre le chargement du pilote, le canvas WebGL, le démarrage, la pause/reprise et les erreurs navigateur. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. Les sélecteurs reposent sur `data-test` et les scénarios WebGL sont sérialisés (`workers: 1`). Les interactions restent de vrais clics/clavier ; le test du bouton Pause clique immédiatement après le démarrage pour limiter la course avec l'IA. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
 
@@ -82,7 +82,6 @@ Les commandes locales doivent être exécutées après récupération du dernier
 - `pnpm exec tsc --noEmit`
 - `pnpm test`
 - `pnpm build`
-- `pnpm exec playwright install chromium` (première installation du navigateur de test)
 - `pnpm test:e2e`
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
@@ -118,6 +117,6 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 - Dépendance de développement : `@playwright/test` (pas de code ajouté au bundle du jeu).
 - Configuration : `playwright.config.ts`, serveur Vite lancé automatiquement sur `127.0.0.1:4173`.
 - Scénarios : `tests/browser/pilot.e2e.ts`.
-- Exécution locale : Chrome stable doit être installé ; lancer `pnpm test:e2e`. Playwright utilise Chrome localement pour éviter un téléchargement séparé du navigateur. En CI, utiliser Chromium géré par Playwright après installation des navigateurs.
+- Exécution locale : Chrome stable doit être installé ; lancer `pnpm test:e2e`. Playwright utilise Chrome localement pour éviter un téléchargement séparé du navigateur. En CI, installer Chromium avec `pnpm exec playwright install --with-deps chromium` avant l'exécution.
 - Les fichiers `.e2e.ts` ne correspondent pas au motif de découverte Vitest ; les tests unitaires restent exécutés séparément avec `pnpm test`.
 - État : configuration poussée ; Chrome et Edge sont présents sur le poste du développeur. La configuration locale utilise Chrome installé ; exécution E2E à confirmer.
