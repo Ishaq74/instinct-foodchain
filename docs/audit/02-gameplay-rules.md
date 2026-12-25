@@ -371,6 +371,24 @@ Le calcul ne modifie aucun état, n'exécute ni `act()` ni `move()`, et ne conna
 
 Cette extraction ne couvre pas encore l'intégration complète dans l'IA : elle est pure, testée et non branchée au prototype.
 
+### Orchestration d'une frame IA
+
+Le module `src/core/ai/advance-animal-ai-frame.ts` relie désormais la décision déterministe à l'exécution d'une frame, sans déplacer `think()` en bloc.
+
+Ordre reproduit :
+1. calcul de la décision et mise à jour de la mémoire connue ;
+2. si une occasion d'action existe, un tirage compare la valeur aléatoire au seuil `dt * 2` (attaque) ou `dt * 5` (esquive) ;
+3. pour une esquive réussie au tirage, le cooldown et l'endurance sont vérifiés avant le second tirage qui choisit le côté ;
+4. l'action acceptée est transmise à `advanceAnimalFrame()`, qui l'initialise avant le déplacement de la même frame.
+
+Conséquences vérifiées par tests :
+- aucun tirage aléatoire lorsqu'aucune occasion d'action n'existe ;
+- une seule valeur aléatoire pour une tentative d'attaque, même si l'action est ensuite refusée par son cooldown ou son endurance ;
+- une tentative d'esquive consomme d'abord le tirage de probabilité ; le tirage du côté n'a lieu que si le cooldown est nul et l'endurance au moins égale à 15 ;
+- l'état de mémoire retourné par la décision est conservé sur l'animal avancé.
+
+La source aléatoire est injectée par l'appelant. Le Core ne dépend donc ni de `Math.random()` ni d'un singleton global, ce qui rend l'ordre des tirages observable et testable. Audio, messages et présentation restent hors de ce module. Cette orchestration est extraite et testée, mais pas encore branchée au prototype.
+
 ## 8. Capacités par espèce : description vs code
 
 | Espèce | Description / intention | Comportement spécifique confirmé |
