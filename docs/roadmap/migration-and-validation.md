@@ -224,7 +224,7 @@ Création partie, enchaînement systèmes, commandes joueur + IA, fin et statut,
 ### Navigateur (Playwright)
 Chargement, menu et sélection, démarrage, déplacement clavier/tactile, options et pause, fin et retour menu, absence d'erreur console, rendu de base. Le pilote isolé couvre actuellement le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le déplacement clavier/tactile et les options restent à couvrir.
 
-Le pilote isolé dispose de scénarios Playwright pour le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le scénario de fin utilise les entrées clavier pour conduire réellement la gazelle jusqu'au refuge et déclencher la condition de victoire Core. Les tests navigateur ne remplacent pas les tests unitaires Core.
+Le pilote isolé dispose de scénarios Playwright pour le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le scénario de fin utilise les entrées clavier dans la simulation réelle jusqu'à une issue terminale. Comme l'IA peut capturer la gazelle avant qu'elle atteigne le refuge, le test accepte et vérifie les deux issues valides au lieu de supposer une victoire déterministe de la proie. Les tests navigateur ne remplacent pas les tests unitaires Core.
 
 ## 5. Validation visuelle et fonctionnelle
 
