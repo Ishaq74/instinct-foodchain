@@ -105,6 +105,7 @@ let aiModel: AnimalModel | null = null;
 
 let flairTrail: FlairTrail | null = null;
 let clashIntro: ClashIntro | null = null;
+let clashImpactPlayed = false;
 let pendingMatch: ReturnType<typeof createPilotMatch> | null = null;
 
 const keyboard = new KeyboardMatchInput();
@@ -218,6 +219,7 @@ function startPilot(): void {
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
   clashAiName.textContent = speciesName(match.aiDefinition.id);
+  clashImpactPlayed = false;
   clashIntro = createClashIntro(
     performance.now(),
     playerModel,
@@ -444,6 +446,10 @@ function animate(timestamp: number): void {
   );
 
   if (clashIntro !== null) {
+    if (!clashImpactPlayed && timestamp - clashIntro.startedAtMilliseconds > 1800) {
+      matchAudio.playClashImpact();
+      clashImpactPlayed = true;
+    }
     const completed = updateClashIntro(
       clashIntro,
       timestamp,
@@ -457,6 +463,7 @@ function animate(timestamp: number): void {
       applicationState = startMatch({ status: "menu" }, pendingMatch);
       pendingMatch = null;
       clashIntro = null;
+      clashImpactPlayed = false;
       clashIntroElement.hidden = true;
       lastFrameTimestamp = null;
       showMessage("Échappez au prédateur et rejoignez le refuge lumineux.");
