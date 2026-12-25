@@ -295,6 +295,23 @@ Cette fonction ne déclenche pas la touche F, ne traite pas le cri et n'évalue 
 
 Le module est pur, couvert par des tests de caractérisation et non intégré au prototype. Le rendu de la piste, l'indicateur directionnel et le son restent côté Client.
 
+
+### Orchestration d'une frame complète
+
+Le module `src/core/game/advance-match-frame.ts` relie les extractions précédentes pour reproduire l'ordre logique observé dans `update(dt)` :
+
+1. appliquer les effets du cri demandé par le joueur ; si F est également demandé, fixer ensuite le flair à exactement 3 secondes ;
+2. avancer le joueur avec son action éventuelle, puis son déplacement ;
+3. décider et avancer l'IA en lui transmettant l'état du joueur **après** son déplacement ;
+4. faire progresser le temps, la faim et le flair ;
+5. évaluer les conditions de victoire avec les valeurs et positions mises à jour.
+
+Le module accepte le joueur dans l'un ou l'autre camp. Il vérifie que les deux définitions représentent des rôles opposés et refuse un delta nul ou négatif, car le calcul de vitesse par frame nécessite un delta strictement positif.
+
+Le résultat retourne les deux états, les timers, les actions initialisées, l'émission effective du cri, l'activation du flair manuel, les pénalités de dash prédateur et le résultat éventuel de victoire. Les sons, messages, animations, entrées clavier et transitions de partie restent à l'extérieur.
+
+La source aléatoire de l'IA reste injectée. L'orchestrateur ne possède pas la boucle de temps, ne choisit pas le pas fixe, ne gère pas la pause et ne crée pas l'état initial. Cette fonction est pure du point de vue des dépendances externes, testée et non intégrée au prototype.
+
 ## 5. Attaque et esquive : act()
 
 Règles observées dans le prototype :
