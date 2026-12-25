@@ -59,7 +59,6 @@ D ne représente pas seul tout le catalogue : R_ conserve plusieurs choix par bi
 | cc | Cooldown du cri (8 secondes), décrémenté dans `move()` |
 | dash | Durée restante du dash |
 | froze | Durée restante du gel |
-| cc | Cooldown du cri |
 | sp | Vitesse courante |
 | ph | Phase d'animation |
 | known | Dernière position connue de l'adversaire et âge |
