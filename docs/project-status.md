@@ -43,7 +43,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers, état initial, avancement d'état et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
-| Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
+| Tests navigateur | Configurés, exécution locale en attente | Playwright couvre le chargement du pilote, le canvas WebGL, le démarrage, la pause/reprise et les erreurs JavaScript. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
 
@@ -74,7 +74,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Pilote navigateur en cours de validation
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche désormais le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. La prochaine étape est sa validation locale et manuelle dans un navigateur, pas le remplacement du prototype historique.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Le développeur a confirmé son fonctionnement manuel. Des scénarios Playwright sont ajoutés pour automatiser le chargement, le démarrage, la pause et la reprise ; leur exécution locale reste à confirmer.
 
 ## 6. Environnement et validation locale
 
@@ -82,6 +82,8 @@ Les commandes locales doivent être exécutées après récupération du dernier
 - `pnpm exec tsc --noEmit`
 - `pnpm test`
 - `pnpm build`
+- `pnpm exec playwright install chromium` (première installation du navigateur de test)
+- `pnpm test:e2e`
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
 
@@ -109,3 +111,13 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 | Pilote navigateur isolé | Implémenté, validation navigateur en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
 
 | Typage Three.js du Client | Correctif en cours | `@types/three` est une dépendance de développement alignée sur Three.js `0.188.0`. Elle fournit les déclarations TypeScript manquantes sans ajouter de code au bundle navigateur. Le lockfile pnpm doit être régénéré avec `pnpm install`. |
+
+
+### Tests navigateur Playwright
+
+- Dépendance de développement : `@playwright/test` (pas de code ajouté au bundle du jeu).
+- Configuration : `playwright.config.ts`, serveur Vite lancé automatiquement sur `127.0.0.1:4173`.
+- Scénarios : `tests/browser/pilot.e2e.ts`.
+- Exécution : `pnpm exec playwright install chromium`, puis `pnpm test:e2e`.
+- Les fichiers `.e2e.ts` ne correspondent pas au motif de découverte Vitest ; les tests unitaires restent exécutés séparément avec `pnpm test`.
+- État : configuration poussée, installation du navigateur et exécution à confirmer localement.
