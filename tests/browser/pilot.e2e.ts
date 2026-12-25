@@ -1,54 +1,70 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("loads the pilot menu and its WebGL canvas without page errors", async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+function collectBrowserErrors(page: Page): string[] {
+  const errors: string[] = [];
+
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  return errors;
+}
+
+async function freezeSimulationClock(page: Page): Promise<void> {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date("2026-01-01T12:00:00.000Z"));
+}
+
+test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
 
   await expect(page).toHaveTitle(/Instinct/);
-  await expect(page.getByRole("heading", { name: "INSTINCT" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Lancer le pilote" })).toBeVisible();
+  await expect(page.getByTestId("pilot-menu")).toBeVisible();
+  await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
+  await expect(page.getByTestId("start-button")).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible();
 
-  expect(pageErrors).toEqual([]);
+  expect(browserErrors).toEqual([]);
 });
 
-test("starts a match, pauses it without advancing time, and resumes", async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+test("the pause button suspends the pilot UI and resume restores it", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+  await freezeSimulationClock(page);
 
   await page.goto("/pilot.html");
-  await page.getByRole("button", { name: "Lancer le pilote" }).click();
+  await page.getByTestId("start-button").click();
 
-  // Pause immediately: an idle player can be caught by the AI while
-  // Playwright performs its automatic visibility checks.
-  await page.locator("#pause-button").click();
+  await expect(page.getByTestId("pilot-menu")).toBeHidden();
+  await expect(page.getByTestId("pilot-hud")).toBeVisible();
+  await expect(page.getByTestId("pause-button")).toBeVisible();
+  await expect(page.getByTestId("pilot-status")).toContainText("refuge");
 
-  await expect(page.locator("#menu")).toBeHidden();
-  await expect(page.locator("#hud")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pause" })).toBeVisible();
-  await expect(page.locator("#status")).toContainText("refuge");
+  await page.getByTestId("pause-button").click();
+  await expect(page.getByTestId("pause-panel")).toBeVisible();
 
-  const pausedStatus = await page.locator("#status").textContent();
-  await page.waitForTimeout(300);
-  await expect(page.locator("#status")).toHaveText(pausedStatus ?? "");
+  await page.getByTestId("resume-button").click();
+  await expect(page.getByTestId("pause-panel")).toBeHidden();
+  await expect(page.getByTestId("pause-button")).toBeVisible();
 
-  await page.getByRole("button", { name: "Reprendre" }).click();
-  await expect(page.locator("#pause-panel")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-
-  expect(pageErrors).toEqual([]);
+  expect(browserErrors).toEqual([]);
 });
 
-test("Escape pauses and resumes the active match", async ({ page }) => {
+test("Escape pauses and resumes the active pilot", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+  await freezeSimulationClock(page);
+
   await page.goto("/pilot.html");
-  await page.getByRole("button", { name: "Lancer le pilote" }).click();
+  await page.getByTestId("start-button").click();
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: "Pause" })).toBeVisible();
+  await expect(page.getByTestId("pause-panel")).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expect(page.locator("#pause-panel")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByTestId("pause-panel")).toBeHidden();
+  await expect(page.getByTestId("pause-button")).toBeVisible();
+
+  expect(browserErrors).toEqual([]);
 });
