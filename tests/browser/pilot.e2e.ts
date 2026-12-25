@@ -40,6 +40,8 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
   await expect(page.getByTestId("audio-volume")).toHaveValue("100");
+  await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1");
+  await expect(page.getByTestId("difficulty")).toHaveValue("normal");
   await expect(page.getByTestId("player-species")).toHaveValue("gazelle");
   await expect(page.getByTestId("ai-species")).toHaveValue("lioness");
   await expect(page.locator("canvas")).toBeVisible();
@@ -64,6 +66,28 @@ test("audio volume changes immediately and persists after reload", async ({ page
   await page.reload();
   await expect(page.getByTestId("audio-volume")).toHaveValue("42");
   await expect(page.locator("#audio-volume-value")).toHaveText("42 %");
+  expect(browserErrors).toEqual([]);
+});
+
+test("camera sensitivity and AI difficulty persist after reload", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("camera-sensitivity").evaluate((element: HTMLInputElement) => {
+    element.value = "1.5";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.getByTestId("difficulty").selectOption("hard");
+  await expect(page.locator("#camera-sensitivity-value")).toHaveText("150 %");
+  await expect.poll(() => page.evaluate(() => ({
+    sensitivity: localStorage.getItem("instinct.client.camera.sensitivity"),
+    difficulty: localStorage.getItem("instinct.client.ai.difficulty"),
+  }))).toEqual({ sensitivity: "1.5", difficulty: "hard" });
+
+  await page.reload();
+  await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1.5");
+  await expect(page.getByTestId("difficulty")).toHaveValue("hard");
+  await expect(page.locator("#camera-sensitivity-value")).toHaveText("150 %");
   expect(browserErrors).toEqual([]);
 });
 
