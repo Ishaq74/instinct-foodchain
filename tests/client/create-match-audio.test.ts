@@ -4,6 +4,7 @@ import { createMatchAudio } from "@/client/audio/create-match-audio";
 function createFakeAudioContext() {
   const tones: number[] = [];
   const filters: number[] = [];
+  const gainValues: number[][] = [];
   const noiseSources: Array<{ start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }> = [];
   let state: AudioContextState = "suspended";
   const resume = vi.fn(async () => { state = "running"; });
@@ -17,13 +18,17 @@ function createFakeAudioContext() {
     createBuffer: vi.fn(() => ({
       getChannelData: () => new Float32Array(8),
     })),
-    createGain: () => ({
-      gain: {
-        setValueAtTime: vi.fn(),
-        exponentialRampToValueAtTime: vi.fn(),
-      },
-      connect: vi.fn(),
-    }),
+    createGain: () => {
+      const values: number[] = [];
+      gainValues.push(values);
+      return {
+        gain: {
+          setValueAtTime: (value: number) => values.push(value),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+      };
+    },
     createOscillator: () => ({
       frequency: {
         setValueAtTime: (frequency: number) => tones.push(frequency),
@@ -51,7 +56,7 @@ function createFakeAudioContext() {
     close,
   } as unknown as AudioContext;
 
-  return { context, tones, filters, noiseSources, resume, suspend, close };
+  return { context, tones, filters, gainValues, noiseSources, resume, suspend, close };
 }
 
 describe("createMatchAudio", () => {
@@ -68,6 +73,21 @@ describe("createMatchAudio", () => {
     expect(fake.resume).toHaveBeenCalledOnce();
     audio.resume();
     expect(createContext).toHaveBeenCalledOnce();
+  });
+
+  it("applies a clamped master volume before and after context creation", () => {
+    const fake = createFakeAudioContext();
+    const audio = createMatchAudio(() => fake.context);
+
+    audio.setVolume(0.35);
+    audio.resume();
+    expect(fake.gainValues[0]).toEqual([0.35]);
+
+    audio.setVolume(1.5);
+    expect(fake.gainValues[0]).toEqual([0.35, 1]);
+
+    audio.setVolume(-1);
+    expect(fake.gainValues[0]).toEqual([0.35, 1, 0]);
   });
 
   it("maps predator dashes and prey dodges to their historical synthesized sounds", () => {
