@@ -53,12 +53,12 @@
 
     <section id="hud" data-test="pilot-hud" hidden aria-live="polite">
       <strong>Gazelle — proie</strong>
-      <div>Endurance</div><div class="meter"><span id="stamina"></span></div>
+      <div>Endurance</div><div class="meter"><span id="stamina" data-test="stamina-meter"></span></div>
       <div>Faim de la lionne</div><div class="meter"><span id="hunger"></span></div>
       <div id="status" data-test="pilot-status"></div>
     </section>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
-    <div id="message" aria-live="polite"></div>
+    <div id="message" data-test="pilot-message" aria-live="polite"></div>
     <div id="touch-controls" data-test="touch-controls" hidden>
       <div id="touch-joystick" data-test="touch-joystick" role="application" aria-label="Joystick de déplacement">
         <span id="touch-joystick-knob"></span>
