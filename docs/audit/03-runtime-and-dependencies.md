@@ -118,7 +118,7 @@ cfg regroupe plusieurs domaines :
 | dev | Affichage développeur | Client |
 | bind, lab | Raccourcis et libellés | Client input |
 
-La configuration est enregistrée dans localStorage sous la clé instinct.
+Le prototype historique enregistrait toute sa configuration dans localStorage sous la clé `instinct`. Le pilote migre progressivement les préférences vers des clés Client dédiées : audio, sensibilité et difficulté.
 
 Chargement rapporté :
 - parse JSON avec gestion d'erreur ;
@@ -127,7 +127,7 @@ Chargement rapporté :
 
 Risques : valeur syntaxiquement valide mais invalide pour le domaine, ancien format, type inattendu, valeurs hors limites, paramètres inconnus, reset qui ne restaure pas nécessairement toutes les options.
 
-**Proposition :** valider et normaliser à la lecture. Séparer préférences Client et paramètres de simulation. Une validation explicite suffit tant que le schéma reste petit ; aucune bibliothèque supplémentaire n'est justifiée actuellement.
+**Implémentation actuelle :** volume et sensibilité sont bornés à leur plage valide ; difficulté est ramenée à `easy`, `normal` ou `hard`. La difficulté est transmise à `createPilotMatch()` et ne modifie que les vitesses normales et de sprint de l'IA, conformément au wrapper historique. Les réglages graphiques, l'ambiance, les raccourcis et la langue restent à migrer. Aucune bibliothèque supplémentaire n'est nécessaire.
 
 ## 6. Hasard et reproductibilité
 
