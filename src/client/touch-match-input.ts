@@ -106,11 +106,15 @@ export class TouchMatchInput {
     const sinYaw = Math.sin(cameraYaw);
     const cosYaw = Math.cos(cameraYaw);
 
+    const rawMoveX = sinYaw * forward - cosYaw * sideways;
+    const rawMoveZ = cosYaw * forward + sinYaw * sideways;
+
     return {
       held: {
         playerMovement: {
-          moveX: sinYaw * forward - cosYaw * sideways,
-          moveZ: cosYaw * forward + sinYaw * sideways,
+          // Avoid exposing JavaScript's negative zero in the input contract.
+          moveX: rawMoveX === 0 ? 0 : rawMoveX,
+          moveZ: rawMoveZ === 0 ? 0 : rawMoveZ,
           runRequested: this.runRequested,
         },
       },
