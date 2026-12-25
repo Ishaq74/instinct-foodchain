@@ -64,9 +64,8 @@ describe("advanceMatchState", () => {
       playerMovement: { moveX: 0, moveZ: 0, runRequested: false },
       cryRequested: false,
       manualFlairRequested: false,
-      // The prey sprints away at 15 units/s; this short frame keeps it
-      // inside the historical 1.1-unit capture radius after moving.
-      deltaSeconds: 0.001,
+      // Keep displacement negligible so the frame tests capture at contact.
+      deltaSeconds: 0.000000001,
       random: () => 1,
     });
 
