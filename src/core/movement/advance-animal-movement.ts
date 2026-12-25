@@ -16,6 +16,7 @@ export interface AnimalMovementState {
   readonly speed: number;
   readonly stamina: number;
   readonly actionCooldownSeconds: number;
+  readonly cryCooldownSeconds: number;
   readonly frozenRemainingSeconds: number;
   readonly dashRemainingSeconds: number;
   readonly velocityX: number;
@@ -61,6 +62,10 @@ export function advanceAnimalMovement<T extends AnimalMovementState>(
   const actionCooldownSeconds = Math.max(
     0,
     animal.actionCooldownSeconds - deltaSeconds,
+  );
+  const cryCooldownSeconds = Math.max(
+    0,
+    animal.cryCooldownSeconds - deltaSeconds,
   );
   const frozenRemainingSeconds = Math.max(
     0,
@@ -160,6 +165,7 @@ export function advanceAnimalMovement<T extends AnimalMovementState>(
       speed,
       stamina: nextStamina,
       actionCooldownSeconds,
+      cryCooldownSeconds,
       frozenRemainingSeconds,
       dashRemainingSeconds,
     },
