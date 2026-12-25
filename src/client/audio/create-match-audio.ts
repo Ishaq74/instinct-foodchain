@@ -40,23 +40,24 @@ function createPresentationRandom(): () => number {
 }
 
 export function createMatchAudio(
-  createContext: () => AudioContext = () => new AudioContext(),
+  createContext?: () => AudioContext,
 ): MatchAudio {
   let context: AudioContext | null = null;
   let noiseBuffer: AudioBuffer | null = null;
   let heartbeatSeconds = 0;
   let disposed = false;
   const random = createPresentationRandom();
+  const contextFactory = createContext ?? (() => new AudioContext());
 
   function ensureContext(): AudioContext | null {
-    if (disposed || typeof AudioContext === "undefined" && createContext.toString().includes("new AudioContext")) {
+    if (disposed || (createContext === undefined && typeof AudioContext === "undefined")) {
       return null;
     }
 
     if (context !== null) return context;
 
     try {
-      context = createContext();
+      context = contextFactory();
       noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
       const samples = noiseBuffer.getChannelData(0);
       for (let index = 0; index < samples.length; index += 1) {
