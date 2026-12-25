@@ -94,6 +94,88 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   expect(browserErrors).toEqual([]);
 });
 
+test("touch joystick moves the gazelle on a coarse-pointer device", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const browserErrors = collectBrowserErrors(page);
+
+  try {
+    await page.goto("/pilot.html");
+    await page.getByTestId("start-button").click();
+    await expect(page.getByTestId("touch-controls")).toBeVisible();
+    await expect(page.getByTestId("touch-run")).toBeVisible();
+    await expect(page.getByTestId("touch-action")).toBeVisible();
+    await expect(page.getByTestId("touch-cry")).toBeVisible();
+    await expect(page.getByTestId("touch-flair")).toBeVisible();
+    await expect(page.getByTestId("touch-view")).toBeVisible();
+
+    const status = page.getByTestId("pilot-status");
+    const initialText = await status.innerText();
+    const initialDistance = Number(initialText.match(/refuge : (\d+) m/)?.[1]);
+    expect(Number.isFinite(initialDistance)).toBe(true);
+
+    const joystick = page.getByTestId("touch-joystick");
+    const bounds = await joystick.boundingBox();
+    expect(bounds).not.toBeNull();
+    if (bounds === null) throw new Error("Touch joystick has no layout bounds.");
+
+    const pointerId = 71;
+    const centerX = bounds.x + bounds.width / 2;
+    const centerY = bounds.y + bounds.height / 2;
+
+    await joystick.dispatchEvent("pointerdown", {
+      pointerId,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: centerX,
+      clientY: centerY,
+    });
+
+    try {
+      await page.evaluate(
+        ({ pointerId: activePointerId, clientX, clientY }) => {
+          window.dispatchEvent(new PointerEvent("pointermove", {
+            bubbles: true,
+            pointerId: activePointerId,
+            pointerType: "touch",
+            isPrimary: true,
+            clientX,
+            clientY,
+          }));
+        },
+        { pointerId, clientX: centerX, clientY: centerY - 42 },
+      );
+
+      await expect.poll(
+        async () => {
+          const currentText = await status.innerText();
+          const distance = Number(currentText.match(/refuge : (\d+) m/)?.[1]);
+          return Number.isFinite(distance) ? distance : initialDistance;
+        },
+        { timeout: 4_000 },
+      ).toBeLessThan(initialDistance);
+    } finally {
+      await page.evaluate((activePointerId) => {
+        window.dispatchEvent(new PointerEvent("pointerup", {
+          bubbles: true,
+          pointerId: activePointerId,
+          pointerType: "touch",
+          isPrimary: true,
+        }));
+      }, pointerId);
+    }
+
+    expect(browserErrors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
