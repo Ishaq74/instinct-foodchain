@@ -8,9 +8,18 @@ import {
   type PilotScenario,
 } from "@/client/scenarios/savanna-pilot";
 
+export type PilotDifficulty = "easy" | "normal" | "hard";
+
+const DIFFICULTY_SPEED_MULTIPLIERS: Readonly<Record<PilotDifficulty, number>> = {
+  easy: 0.85,
+  normal: 1,
+  hard: 1.12,
+};
+
 export interface PilotMatchSetup {
   readonly playerSpeciesId?: AnimalSpeciesId;
   readonly aiSpeciesId?: AnimalSpeciesId;
+  readonly difficulty?: PilotDifficulty;
 }
 
 const DEFAULT_SETUP: Required<PilotMatchSetup> = {
@@ -28,7 +37,14 @@ export function createPilotMatch(
   scenario: PilotScenario = savannaPilotScenario,
 ): MatchState<AiControlledAnimal, AiControlledAnimal> {
   const playerDefinition = animalCatalog[setup.playerSpeciesId ?? DEFAULT_SETUP.playerSpeciesId];
-  const aiDefinition = animalCatalog[setup.aiSpeciesId ?? DEFAULT_SETUP.aiSpeciesId];
+  const baseAiDefinition = animalCatalog[setup.aiSpeciesId ?? DEFAULT_SETUP.aiSpeciesId];
+  const difficulty = setup.difficulty ?? "normal";
+  const speedMultiplier = DIFFICULTY_SPEED_MULTIPLIERS[difficulty];
+  const aiDefinition = {
+    ...baseAiDefinition,
+    normalSpeed: baseAiDefinition.normalSpeed * speedMultiplier,
+    sprintSpeed: baseAiDefinition.sprintSpeed * speedMultiplier,
+  };
 
   if (playerDefinition.role !== "prey") {
     throw new Error("The pilot player must select a prey species.");
