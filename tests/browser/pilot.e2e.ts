@@ -21,13 +21,14 @@ test("starts a match, pauses it without advancing time, and resumes", async ({ p
   await page.goto("/pilot.html");
   await page.getByRole("button", { name: "Lancer le pilote" }).click();
 
+  // Pause immediately: an idle player can be caught by the AI while
+  // Playwright performs its automatic visibility checks.
+  await page.locator("#pause-button").click();
+
   await expect(page.locator("#menu")).toBeHidden();
   await expect(page.locator("#hud")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(page.locator("#status")).toContainText("refuge");
-
-  await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("heading", { name: "Pause" })).toBeVisible();
+  await expect(page.locator("#status")).toContainText("refuge");
 
   const pausedStatus = await page.locator("#status").textContent();
   await page.waitForTimeout(300);
