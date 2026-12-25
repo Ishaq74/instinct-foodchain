@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { animalCatalog } from "@/core/data/animals";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
+import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
 import {
   pauseMatch,
   resumeMatch,
@@ -344,10 +345,10 @@ function renderMatch(): void {
 }
 
 function handleFrameEvents(
-  frames: ReturnType<typeof advanceClientMatchFrame<
+  frames: readonly AdvanceMatchFrameResult<
     AiControlledAnimal,
     AiControlledAnimal
-  >>["frames"],
+  >[],
 ): void {
   for (const frame of frames) {
     if (frame.cryEmitted) {
