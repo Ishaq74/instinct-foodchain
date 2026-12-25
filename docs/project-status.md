@@ -101,3 +101,6 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 - Fichier : `src/client/advance-client-match-frame.ts`.
 - Responsabilité : relier l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`.
 - Limite : aucune dépendance au DOM ou à Three.js ; la boucle navigateur et le rendu restent à construire.
+
+
+| Collecte clavier Client | Extraite, testée, non branchée au DOM | `src/client/keyboard-match-input.ts` traduit les codes de touches en commandes maintenues et ponctuelles. Les commandes ponctuelles restent en attente jusqu'à confirmation de consommation ; la vue peut changer indépendamment d'un tick. Le contrôleur d'événements navigateur et le rendu restent à construire. |
