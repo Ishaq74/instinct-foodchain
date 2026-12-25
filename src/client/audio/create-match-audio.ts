@@ -20,6 +20,7 @@ interface MatchAudioFrame {
  * generator and never consumes the Core's injected gameplay random source.
  */
 export interface MatchAudio {
+  setVolume(volume: number): void;
   resume(): void;
   suspend(): void;
   playAction(action: ActionInitializationResult | null): void;
@@ -44,7 +45,9 @@ export function createMatchAudio(
   createContext?: () => AudioContext,
 ): MatchAudio {
   let context: AudioContext | null = null;
+  let masterGain: GainNode | null = null;
   let noiseBuffer: AudioBuffer | null = null;
+  let volume = 1;
   let heartbeatSeconds = 0;
   let disposed = false;
   const random = createPresentationRandom();
@@ -59,6 +62,9 @@ export function createMatchAudio(
 
     try {
       context = contextFactory();
+      masterGain = context.createGain();
+      masterGain.gain.setValueAtTime(volume, context.currentTime);
+      masterGain.connect(context.destination);
       noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
       const samples = noiseBuffer.getChannelData(0);
       for (let index = 0; index < samples.length; index += 1) {
@@ -67,6 +73,7 @@ export function createMatchAudio(
       return context;
     } catch {
       context = null;
+      masterGain = null;
       noiseBuffer = null;
       return null;
     }
@@ -85,7 +92,7 @@ export function createMatchAudio(
     const gain = audio.createGain();
     gain.gain.setValueAtTime(volume, startTime);
     gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSeconds);
-    gain.connect(audio.destination);
+    gain.connect(masterGain ?? audio.destination);
 
     if (noise && noiseBuffer !== null) {
       const source = audio.createBufferSource();
@@ -111,6 +118,15 @@ export function createMatchAudio(
   }
 
   return {
+    setVolume(nextVolume): void {
+      volume = Number.isFinite(nextVolume)
+        ? Math.min(1, Math.max(0, nextVolume))
+        : 1;
+      if (context !== null && masterGain !== null) {
+        masterGain.gain.setValueAtTime(volume, context.currentTime);
+      }
+    },
+
     resume(): void {
       const audio = ensureContext();
       if (audio === null || audio.state === "running") return;
