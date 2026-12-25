@@ -430,3 +430,17 @@ Politique retenue pour le futur adaptateur Client : à l'entrée en pause ou lor
 L'interpolation n'est pas encore implémentée. Si elle est ajoutée, le Client devra conserver les deux derniers états de présentation et utiliser `interpolationAlpha`, sans modifier l'état autoritaire Core.
 
 Avant de créer le pilote, le contrat d'entrée devra séparer explicitement commandes maintenues et commandes ponctuelles. Cette distinction évite de répéter une attaque ou un cri lorsque plusieurs ticks sont exécutés pendant une seule image rendue.
+
+
+### Contrat des entrées pour les ticks fixes
+
+Le module `src/application/match-input.ts` définit le contrat qui prépare les commandes du joueur pour un tick de simulation :
+
+- `MatchHeldInput` contient le déplacement. Ce snapshot est réutilisé à chaque tick exécuté pendant une image rendue.
+- `MatchOneShotInput` contient une action éventuelle, le cri et le signal manuel. Ces commandes ne sont transmises qu'au premier tick.
+- `MatchInputSnapshot` regroupe les deux catégories sans les fusionner.
+- `createMatchTickInput(snapshot, isFirstTick)` construit l'entrée attendue par `advanceMatchState()`. Pour les ticks suivants, l'action est omise et les deux indicateurs ponctuels sont faux.
+
+Cette fonction est pure et ne consomme ni ne modifie le snapshot. C'est intentionnel : si l'horloge ne produit aucun tick, le Client doit conserver les commandes ponctuelles en attente et les présenter comme commandes du premier tick à la prochaine image. Après l'exécution d'au moins un tick, il devra retirer ces commandes de son tampon. La collecte des événements clavier/souris et la gestion du tampon restent côté Client.
+
+Le contrat ne crée pas de système d'événements générique et ne duplique pas les types du Core : il réutilise `AnimalMovementCommand` et `AnimalActionRequest`. Les changements de vue restent une commande de présentation Client et ne sont donc pas inclus dans les entrées de simulation.
