@@ -74,7 +74,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Pilote navigateur validé sur environnement local
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le tactile, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Le pilote clavier et cinq scénarios Playwright avaient été confirmés localement avant l'ajout tactile. Au premier relevé après cet ajout, le scénario tactile passe, mais le test clavier lit parfois le HUD avant que sa distance soit rendue. Trois tests unitaires tactiles échouent uniquement parce que l'adaptateur renvoie `-0` au lieu de `0` ; l'adaptateur normalise maintenant ces axes. Ces deux corrections attendent une nouvelle validation locale.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le tactile, le cycle de vie, la simulation fixe et un rendu Three.js minimal. La validation locale complète du 25 décembre 2026 confirme TypeScript sans erreur, 218 tests Vitest réussis, six scénarios Playwright réussis et un build réussi. Le tactile est validé en émulation navigateur ; un essai sur appareil réel reste à effectuer.
 
 ## 6. Environnement et validation locale
 
