@@ -224,7 +224,7 @@ Création partie, enchaînement systèmes, commandes joueur + IA, fin et statut,
 ### Navigateur (Playwright)
 Chargement, menu et sélection, démarrage, déplacement clavier/tactile, options et pause, fin et retour menu, absence d'erreur console, rendu de base. Le pilote isolé dispose maintenant de scénarios initiaux pour le chargement, le canvas, le démarrage et la pause/reprise ; les autres parcours seront ajoutés à mesure que le Client évolue.
 
-Les tests navigateur ne remplacent pas les tests unitaires Core.
+Le pilote isolé dispose de scénarios Playwright pour le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le scénario de fin utilise l'horloge simulée du navigateur afin d'avancer le temps de jeu sans attendre la durée réelle du match. Les tests navigateur ne remplacent pas les tests unitaires Core.
 
 ## 5. Validation visuelle et fonctionnelle
 
