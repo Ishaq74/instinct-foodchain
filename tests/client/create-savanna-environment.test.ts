@@ -16,6 +16,14 @@ function getSoilTexture(
   return texture;
 }
 
+function getSoilTexturePixels(texture: THREE.DataTexture): ArrayLike<number> {
+  const pixels = texture.image.data;
+  if (pixels === null) {
+    throw new Error("The savanna ground texture must contain pixel data.");
+  }
+  return pixels;
+}
+
 describe("createSavannaEnvironment", () => {
   let scene: THREE.Scene | undefined;
 
@@ -137,8 +145,8 @@ describe("savanna presentation determinism", () => {
     const first = createSavannaGround(savannaPresentation);
     const second = createSavannaGround(savannaPresentation);
 
-    expect(Array.from(getSoilTexture(first).image.data)).toEqual(
-      Array.from(getSoilTexture(second).image.data),
+    expect(Array.from(getSoilTexturePixels(getSoilTexture(first)))).toEqual(
+      Array.from(getSoilTexturePixels(getSoilTexture(second))),
     );
 
     for (const ground of [first, second]) {
