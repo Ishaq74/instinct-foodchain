@@ -21,6 +21,12 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
+import {
+  createFlairTrail,
+  disposeFlairTrail,
+  updateFlairTrail,
+  type FlairTrail,
+} from "@/client/effects/create-flair-trail";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
 import {
   createSavannaAtmosphere,
@@ -88,18 +94,7 @@ camera.position.set(0, 6, -10);
 let playerModel: AnimalModel | null = null;
 let aiModel: AnimalModel | null = null;
 
-const flairRing = new THREE.Mesh(
-  new THREE.TorusGeometry(1.3, 0.055, 8, 32),
-  new THREE.MeshBasicMaterial({
-    color: 0xf2d66f,
-    transparent: true,
-    opacity: 0.8,
-  }),
-);
-flairRing.rotation.x = Math.PI / 2;
-flairRing.position.y = 0.12;
-flairRing.visible = false;
-scene.add(flairRing);
+let flairTrail: FlairTrail | null = null;
 
 const keyboard = new KeyboardMatchInput();
 const touch = new TouchMatchInput();
@@ -190,6 +185,12 @@ function startPilot(): void {
   const menuState: MenuApplicationState = { status: "menu" };
   const setup = selectedSetup();
   const match = createPilotMatch(setup);
+  if (flairTrail !== null) {
+    scene.remove(flairTrail);
+    disposeFlairTrail(flairTrail);
+  }
+  flairTrail = createFlairTrail(match.playerDefinition.role);
+  scene.add(flairTrail);
   if (playerModel !== null) {
     scene.remove(playerModel.group);
     playerModel.dispose();
@@ -271,9 +272,12 @@ function updateHud(): void {
     (hidden ? " · cachée dans les herbes" : "");
 }
 
-function renderMatch(deltaSeconds: number): void {
+function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void {
   const match = currentMatch();
-  if (match === null || playerModel === null || aiModel === null) return;
+  if (match === null || playerModel === null || aiModel === null || flairTrail === null) {
+    if (flairTrail !== null) flairTrail.visible = false;
+    return;
+  }
 
   playerModel.group.position.set(match.player.x, match.player.y, match.player.z);
   playerModel.group.rotation.y = match.player.angle;
@@ -296,8 +300,13 @@ function renderMatch(deltaSeconds: number): void {
     );
   }
 
-  flairRing.position.set(match.player.x, 0.12, match.player.z);
-  flairRing.visible = match.flairSeconds > 0;
+  updateFlairTrail(
+    flairTrail,
+    timestampMilliseconds,
+    match.player,
+    match.ai,
+    match.flairSeconds > 0,
+  );
 
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
@@ -433,7 +442,7 @@ function animate(timestamp: number): void {
     touch.consumeViewToggleRequest();
   }
 
-  renderMatch(atmosphereDelta);
+  renderMatch(atmosphereDelta, timestamp);
   renderer.render(scene, camera);
 }
 
@@ -638,6 +647,7 @@ window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
   savannaMotes.geometry.dispose();
   savannaMotes.material.dispose();
+  if (flairTrail !== null) disposeFlairTrail(flairTrail);
   playerModel?.dispose();
   aiModel?.dispose();
   renderer.dispose();
