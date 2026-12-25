@@ -367,7 +367,9 @@ function handleFrameEvents(
     if (frame.cryEmitted) {
       showMessage("Votre cri révèle votre position au prédateur.");
       if (match !== null) matchAudio.playCry(match.playerDefinition.role);
-    } else if (frame.manualFlairActivated) {
+    }
+
+    if (frame.manualFlairActivated) {
       showMessage("Votre flair est activé.");
       matchAudio.playManualFlair();
     }
