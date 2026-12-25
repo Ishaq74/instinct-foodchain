@@ -114,6 +114,28 @@ describe("advanceAnimalAiFrame", () => {
     expect(result.animal.dashRemainingSeconds).toBe(0);
   });
 
+  it("still consumes the predator probability roll when its cooldown blocks the action", () => {
+    let randomCalls = 0;
+    const result = advanceAnimalAiFrame({
+      ...baseInput,
+      animal: {
+        ...animal,
+        stamina: 40,
+        actionCooldownSeconds: 0.1,
+        knownTarget: { x: 5, z: 0, age: 0 },
+      },
+      opponent: { ...distantOpponent, x: 5 },
+      random: () => {
+        randomCalls += 1;
+        return 0;
+      },
+    });
+
+    expect(randomCalls).toBe(1);
+    expect(result.action).toBeNull();
+    expect(result.animal.actionCooldownSeconds).toBeCloseTo(0.05);
+  });
+
   it("uses a probability roll and then a side roll for an eligible prey dodge", () => {
     const randomValues = [0, 0.2];
     let randomCalls = 0;
