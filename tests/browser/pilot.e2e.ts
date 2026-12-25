@@ -63,10 +63,20 @@ test("the pause button suspends the pilot UI and resume restores it", async ({ p
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
+  // Zebra's higher endurance gives this UI-focused test a wider pause window.
+  await page.getByTestId("player-species").selectOption("zebra");
   await startPilotMatch(page);
 
-  // Do not insert intermediate waits here: the live AI can end an idle match.
-  await page.getByTestId("pause-button").click({ timeout: 2_000 });
+  // Keep moving away from the predator while Playwright performs the real
+  // button click; an idle prey can be captured before the click is actionable.
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ShiftLeft");
+  try {
+    await page.getByTestId("pause-button").click({ timeout: 5_000 });
+  } finally {
+    await page.keyboard.up("ShiftLeft");
+    await page.keyboard.up("ArrowUp");
+  }
   await expect(page.getByTestId("pause-panel")).toBeVisible();
 
   await page.getByTestId("resume-button").click();
