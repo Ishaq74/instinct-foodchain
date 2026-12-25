@@ -114,12 +114,13 @@ describe("createMatchAudio", () => {
     audio.playCry("predator");
     audio.playCry("prey");
     audio.playManualFlair();
+    audio.playClashImpact();
     audio.playVictory(true);
     audio.playVictory(false);
 
-    expect(fake.tones).toEqual([110, 700, 520, 90]);
-    expect(fake.filters).toEqual([2500]);
-    expect(fake.noiseSources).toHaveLength(1);
+    expect(fake.tones).toEqual([110, 700, 90, 520, 90]);
+    expect(fake.filters).toEqual([2500, 500]);
+    expect(fake.noiseSources).toHaveLength(2);
   });
 
   it("adds a proximity heartbeat and keeps running sounds out of flying species", () => {
