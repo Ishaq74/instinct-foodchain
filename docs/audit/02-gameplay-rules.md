@@ -277,6 +277,24 @@ Le module ne fait progresser ni le chronomètre ni la faim, ne marque pas la par
 
 Les tests caractérisent les seuils stricts, la protection de la proie pendant son dash, la portée de capture augmentée pendant le dash du prédateur et les priorités lorsque plusieurs conditions sont vraies simultanément. Cette extraction est non intégrée au prototype.
 
+
+### Signal manuel de flair et progression des timers
+
+La touche F applique directement `G.flair = 3`, consomme l'entrée clavier et déclenche un son côté Client. Le cri applique une règle différente : `G.flair = Math.max(G.flair, 2)`. Il ne faut donc pas fusionner les deux commandes dans une même règle d'activation.
+
+Le signal a deux effets observés côté Client tant que `G.flair > 0` :
+- les marqueurs de piste olfactive sont rendus à leur hauteur visible ;
+- l'indicateur directionnel « Flair » est activé. Sa fiabilité dépend de l'orientation du vent ; il peut signaler une odeur nette ou une direction incertaine.
+
+Le module `src/core/game/advance-match-timers.ts` isole la progression commune des trois valeurs temporelles effectuée dans `update(dt)` :
+- temps restant : `temps - dt`, sans plancher à zéro ;
+- faim du prédateur : `faim + dt * 0,5`, sans plafond à 100 ;
+- durée du flair : `max(0, flair - dt)`.
+
+Cette fonction ne déclenche pas la touche F, ne traite pas le cri et n'évalue pas la victoire. Elle reproduit uniquement la progression des valeurs après les commandes et les déplacements de la frame, comme dans le prototype. L'ordre est important : un flair activé par F ou par le cri avant cette progression est déjà diminué pendant la même frame.
+
+Le module est pur, couvert par des tests de caractérisation et non intégré au prototype. Le rendu de la piste, l'indicateur directionnel et le son restent côté Client.
+
 ## 5. Attaque et esquive : act()
 
 Règles observées dans le prototype :
