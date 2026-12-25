@@ -28,7 +28,10 @@ export interface AdvanceMatchStateResult<
   TPlayer extends AiControlledAnimal,
   TAi extends AiControlledAnimal,
 > {
-  readonly state: MatchState<TPlayer, TAi>;
+  readonly state: MatchState<
+    MatchAnimalFrameResult<TPlayer>,
+    MatchAnimalFrameResult<TAi>
+  >;
   /** Null when the match was already finished and no frame was advanced. */
   readonly frame: AdvanceMatchFrameResult<TPlayer, TAi> | null;
 }
