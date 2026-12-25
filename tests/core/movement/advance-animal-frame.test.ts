@@ -10,6 +10,7 @@ const animal: AnimalMovementState = {
   speed: 0,
   stamina: 50,
   actionCooldownSeconds: 0,
+  cryCooldownSeconds: 0,
   frozenRemainingSeconds: 0,
   dashRemainingSeconds: 0,
   velocityX: 0,
