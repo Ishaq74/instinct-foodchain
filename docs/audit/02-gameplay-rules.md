@@ -56,6 +56,7 @@ D ne représente pas seul tout le catalogue : R_ conserve plusieurs choix par bi
 | a | Angle/orientation |
 | st | Endurance, initialisée à 100 |
 | cd | Cooldown d'action |
+| cc | Cooldown du cri (8 secondes), décrémenté dans `move()` |
 | dash | Durée restante du dash |
 | froze | Durée restante du gel |
 | cc | Cooldown du cri |
@@ -328,6 +329,10 @@ Règles rapportées :
 La touche F active aussi un signal/flair pour 3 secondes et joue un son, selon le cycle d'entrée décrit dans l'audit. Ne pas confondre cette durée avec celle de cry().
 
 À clarifier pendant l'extraction : known relève de la mémoire/perception Core ; signal visuel, son et message relèvent du Client ; gel de cible est une règle Core.
+
+### Cooldown du cri
+
+Le champ historique `cc` est le cooldown de `cry()` : `cry()` le refuse s'il est non nul puis le fixe à 8 secondes. `move()` le décrémente à chaque frame avec `max(0, cc - dt)`. Il ne s'agit pas d'un cooldown d'attaque. Le Core de déplacement doit donc le faire progresser même si l'action de cri est déclenchée ailleurs.
 
 ## 7. IA : think()
 
