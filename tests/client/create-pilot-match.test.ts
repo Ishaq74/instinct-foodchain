@@ -22,6 +22,20 @@ describe("createPilotMatch", () => {
     expect(match.aiDefinition.id).toBe("cheetah");
   });
 
+  it("scales only the AI movement speeds according to the selected difficulty", () => {
+    const normal = createPilotMatch();
+    const easy = createPilotMatch({ difficulty: "easy" });
+    const hard = createPilotMatch({ difficulty: "hard" });
+
+    expect(easy.aiDefinition.normalSpeed).toBeCloseTo(normal.aiDefinition.normalSpeed * 0.85);
+    expect(easy.aiDefinition.sprintSpeed).toBeCloseTo(normal.aiDefinition.sprintSpeed * 0.85);
+    expect(hard.aiDefinition.normalSpeed).toBeCloseTo(normal.aiDefinition.normalSpeed * 1.12);
+    expect(hard.aiDefinition.sprintSpeed).toBeCloseTo(normal.aiDefinition.sprintSpeed * 1.12);
+    expect(easy.playerDefinition).toBe(normal.playerDefinition);
+    expect(easy.aiDefinition.visionRange).toBe(normal.aiDefinition.visionRange);
+    expect(easy.aiDefinition.staminaDrain).toBe(normal.aiDefinition.staminaDrain);
+  });
+
   it("rejects a predator selected as the player", () => {
     expect(() => createPilotMatch({ playerSpeciesId: "lioness" })).toThrow(
       "The pilot player must select a prey species.",
