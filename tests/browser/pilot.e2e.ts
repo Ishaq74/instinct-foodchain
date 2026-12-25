@@ -268,8 +268,14 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
 
   const resultPanel = page.getByTestId("result-panel");
   const status = page.getByTestId("pilot-status");
+
+  // The HUD receives its first distance value on the first rendered frame.
+  // Wait for that observable state instead of racing the initial render.
+  await expect.poll(
+    () => status.getAttribute("data-refuge-distance"),
+    { timeout: 5_000 },
+  ).not.toBeNull();
   const initialDistanceValue = await status.getAttribute("data-refuge-distance");
-  expect(initialDistanceValue).not.toBeNull();
   const initialDistance = Number(initialDistanceValue);
   expect(Number.isFinite(initialDistance)).toBe(true);
 
