@@ -36,10 +36,10 @@ Dernière mise à jour : 25 décembre 2026.
 | Orchestration d'une frame IA | Extraite, non intégrée | `src/core/ai/advance-animal-ai-frame.ts` consomme les occasions d'action avec une source aléatoire injectée, préserve l'ordre des tirages et délègue à `advanceAnimalFrame()`. |
 | Effets gameplay du cri | Extraits, non intégrés | `src/core/game/apply-cry.ts` applique le cooldown, le signal de flair, la mémoire adverse et le gel conditionnel de la lionne. Audio et message restent côté Client. |
 | Timers de partie | Extraits, non intégrés | `src/core/game/advance-match-timers.ts` fait progresser le temps restant, la faim du prédateur et la durée du flair en conservant leurs bornes historiques. |
-| Orchestration de frame complète | Extraite, non intégrée | `src/core/game/advance-match-frame.ts` coordonne commandes du joueur, déplacement, IA, timers et victoire dans l'ordre historique. |
+| Orchestration de frame complète | Extraite, non intégrée | `src/core/game/advance-match-frame.ts` coordonne commandes du joueur, déplacement, IA, timers et victoire dans l'ordre historique. |\n| État initial de partie | Extrait, non intégré | `src/core/game/create-match-state.ts` construit l'état logique initial, avec temps 90 s, faim 15 et flair 0 ; positions, refuge, vent et zones sont fournis par l'appelant. |
 | Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
-| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers, état initial et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -67,7 +67,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-La prochaine étape est de définir l'état initial et le cycle de vie d'une partie autour de `advanceMatchFrame()`, puis de préparer son intégration progressive au Client. La boucle fixe, la pause et les transitions de résultat restent à concevoir dans Application.
+L'état initial est maintenant défini par `createMatchState()`. La prochaine étape est d'ajouter l'avancement d'un `MatchState` qui délègue à `advanceMatchFrame()` et refuse toute progression après une victoire. La boucle fixe, la pause et les transitions de résultat restent à concevoir dans Application.
 
 ## 6. Environnement et validation locale
 
