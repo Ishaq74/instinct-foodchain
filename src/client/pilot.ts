@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { animalCatalog } from "@/core/data/animals";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
+import type { AnimalSpeciesId } from "@/core/types/animal";
 import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
 import {
   pauseMatch,
@@ -39,6 +40,10 @@ function requiredElement<T extends HTMLElement>(id: string): T {
 }
 
 const menu = requiredElement<HTMLElement>("menu");
+const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species");
+const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
+const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
+const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
 const pauseButton = requiredElement<HTMLButtonElement>("pause-button");
 const pausePanel = requiredElement<HTMLElement>("pause-panel");
@@ -233,6 +238,20 @@ function currentMatch() {
   }
 }
 
+function speciesName(speciesId: AnimalSpeciesId): string {
+  return speciesId
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function selectedSetup() {
+  return {
+    playerSpeciesId: playerSpeciesSelect.value as AnimalSpeciesId,
+    aiSpeciesId: aiSpeciesSelect.value as AnimalSpeciesId,
+  };
+}
+
 function showMessage(text: string): void {
   message.textContent = text;
 }
@@ -247,15 +266,23 @@ function updatePanels(): void {
   touchControls.hidden = applicationState.status !== "playing";
   if (applicationState.status !== "playing") releaseTouchHeldControls();
 
+  const match = currentMatch();
+  if (match !== null) {
+    playerSpeciesLabel.textContent = `${speciesName(match.playerDefinition.id)} — proie`;
+    aiSpeciesLabel.textContent = `${speciesName(match.aiDefinition.id)} — prédateur`;
+  }
+
   if (applicationState.status === "finished") {
     const victory = applicationState.match.victory;
+    const playerName = speciesName(applicationState.match.playerDefinition.id);
+    const aiName = speciesName(applicationState.match.aiDefinition.id);
     resultTitle.textContent =
       victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné";
     resultDescription.textContent = {
-      "prey-captured": "La lionne a capturé la gazelle.",
-      "prey-reached-refuge": "La gazelle a rejoint le refuge.",
-      "time-expired": "La gazelle a survécu jusqu'à la fin du temps.",
-      "predator-starved": "La lionne a abandonné, épuisée par la faim.",
+      "prey-captured": `${aiName} a capturé ${playerName}.`,
+      "prey-reached-refuge": `${playerName} a rejoint le refuge.`,
+      "time-expired": `${playerName} a survécu jusqu'à la fin du temps.`,
+      "predator-starved": `${aiName} a abandonné, épuisé par la faim.`,
     }[victory.reason];
   }
 }
@@ -266,13 +293,15 @@ function startPilot(): void {
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
   const menuState: MenuApplicationState = { status: "menu" };
-  applicationState = startMatch(menuState, createPilotMatch());
+  const setup = selectedSetup();
+  const match = createPilotMatch(setup);
+  applicationState = startMatch(menuState, match);
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   cameraYaw = 0;
   cameraPitch = -0.12;
   closeCamera = false;
-  showMessage("Échappez à la lionne et rejoignez le refuge lumineux.");
+  showMessage(`Échappez au ${speciesName(match.aiDefinition.id)} et rejoignez le refuge lumineux.`);
   updatePanels();
 }
 
@@ -318,7 +347,7 @@ function updateHud(): void {
       x: player.x,
       z: player.z,
       speed: player.speed,
-      canFly: animalCatalog.gazelle.canFly,
+      canFly: match.playerDefinition.canFly,
     },
     match.concealmentZones,
   );
@@ -375,7 +404,7 @@ function handleFrameEvents(
 ): void {
   for (const frame of frames) {
     if (frame.cryEmitted) {
-      showMessage("Votre cri révèle votre position à la lionne.");
+      showMessage("Votre cri révèle votre position au prédateur.");
     } else if (frame.manualFlairActivated) {
       showMessage("Votre flair est activé.");
     }
@@ -477,6 +506,12 @@ function resize(): void {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
+playerSpeciesSelect.addEventListener("change", () => {
+  playerSpeciesLabel.textContent = `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — proie`;
+});
+aiSpeciesSelect.addEventListener("change", () => {
+  aiSpeciesLabel.textContent = `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — prédateur`;
+});
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);
@@ -484,7 +519,7 @@ requiredElement<HTMLButtonElement>("menu-button").addEventListener("click", retu
 
 function createCurrentPlayerAction() {
   return createPlayerAction(
-    animalCatalog.gazelle.role,
+    currentMatch()?.playerDefinition.role ?? "prey",
     {
       x: Math.sin(cameraYaw) * Math.cos(cameraPitch),
       y: Math.sin(cameraPitch),

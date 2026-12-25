@@ -30,8 +30,23 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
   await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
+  await expect(page.getByTestId("player-species")).toHaveValue("gazelle");
+  await expect(page.getByTestId("ai-species")).toHaveValue("lioness");
   await expect(page.locator("canvas")).toBeVisible();
 
+  expect(browserErrors).toEqual([]);
+});
+
+test("the selected savanna species are used by the active match", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("player-species").selectOption("zebra");
+  await page.getByTestId("ai-species").selectOption("cheetah");
+  await page.getByTestId("start-button").click();
+
+  await expect(page.getByTestId("player-species-label")).toHaveText("Zebra — proie");
+  await expect(page.getByTestId("ai-species-label")).toContainText("Cheetah");
   expect(browserErrors).toEqual([]);
 });
 
@@ -207,7 +222,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       isPrimary: true,
     });
     await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre cri révèle votre position à la lionne.",
+      "Votre cri révèle votre position au prédateur.",
     );
 
     await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
@@ -257,13 +272,13 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   const resultDescription = await page.getByTestId("result-description").innerText();
 
   if (resultTitle === "Le prédateur a gagné") {
-    expect(resultDescription).toBe("La lionne a capturé la gazelle.");
+    expect(resultDescription).toBe("Lioness a capturé Gazelle.");
   } else {
     expect(resultTitle).toBe("La proie a gagné");
     expect([
-      "La gazelle a rejoint le refuge.",
-      "La gazelle a survécu jusqu'à la fin du temps.",
-      "La lionne a abandonné, épuisée par la faim.",
+      "Gazelle a rejoint le refuge.",
+      "Gazelle a survécu jusqu'à la fin du temps.",
+      "Lioness a abandonné, épuisé par la faim.",
     ]).toContain(resultDescription);
   }
 

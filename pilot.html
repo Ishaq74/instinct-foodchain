@@ -20,6 +20,8 @@
       p { line-height: 1.55; color: #e0ddce; }
       button { min-height: 42px; padding: 9px 18px; border: 1px solid #e8c66c; border-radius: 6px; background: #5b4925; color: white; font: inherit; font-weight: 650; cursor: pointer; }
       button:hover { background: #78602d; }
+      select { width: 100%; min-height: 42px; margin: 5px 0 12px; padding: 8px 10px; border: 1px solid #a9a078; border-radius: 6px; background: #172018; color: #f3ead4; font: inherit; }
+      label { display: block; margin-top: 12px; color: #e8c66c; font-weight: 650; text-align: left; }
       #hud { position: fixed; z-index: 1; top: 14px; left: 14px; width: min(310px, calc(100vw - 28px)); padding: 12px 14px; border: 1px solid #ffffff44; border-radius: 8px; background: #101811bd; text-shadow: 0 1px 2px #000; pointer-events: none; }
       .meter { height: 9px; margin: 4px 0 10px; overflow: hidden; border-radius: 8px; background: #0009; }
       .meter > span { display: block; width: 100%; height: 100%; transition: width .08s linear; }
@@ -44,7 +46,17 @@
     <main id="menu" class="panel" data-test="pilot-menu">
       <section class="panel-card">
         <h1 data-test="pilot-title">INSTINCT</h1>
-        <p>Prototype de boucle navigateur — gazelle contre lionne.</p>
+        <p>Choisissez les espèces de la savane avant de lancer une partie.</p>
+        <label for="player-species">Votre proie</label>
+        <select id="player-species" data-test="player-species">
+          <option value="gazelle" selected>Gazelle</option>
+          <option value="zebra">Zèbre</option>
+        </select>
+        <label for="ai-species">Prédateur contrôlé par l'IA</label>
+        <select id="ai-species" data-test="ai-species">
+          <option value="lioness" selected>Lionne</option>
+          <option value="cheetah">Guépard</option>
+        </select>
         <p>Clavier : ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V vue · Échap pause.</p>
         <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
@@ -52,9 +64,9 @@
     </main>
 
     <section id="hud" data-test="pilot-hud" hidden aria-live="polite">
-      <strong>Gazelle — proie</strong>
+      <strong id="player-species-label">Gazelle — proie</strong>
       <div>Endurance</div><div class="meter"><span id="stamina" data-test="stamina-meter"></span></div>
-      <div>Faim de la lionne</div><div class="meter"><span id="hunger"></span></div>
+      <div>Faim du prédateur (<span id="ai-species-label">Lioness — prédateur</span>)</div><div class="meter"><span id="hunger"></span></div>
       <div id="status" data-test="pilot-status"></div>
     </section>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>

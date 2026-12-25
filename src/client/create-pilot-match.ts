@@ -1,5 +1,6 @@
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import { animalCatalog } from "@/core/data/animals";
+import type { AnimalSpeciesId } from "@/core/types/animal";
 import { createMatchState } from "@/core/game/create-match-state";
 import type { MatchState } from "@/core/game/create-match-state";
 
@@ -12,12 +13,36 @@ export const PILOT_CONCEALMENT_ZONES = [
   { x: 20, z: 56, radius: 8 },
 ] as const;
 
+export interface PilotMatchSetup {
+  readonly playerSpeciesId?: AnimalSpeciesId;
+  readonly aiSpeciesId?: AnimalSpeciesId;
+}
+
+const DEFAULT_SETUP: Required<PilotMatchSetup> = {
+  playerSpeciesId: "gazelle",
+  aiSpeciesId: "lioness",
+};
+
 /**
- * Small, deterministic starting scenario for the isolated browser pilot.
- * It exercises the real prey/predator Core rules without importing the
- * historical prototype's world generator or presentation code.
+ * Creates the deterministic savanna pilot scenario for the selected species.
+ * The player remains the prey and the AI remains the predator until the
+ * Client's HUD, controls and victory presentation support role reversal.
  */
-export function createPilotMatch(): MatchState<AiControlledAnimal, AiControlledAnimal> {
+export function createPilotMatch(
+  setup: PilotMatchSetup = {},
+): MatchState<AiControlledAnimal, AiControlledAnimal> {
+  const playerDefinition = animalCatalog[setup.playerSpeciesId ?? DEFAULT_SETUP.playerSpeciesId];
+  const aiDefinition = animalCatalog[setup.aiSpeciesId ?? DEFAULT_SETUP.aiSpeciesId];
+
+  if (playerDefinition.role !== "prey") {
+    throw new Error("The pilot player must select a prey species.");
+  }
+  if (aiDefinition.role !== "predator") {
+    throw new Error("The pilot AI must select a predator species.");
+  }
+  if (playerDefinition.biome !== "savanna" || aiDefinition.biome !== "savanna") {
+    throw new Error("The browser pilot currently supports savanna species only.");
+  }
   const createAnimal = (
     x: number,
     z: number,
@@ -42,8 +67,8 @@ export function createPilotMatch(): MatchState<AiControlledAnimal, AiControlledA
   return createMatchState({
     player: createAnimal(0, 0, 0),
     ai: createAnimal(0, -25, Math.PI),
-    playerDefinition: animalCatalog.gazelle,
-    aiDefinition: animalCatalog.lioness,
+    playerDefinition,
+    aiDefinition,
     refuge: PILOT_REFUGE,
     windAngle: Math.PI / 2,
     concealmentZones: PILOT_CONCEALMENT_ZONES,

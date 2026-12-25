@@ -15,6 +15,28 @@ describe("createPilotMatch", () => {
     expect(match.aiDefinition.role).toBe("predator");
   });
 
+  it("accepts another prey and predator from the same supported biome", () => {
+    const match = createPilotMatch({
+      playerSpeciesId: "zebra",
+      aiSpeciesId: "cheetah",
+    });
+
+    expect(match.playerDefinition.id).toBe("zebra");
+    expect(match.aiDefinition.id).toBe("cheetah");
+  });
+
+  it("rejects a predator selected as the player", () => {
+    expect(() => createPilotMatch({ playerSpeciesId: "lioness" })).toThrow(
+      "The pilot player must select a prey species.",
+    );
+  });
+
+  it("rejects species from a biome not yet implemented by the pilot scene", () => {
+    expect(() => createPilotMatch({ playerSpeciesId: "deer" })).toThrow(
+      "The browser pilot currently supports savanna species only.",
+    );
+  });
+
   it("places the animals and refuge in a playable starting layout", () => {
     const match = createPilotMatch();
 
