@@ -52,7 +52,7 @@ export class TouchMatchInput {
       return;
     }
 
-    const scale = (normalizedDistance / distance) / (1 - deadZone);
+    const scale = ((normalizedDistance - deadZone) / (1 - deadZone)) / distance;
     this.joystickX = (offsetX * scale);
     this.joystickY = (offsetY * scale);
     const magnitude = Math.hypot(this.joystickX, this.joystickY);
