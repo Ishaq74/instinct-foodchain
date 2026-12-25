@@ -485,3 +485,5 @@ En menu, pause ou fin, il ne consomme aucun temps et ne déclenche aucun tick. L
 Le module ne lit pas lui-même `performance.now()`, ne programme pas de `requestAnimationFrame` et ne manipule pas le clavier. Il reste donc déterministe et testable dans Vitest. Le Client physique devra conserver ses commandes ponctuelles tant que `oneShotConsumed` vaut `false`, puis les retirer après consommation. Les commandes maintenues devront être échantillonnées à chaque image.
 
 Ce premier raccordement est une étape de simulation, pas encore une boucle jouable : la collecte clavier, le monde Three.js, les modèles, la caméra, le HUD, le rendu et la gestion réelle de visibilité restent à construire. Le prototype historique demeure inchangé.
+
+Le raccordement Client retourne également la même référence d'état Application lorsqu'une frame ne produit aucun tick. Seul le reliquat de l'horloge évolue alors. Cela évite une nouvelle enveloppe d'état et des mises à jour de présentation inutiles ; aucune commande ponctuelle n'est consommée.
