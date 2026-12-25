@@ -43,7 +43,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri, progression des timers, état initial, avancement d'état et orchestration d'une frame complète sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
-| Tests navigateur | 5 scénarios implémentés et validés localement | Playwright couvre le chargement du pilote, le canvas WebGL, la pause/reprise par bouton et Échap, la fin de partie, le retour au menu et le redémarrage. Les scénarios sont isolés dans `tests/browser/*.e2e.ts` pour ne pas être collectés par Vitest. Les sélecteurs reposent sur `data-test` et les scénarios WebGL sont sérialisés (`workers: 1`). Le scénario maintient la gazelle en course avec les entrées clavier jusqu'à une fin de partie réelle. Il accepte les deux issues valides (capture par le prédateur ou victoire de la proie), vérifie le texte correspondant, puis le retour au menu et le redémarrage. |
+| Tests navigateur | 6 scénarios implémentés, 5 validés localement | Les cinq scénarios précédents couvrent chargement/WebGL, pause/reprise, déplacement clavier et cycle de fin/redémarrage. Un sixième scénario émule un appareil tactile, vérifie les commandes affichées et le déplacement au joystick ; validation locale en attente. Les sélecteurs reposent sur `data-test` et les scénarios WebGL sont sérialisés (`workers: 1`). |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
 
@@ -74,7 +74,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Pilote navigateur en cours de validation
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Son fonctionnement manuel a été confirmé. Cinq scénarios Playwright sont validés localement : chargement et canvas WebGL sans erreur navigateur, pause/reprise par bouton, pause/reprise par Échap, déplacement clavier vers le refuge, puis fin de partie réelle avec retour au menu et redémarrage. La dernière validation locale confirme aussi TypeScript, les 207 tests Vitest et le build de production.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche le clavier, la souris, le tactile, le cycle de vie, la simulation fixe et un rendu Three.js minimal. Le fonctionnement clavier et les cinq premiers scénarios Playwright ont été confirmés localement. Un adaptateur tactile indépendant, un joystick, le glissement caméra et cinq boutons tactiles sont ajoutés ; le sixième scénario Playwright et les onze tests unitaires tactiles doivent encore être exécutés localement.
 
 ## 6. Environnement et validation locale
 
@@ -105,9 +105,10 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 
 
 | Collecte clavier Client | Branchée et validée localement | `src/client/keyboard-match-input.ts` traduit W/A/S/D, Z/Q/S/D et les flèches en commandes maintenues, et conserve les commandes ponctuelles jusqu'à confirmation de consommation. `src/client/pilot.ts` relaie les événements DOM et traite séparément le changement de caméra. |
+| Collecte tactile Client | Implémentée, validation locale en attente | `src/client/touch-match-input.ts` convertit un joystick analogique en axes X/Z, gère sprint et commandes ponctuelles sans dépendance DOM. Le pilote ajoute les boutons tactiles et le glissement caméra ; onze tests unitaires et un scénario Playwright sont ajoutés. |
 
 
-| Pilote navigateur isolé | Implémenté et validé localement | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
+| Pilote navigateur isolé | Implémenté ; validation tactile en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris/tactiles, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Le tactile doit être validé sur appareil émulé et appareil réel avant toute migration de `index.html`. |
 
 | Typage Three.js du Client | Corrigé et validé localement | `@types/three` est une dépendance de développement alignée sur Three.js `0.188.0`. Elle fournit les déclarations TypeScript manquantes sans ajouter de code au bundle navigateur. Le lockfile pnpm doit être régénéré avec `pnpm install`. |
 
