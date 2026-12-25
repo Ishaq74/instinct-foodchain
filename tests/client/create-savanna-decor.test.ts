@@ -35,7 +35,11 @@ describe("createSavannaDecor", () => {
   });
 
   it("groups grass blades into clumps using the injected random source", () => {
-    const decor = createSavannaDecor(savannaPresentation, () => 0.5);
+    let seed = 0;
+    const decor = createSavannaDecor(savannaPresentation, () => {
+      seed = (seed + 37) % 101;
+      return seed / 101;
+    });
     const grass = decor.getObjectByName(
       "savanna-grass-tuft-instances",
     ) as THREE.InstancedMesh;

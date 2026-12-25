@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Meshes génériques temporaires ; modèles spécifiques à chaque espèce non migrés. |
 | Environnement | Scène de savane de démonstration ; les trois autres biomes ne sont pas migrés. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; parité complète avec le prototype non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; parité complète avec le prototype non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -68,7 +68,7 @@ Après le commit `607f2ce`, le développeur a confirmé que les vérifications l
 - `pnpm test:e2e`
 - `pnpm build`
 
-Le développeur a confirmé que les vérifications locales passaient après le commit `5e47734` (extraction des paramètres de présentation). Le commit courant d'extraction de la construction de scène reste à valider. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
+Le développeur a confirmé que les vérifications locales passaient après le commit `d3d03a0` (restauration du setup caméra et extraction de scène). Le commit `17765e5` (migration du décor instancié) reste à valider localement. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
 
 ## 7. Prochaine séquence de migration
 
