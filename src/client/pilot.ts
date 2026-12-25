@@ -56,6 +56,8 @@ function requiredElement<T extends HTMLElement>(id: string): T {
 const menu = requiredElement<HTMLElement>("menu");
 const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species");
 const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
+const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
+const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -77,7 +79,33 @@ const clashPlayerName = requiredElement<HTMLElement>("clash-player-name");
 const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 
 const matchAudio = createMatchAudio();
+const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
+
+function readStoredAudioVolume(): number {
+  try {
+    const stored = localStorage.getItem(AUDIO_VOLUME_STORAGE_KEY);
+    if (stored === null) return 1;
+    const parsed = Number(stored);
+    return Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function applyAudioVolume(value: number): void {
+  const volume = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+  matchAudio.setVolume(volume);
+  audioVolumeInput.value = String(Math.round(volume * 100));
+  audioVolumeOutput.value = `${audioVolumeInput.value} %`;
+  try {
+    localStorage.setItem(AUDIO_VOLUME_STORAGE_KEY, String(volume));
+  } catch {
+    // Audio remains adjustable for this session when storage is unavailable.
+  }
+}
+
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+applyAudioVolume(readStoredAudioVolume());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -537,6 +565,9 @@ playerSpeciesSelect.addEventListener("change", () => {
 });
 aiSpeciesSelect.addEventListener("change", () => {
   aiSpeciesLabel.textContent = `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — prédateur`;
+});
+audioVolumeInput.addEventListener("input", () => {
+  applyAudioVolume(Number(audioVolumeInput.value) / 100);
 });
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
