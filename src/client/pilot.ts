@@ -271,26 +271,30 @@ function updateHud(): void {
     (hidden ? " · cachée dans les herbes" : "");
 }
 
-function renderMatch(elapsedSeconds: number): void {
+function renderMatch(deltaSeconds: number): void {
   const match = currentMatch();
   if (match === null || playerModel === null || aiModel === null) return;
 
   playerModel.group.position.set(match.player.x, match.player.y, match.player.z);
   playerModel.group.rotation.y = match.player.angle;
-  playerModel.updateAnimation(
-    match.player.speed,
-    elapsedSeconds,
-    match.player.dashRemainingSeconds > 0,
-    match.player.y,
-  );
+  if (applicationState.status === "playing") {
+    playerModel.updateAnimation(
+      match.player.speed,
+      deltaSeconds,
+      match.player.dashRemainingSeconds > 0,
+      match.player.y,
+    );
+  }
   aiModel.group.position.set(match.ai.x, match.ai.y, match.ai.z);
   aiModel.group.rotation.y = match.ai.angle;
-  aiModel.updateAnimation(
-    match.ai.speed,
-    elapsedSeconds,
-    match.ai.dashRemainingSeconds > 0,
-    match.ai.y,
-  );
+  if (applicationState.status === "playing") {
+    aiModel.updateAnimation(
+      match.ai.speed,
+      deltaSeconds,
+      match.ai.dashRemainingSeconds > 0,
+      match.ai.y,
+    );
+  }
 
   flairRing.position.set(match.player.x, 0.12, match.player.z);
   flairRing.visible = match.flairSeconds > 0;
@@ -429,7 +433,7 @@ function animate(timestamp: number): void {
     touch.consumeViewToggleRequest();
   }
 
-  renderMatch(timestamp / 1000);
+  renderMatch(atmosphereDelta);
   renderer.render(scene, camera);
 }
 
