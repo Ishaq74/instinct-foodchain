@@ -64,21 +64,24 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
 });
 
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
-  test.setTimeout(60_000);
   const browserErrors = collectBrowserErrors(page);
 
-  // The fake clock advances the real simulation without a 90-second wall-clock wait.
-  await page.clock.install();
   await page.goto("/pilot.html");
   await page.getByTestId("start-button").click();
 
-  await page.clock.runFor(100_000);
+  // The gazelle starts 75 m from the refuge. Sprint straight ahead to trigger
+  // the real refuge victory condition through keyboard input and fixed ticks.
+  await page.keyboard.down("w");
+  await page.keyboard.down("Shift");
+  await page.waitForTimeout(5_500);
+  await page.keyboard.up("Shift");
+  await page.keyboard.up("w");
 
-  await expect(page.getByTestId("result-panel")).toBeVisible();
-  await expect(page.getByTestId("result-title")).toHaveText(
-    /La proie a gagné|Le prédateur a gagné/,
+  await expect(page.getByTestId("result-panel")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("result-title")).toHaveText("La proie a gagné");
+  await expect(page.getByTestId("result-description")).toHaveText(
+    "La gazelle a rejoint le refuge.",
   );
-  await expect(page.getByTestId("result-description")).not.toBeEmpty();
 
   await page.getByTestId("menu-button").click();
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
