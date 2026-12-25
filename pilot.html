@@ -29,6 +29,13 @@
       #hunger { background: #c65a42; }
       #status { margin-top: 8px; font-size: 13px; color: #e4d9b8; }
       #pause-button { position: fixed; z-index: 1; top: 14px; right: 14px; }
+      #clash-intro { position: fixed; z-index: 4; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4vw 12vh; background: linear-gradient(#000 9%, #0000 9% 70%, #000c); font-size: clamp(28px, 7vw, 80px); font-style: italic; font-weight: 900; text-align: center; text-shadow: 3px 3px 0 #000; pointer-events: none; }
+      #clash-intro span { animation: clash-in-left .5s both; }
+      #clash-intro span:last-of-type { animation-name: clash-in-right; }
+      #clash-intro b { color: #e8c66c; font-size: 1.6em; animation: clash-boom .5s 1.8s both; }
+      @keyframes clash-in-left { from { transform: translateX(-60vw); } }
+      @keyframes clash-in-right { from { transform: translateX(60vw); } }
+      @keyframes clash-boom { from { transform: scale(6); opacity: 0; } }
       #message { position: fixed; z-index: 1; top: 20%; left: 50%; width: min(90vw, 600px); transform: translateX(-50%); color: #fff1c8; font-size: clamp(16px, 3vw, 22px); font-weight: 700; text-align: center; text-shadow: 0 2px 6px #000; pointer-events: none; }
       #touch-controls { display: none; position: fixed; z-index: 3; inset: auto 0 0; height: 190px; padding: 14px max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); align-items: end; justify-content: space-between; pointer-events: none; }
       #touch-joystick { width: 132px; height: 132px; flex: 0 0 132px; position: relative; border: 2px solid #fff9; border-radius: 50%; background: #10181188; touch-action: none; pointer-events: auto; }
@@ -71,6 +78,11 @@
     </section>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
     <div id="message" data-test="pilot-message" aria-live="polite"></div>
+    <section id="clash-intro" hidden aria-hidden="true">
+      <span id="clash-player-name"></span>
+      <b>VS</b>
+      <span id="clash-ai-name"></span>
+    </section>
     <div id="touch-controls" data-test="touch-controls" hidden>
       <div id="touch-joystick" data-test="touch-joystick" role="application" aria-label="Joystick de déplacement">
         <span id="touch-joystick-knob"></span>

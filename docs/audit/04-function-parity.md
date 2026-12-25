@@ -67,7 +67,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `sound()` | Aucun système audio équivalent | Absent | Audio historique non migré. |
 | `say()` | `showMessage()` | Partiel | Messages ponctuels seulement. |
 | `look()` et caméra | Contrôles de caméra dans `pilot.ts` | Partiel | Caméra simplifiée ; pas de parité avec les modes et réglages historiques. |
-| `clashFrame()` | Aucun équivalent | Absent | Intro cinématique de confrontation non migrée. |
+| `clashFrame()` | `client/effects/create-clash-intro.ts` et orchestration dans `pilot.ts` | Partiel | Approche des deux modèles, pose d’impact, orbite et secousse de caméra pendant 3,8 s ; les sons d’impact historiques restent à migrer avec le système audio. |
 
 ## 3. Vérification des règles Core
 
