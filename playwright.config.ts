@@ -9,6 +9,8 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
+    // Use the locally installed Chrome; CI can use Playwright-managed Chromium.
+    channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
     launchOptions: {
