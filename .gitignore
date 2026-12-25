@@ -35,6 +35,4 @@ Thumbs.db
 
 # Vitest
 .vitest/
-# Playwright
-playwright-report/
-test-results/
+
