@@ -44,6 +44,17 @@ describe("KeyboardMatchInput", () => {
     expect(createAction).toHaveBeenCalledOnce();
   });
 
+  it("rejects Space without an action factory without leaving the key pressed", () => {
+    const input = new KeyboardMatchInput();
+
+    expect(() => input.pressKey("Space")).toThrow("A Space press requires an action factory.");
+    expect(input.createSnapshot(0).held.playerMovement).toEqual({
+      moveX: 0,
+      moveZ: 0,
+      runRequested: false,
+    });
+  });
+
   it("retains one-shot commands until the caller consumes them", () => {
     const input = new KeyboardMatchInput();
     input.pressKey("KeyE");
