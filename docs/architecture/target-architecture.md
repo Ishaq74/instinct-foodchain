@@ -396,3 +396,20 @@ Aucune dépendance par habitude ou pour suivre une mode.
 - pause et fin sont des statuts distincts ;
 - règles historiques principales couvertes par des tests ;
 - prototype de référence consultable jusqu'à validation de la migration.
+
+
+### Horloge de simulation fixe — premier contrat Application
+
+Le module `src/application/fixed-step-clock.ts` convertit un temps écoulé variable en un nombre borné de pas de simulation fixes. Il ne planifie pas les frames et n'appelle pas le Core : le Client ou un futur pilote Application fournit le temps écoulé, puis exécute `steps` appels avec `FIXED_STEP_SECONDS`.
+
+Règles implémentées :
+- fréquence cible : 60 pas par seconde (`1 / 60` seconde par pas) ;
+- temps accepté par image plafonné à 50 ms, soit au plus trois pas de simulation ;
+- temps excédentaire explicitement retourné dans `droppedSeconds`, plutôt que rattrapé sans limite ;
+- reliquat conservé dans `accumulatorSeconds` ;
+- `interpolationAlpha` expose la fraction du pas restant pour une interpolation de rendu ultérieure ;
+- entrées invalides (temps négatif, non fini ou accumulateur hors intervalle) rejetées.
+
+Quand la partie est en pause ou terminée, le pilote ne doit pas appeler le Core. Il doit également ne pas accumuler le temps mural écoulé pendant cette période ; au retour en jeu, il repart avec le reliquat valide, sans rattrapage de la pause. La gestion de visibilité de l'onglet et le branchement à la boucle du navigateur restent à traiter dans le Client.
+
+Le plafonnement de 50 ms reprend la borne haute du `dt` historique du prototype. Le passage à 60 Hz rend les mises à jour régulières, mais le nombre de tirages aléatoires par seconde peut différer du prototype : ce comportement devra être vérifié lors de l'intégration et des tests de caractérisation.
