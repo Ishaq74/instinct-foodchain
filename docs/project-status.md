@@ -62,13 +62,13 @@ Les fonctions annoncées dans le README sont une vision produit, pas une preuve 
 
 ## 6. Validation
 
-Après le commit `acf8f14`, le développeur a confirmé que les vérifications locales demandées étaient toutes passées :
+Après le commit `607f2ce`, le développeur a confirmé que les vérifications locales demandées étaient toutes passées :
 - `pnpm exec tsc --noEmit`
 - `pnpm test`
 - `pnpm test:e2e`
 - `pnpm build`
 
-Cette confirmation concerne cet état du dépôt. Toute modification ultérieure doit être revalidée localement. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
+Le commit `5e47734` qui extrait les paramètres de présentation de la savane n'a pas encore été validé localement. Les vérifications doivent être rejouées sur cet état. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
 
 ## 7. Prochaine séquence de migration
 
