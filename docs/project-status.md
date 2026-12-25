@@ -49,7 +49,7 @@ Dernière mise à jour : 25 décembre 2026.
 
 
 | Contrat des entrées Application | Extrait, testé, non branché | `src/application/match-input.ts` sépare déplacement maintenu et commandes ponctuelles ; le premier tick reçoit les commandes ponctuelles, les suivants ne reçoivent que le déplacement. Le Client devra conserver les commandes en attente lorsqu'aucun tick n'est exécuté. |
-| Orchestration de ticks fixes Application | Extraite, testée, non branchée | `src/application/advance-match-fixed-steps.ts` exécute les ticks fournis par l'horloge, répète les entrées maintenues, consomme les commandes ponctuelles au premier tick, conserve les résultats de chaque frame et s'arrête à la victoire. |
+| Orchestration de ticks fixes Application | Extraite, test local à confirmer | `src/application/advance-match-fixed-steps.ts` exécute les ticks fournis par l'horloge, répète les entrées maintenues, consomme les commandes ponctuelles au premier tick, conserve les résultats de chaque frame et s'arrête à la victoire. |
 
 ## 3. Contenu réellement audité
 
@@ -88,3 +88,8 @@ Les résultats doivent être consignés depuis le terminal de développement ; l
 ## 7. Contraintes d'intégration de la boucle fixe
 
 L'audit de la boucle historique est documenté dans `docs/architecture/target-architecture.md`. Le pilote devra utiliser `match-input.ts` et `advance-match-fixed-steps.ts` : les commandes maintenues s'appliquent à chaque tick, les ponctuelles une seule fois même si une image rendue déclenche plusieurs ticks. Le temps passé en pause ou onglet masqué ne sera pas rattrapé à la reprise. La boucle du navigateur, l'écoute de visibilité et l'interpolation restent à implémenter côté Client ; le Core demeure indépendant de l'horloge.
+
+
+### Ajustement de validation
+
+Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : la position initiale des animaux rend maintenant la capture déterministe malgré le déplacement IA effectué pendant le tick. Aucun comportement du jeu n'a été changé. La validation locale complète reste à confirmer après récupération de ce correctif.
