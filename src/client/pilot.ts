@@ -102,10 +102,15 @@ function readStoredNumber(key: string, fallback: number, minimum: number, maximu
 function readStoredDifficulty(): PilotDifficulty {
   try {
     const stored = localStorage.getItem(AI_DIFFICULTY_STORAGE_KEY);
-    return stored === "easy" || stored === "hard" ? stored : "normal";
+    if (stored === "easy" || stored === "hard" || stored === "normal") return stored;
   } catch {
     return "normal";
   }
+
+  const legacyDifficulty = readLegacyNumber("diff", 1);
+  if (legacyDifficulty <= 0.85) return "easy";
+  if (legacyDifficulty >= 1.12) return "hard";
+  return "normal";
 }
 
 function applyCameraSensitivity(value: number): void {
@@ -129,15 +134,18 @@ function applyDifficulty(value: string): void {
   }
 }
 
-function readStoredAudioVolume(): number {
+function readLegacyNumber(key: "vol" | "sens", fallback: number): number {
   try {
-    const stored = localStorage.getItem(AUDIO_VOLUME_STORAGE_KEY);
-    if (stored === null) return 1;
-    const parsed = Number(stored);
-    return Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 1;
+    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
+    const value = legacy[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : fallback;
   } catch {
-    return 1;
+    return fallback;
   }
+}
+
+function readStoredAudioVolume(): number {
+  return readStoredNumber(AUDIO_VOLUME_STORAGE_KEY, readLegacyNumber("vol", 1), 0, 1.5);
 }
 
 function applyAudioVolume(value: number): void {
@@ -154,7 +162,7 @@ function applyAudioVolume(value: number): void {
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 applyAudioVolume(readStoredAudioVolume());
-applyCameraSensitivity(readStoredNumber(CAMERA_SENSITIVITY_STORAGE_KEY, 1, 0.3, 2.5));
+applyCameraSensitivity(readStoredNumber(CAMERA_SENSITIVITY_STORAGE_KEY, readLegacyNumber("sens", 1), 0.3, 2.5));
 applyDifficulty(readStoredDifficulty());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
