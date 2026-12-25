@@ -23,9 +23,10 @@ Dernière mise à jour : 25 décembre 2026.
 | Géométrie Core | Extraite | Distance horizontale XZ dans `src/core/math/horizontal-distance.ts`. |
 | Locomotion horizontale | Extraite, non intégrée | Calcul pur du déplacement hors dash dans `src/core/movement/calculate-movement.ts`, avec tests de caractérisation. |
 | Endurance continue | Extraite, non intégrée | Variation d'endurance selon course, déplacement ou immobilité dans `src/core/movement/calculate-stamina.ts`, avec tests de caractérisation. Le coût de dash raté reste séparé. |
+| Progression du dash | Extraite, non intégrée | Mise à jour de la position, de la durée et détection de fin dans `src/core/movement/advance-dash.ts`. Les pénalités restent à la charge de l'orchestration. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
-| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale et variation continue d'endurance sont isolés ; dash, vol, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance et progression du dash sont isolés ; initialisation des actions, vol hors dash, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -53,7 +54,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation des extractions de locomotion et d'endurance, caractériser les effets du dash et du vol. Les séparer des mises à jour continues de position et d'endurance ; ne pas déplacer `move()` ou `update()` en bloc.
+Après validation de la progression du dash, extraire le retour à l'altitude de vol hors dash. L'initialisation des dashs dans `act()` et les pénalités de fin restent des responsabilités distinctes ; ne pas déplacer `move()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 

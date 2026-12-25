@@ -220,11 +220,25 @@ Le coût supplémentaire de 18 après un dash raté reste un effet distinct, app
 
 Il faut distinguer le vol comme propriété de simulation et les ailes comme animation Client.
 
+### Dash : progression et fin
+
+Le module `src/core/movement/advance-dash.ts` isole la progression d'un dash déjà actif. Il calcule la position à partir de la vélocité et du delta de frame, diminue la durée restante et détermine si le dash se termine.
+
+Les comportements conservés :
+- la position horizontale est avancée de `vx * dt` et `vz * dt` ;
+- la durée restante est diminuée de `dt` ;
+- pour un prédateur volant, l'altitude est avancée de `vy * dt` et bornée par le plancher `0,3` ;
+- le dash prend fin lorsque sa durée atteint zéro ou lorsqu'un animal volant est au plancher ;
+- le déplacement de la frame entière est appliqué même si la durée restante est inférieure à `dt`, comme dans le prototype ;
+- les bornes du monde et les effets de gameplay ne sont pas appliqués par cette fonction.
+
+La fonction signale séparément `isFailedPredatorDash` lorsque le dash terminé appartient à un prédateur. Le code appelant reste responsable des effets historiques : faim +14, endurance -18 et message. Le module ne crée pas le dash : l'initialisation de la durée et des vélocités dans `act()` reste à extraire séparément.
+
+Cette fonction est pure, testée et non intégrée au prototype.
+
 ### Dash raté
 
-Le dash utilise vx, vy, vz et une durée restante. Une attaque ratée du prédateur augmente la faim de 14 et réduit l'endurance de 18, selon le relevé de move().
-
-Tester toutes les branches de fin de dash, notamment le dash aérien qui atteint le sol.
+Dans le prototype, la fin d'un dash de prédateur déclenche une attaque ratée : faim +14 et endurance -18. La fin d'un dash de proie ne déclenche pas ces pénalités.
 
 ## 5. Attaque et esquive : act()
 
