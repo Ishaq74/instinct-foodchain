@@ -30,7 +30,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Sélection d'espèces | Gazelle ou zèbre pour le joueur-proie ; lionne ou guépard pour le prédateur IA. Les rôles restent fixes et les choix sont limités à la savane. |
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Meshes génériques temporaires ; modèles spécifiques à chaque espèce non migrés. |
-| Environnement | Scène de savane de démonstration ; les trois autres biomes ne sont pas migrés. |
+| Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
 | Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; parité complète avec le prototype non atteinte. |
 
 ## 4. Core et catalogue de données
@@ -49,7 +49,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 ## 5. Écarts connus avant parité prototype
 
 - Génération du scénario : `src/client/scenarios/savanna-pilot.ts` centralise les coordonnées de départ, le refuge, le vent et les zones de camouflage. Le scénario reste déterministe ; la génération aléatoire historique n'est pas encore migrée.
-- Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels ; `create-savanna-environment.ts` construit la scène et `create-savanna-decor.ts` ajoute les lots instanciés de rochers, touffes d'herbe, acacias et rochers lointains. La génération décorative reçoit sa propre source aléatoire et reste indépendante du hasard de simulation.
+- Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels ; `create-savanna-environment.ts` assemble la scène ; `create-savanna-sky.ts` construit le dégradé shader et son halo solaire ; `create-savanna-ground.ts` construit le sol subdivisé, ses couleurs de sommets et sa texture procédurale. `create-savanna-decor.ts` ajoute les lots instanciés de rochers, touffes d'herbe, acacias et rochers lointains. Les textures et éléments décoratifs utilisent des graines locales déterministes, indépendantes du hasard de simulation.
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : animaux rendus avec des meshes génériques.
 - Biomes : prairie, forêt et désert non reconstruits.
@@ -68,11 +68,11 @@ Après le commit `607f2ce`, le développeur a confirmé que les vérifications l
 - `pnpm test:e2e`
 - `pnpm build`
 
-Le développeur a confirmé que les vérifications locales passaient après le commit `d3d03a0` (restauration du setup caméra et extraction de scène). Le commit `17765e5` (migration du décor instancié) reste à valider localement. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
+Le développeur a confirmé que les vérifications locales passaient après le commit `d3d03a0` (restauration du setup caméra et extraction de scène). Le développeur a confirmé que les vérifications locales passaient après le commit `18ee2d0` (migration du décor instancié). Le commit courant du ciel shader et du sol texturé reste à valider localement. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
 
 ## 7. Prochaine séquence de migration
 
-1. Poursuivre la migration de la présentation de la savane : texture du sol, ciel shader, particules et modèles spécifiques aux espèces.
+1. Poursuivre la migration de la présentation de la savane : végétation animée, particules et modèles spécifiques aux espèces.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.

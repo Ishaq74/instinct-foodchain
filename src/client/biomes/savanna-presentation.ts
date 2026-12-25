@@ -3,12 +3,32 @@
  * Contains presentation values only: no gameplay rules or Three.js objects.
  */
 export interface SavannaPresentation {
-  readonly scene: { readonly backgroundColor: number; readonly fog: { readonly color: number; readonly near: number; readonly far: number } };
+  readonly scene: {
+    readonly backgroundColor: number;
+    readonly fog: { readonly color: number; readonly near: number; readonly far: number };
+    readonly sky: {
+      readonly radius: number;
+      readonly horizonColor: number;
+      readonly zenithColor: number;
+      readonly sunDirection: Readonly<{ x: number; y: number; z: number }>;
+      readonly sunGlowColor: Readonly<{ r: number; g: number; b: number }>;
+      readonly sunGlowPower: number;
+    };
+  };
   readonly lighting: {
     readonly hemisphere: { readonly skyColor: number; readonly groundColor: number; readonly intensity: number };
     readonly sun: { readonly color: number; readonly intensity: number; readonly position: Readonly<{ x: number; y: number; z: number }>; readonly shadowMapSize: number };
   };
-  readonly ground: { readonly size: number; readonly color: number; readonly roughness: number };
+  readonly ground: {
+    readonly size: number;
+    readonly color: number;
+    readonly roughness: number;
+    readonly segments: number;
+    readonly textureResolution: number;
+    readonly textureSpeckles: number;
+    readonly textureRepeat: number;
+    readonly textureSeed: number;
+  };
   readonly concealment: {
     readonly patchColor: number; readonly patchRoughness: number; readonly patchOpacity: number;
     readonly grassColor: number; readonly grassRoughness: number; readonly grassBladeRadius: number;
@@ -28,12 +48,23 @@ export interface SavannaPresentation {
   };
 }
 export const savannaPresentation = {
-  scene: { backgroundColor: 0x9ba978, fog: { color: 0x9ba978, near: 55, far: 190 } },
-  lighting: {
-    hemisphere: { skyColor: 0xe4edff, groundColor: 0x59452c, intensity: 1.25 },
-    sun: { color: 0xffe2b0, intensity: 2, position: { x: -35, y: 55, z: -20 }, shadowMapSize: 1024 },
+  scene: {
+    backgroundColor: 0xe8b980,
+    fog: { color: 0xe8b980, near: 35, far: 190 },
+    sky: {
+      radius: 350,
+      horizonColor: 0xe8b980,
+      zenithColor: 0x7a5a86,
+      sunDirection: { x: 0.6, y: 0.25, z: 0.75 },
+      sunGlowColor: { r: 1, g: 0.8, b: 0.4 },
+      sunGlowPower: 300,
+    },
   },
-  ground: { size: 220, color: 0x77834b, roughness: 1 },
+  lighting: {
+    hemisphere: { skyColor: 0xcfe0ff, groundColor: 0x5a4326, intensity: 0.65 },
+    sun: { color: 0xffc47a, intensity: 1.1, position: { x: -35, y: 55, z: -20 }, shadowMapSize: 1024 },
+  },
+  ground: { size: 600, color: 0xb59a55, roughness: 1, segments: 150, textureResolution: 256, textureSpeckles: 4200, textureRepeat: 90, textureSeed: 0x51a7 },
   concealment: {
     patchColor: 0x9ba84c, patchRoughness: 1, patchOpacity: 0.5,
     grassColor: 0x9da94f, grassRoughness: 1, grassBladeRadius: 0.11,

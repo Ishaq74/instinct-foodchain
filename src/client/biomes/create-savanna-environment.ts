@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna-presentation";
 import { savannaPilotScenario, type PilotScenario } from "@/client/scenarios/savanna-pilot";
 import { createSavannaDecor } from "@/client/biomes/create-savanna-decor";
+import { createSavannaSky } from "@/client/biomes/create-savanna-sky";
+import { createSavannaGround } from "@/client/biomes/create-savanna-ground";
 
 /**
  * Builds the Three.js scene for the current savanna pilot.
@@ -28,6 +30,7 @@ export function createSavannaEnvironment(
   );
   hemisphereLight.name = "savanna-hemisphere-light";
   scene.add(hemisphereLight);
+  scene.add(createSavannaSky(presentation));
 
   const sun = presentation.lighting.sun;
   const sunlight = new THREE.DirectionalLight(sun.color, sun.intensity);
@@ -37,17 +40,7 @@ export function createSavannaEnvironment(
   sunlight.shadow.mapSize.set(sun.shadowMapSize, sun.shadowMapSize);
   scene.add(sunlight);
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(presentation.ground.size, presentation.ground.size),
-    new THREE.MeshStandardMaterial({
-      color: presentation.ground.color,
-      roughness: presentation.ground.roughness,
-    }),
-  );
-  ground.name = "savanna-ground";
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  scene.add(createSavannaGround(presentation));
 
   const concealment = new THREE.Group();
   concealment.name = "savanna-concealment";

@@ -14,7 +14,13 @@ describe("createSavannaEnvironment", () => {
         const materials = Array.isArray(object.material)
           ? object.material
           : [object.material];
-        for (const material of materials) material.dispose();
+        for (const material of materials) {
+          if (material instanceof THREE.Material && "map" in material) {
+            const map = (material as THREE.MeshStandardMaterial).map;
+            map?.dispose();
+          }
+          material.dispose();
+        }
       }
     });
     scene = undefined;
@@ -34,10 +40,42 @@ describe("createSavannaEnvironment", () => {
       THREE.DirectionalLight,
     );
 
+    const sky = scene.getObjectByName("savanna-sky") as THREE.Mesh<
+      THREE.SphereGeometry,
+      THREE.ShaderMaterial
+    >;
+    expect(sky).toBeInstanceOf(THREE.Mesh);
+    expect(sky.material).toBeInstanceOf(THREE.ShaderMaterial);
+    expect(sky.geometry.parameters.radius).toBe(
+      savannaPresentation.scene.sky.radius,
+    );
+    expect(sky.material.uniforms.horizonColor.value.getHex()).toBe(
+      savannaPresentation.scene.sky.horizonColor,
+    );
+
     const ground = scene.getObjectByName("savanna-ground");
     expect(ground).toBeInstanceOf(THREE.Mesh);
     expect((ground as THREE.Mesh).geometry).toBeInstanceOf(THREE.PlaneGeometry);
-    expect((ground as THREE.Mesh).receiveShadow).toBe(true);
+    const groundMesh = ground as THREE.Mesh<
+      THREE.PlaneGeometry,
+      THREE.MeshStandardMaterial
+    >;
+    expect(groundMesh.geometry.parameters.widthSegments).toBe(
+      savannaPresentation.ground.segments,
+    );
+    expect(groundMesh.geometry.getAttribute("color").count).toBe(
+      (savannaPresentation.ground.segments + 1) ** 2,
+    );
+    expect(groundMesh.material.vertexColors).toBe(true);
+    expect(groundMesh.material.map).toBeInstanceOf(THREE.DataTexture);
+    expect(groundMesh.material.map?.repeat.toArray()).toEqual([
+      savannaPresentation.ground.textureRepeat,
+      savannaPresentation.ground.textureRepeat,
+    ]);
+    expect(groundMesh.material.map?.image.width).toBe(
+      savannaPresentation.ground.textureResolution,
+    );
+    expect(groundMesh.receiveShadow).toBe(true);
   });
 
   it("builds concealment patches and grass for every scenario zone", () => {
@@ -80,5 +118,26 @@ describe("createSavannaEnvironment", () => {
 
     expect(refugeRing?.position.toArray()).toEqual([41, 0.25, 62]);
     expect(patch?.position.toArray()).toEqual([-7, 0.025, 13]);
+  });
+});
+
+describe("savanna presentation determinism", () => {
+  it("creates identical soil texture pixels for the same presentation seed", () => {
+    const first = createSavannaEnvironment().getObjectByName(
+      "savanna-ground",
+    ) as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+    const second = createSavannaEnvironment().getObjectByName(
+      "savanna-ground",
+    ) as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+
+    expect(Array.from(first.material.map!.image.data)).toEqual(
+      Array.from(second.material.map!.image.data),
+    );
+
+    for (const ground of [first, second]) {
+      ground.geometry.dispose();
+      ground.material.map?.dispose();
+      ground.material.dispose();
+    }
   });
 });
