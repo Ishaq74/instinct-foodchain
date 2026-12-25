@@ -84,10 +84,13 @@ describe("createMatchAudio", () => {
     expect(fake.gainValues[0]).toEqual([0.35]);
 
     audio.setVolume(1.5);
-    expect(fake.gainValues[0]).toEqual([0.35, 1]);
+    expect(fake.gainValues[0]).toEqual([0.35, 1.5]);
+
+    audio.setVolume(2);
+    expect(fake.gainValues[0]).toEqual([0.35, 1.5, 1.5]);
 
     audio.setVolume(-1);
-    expect(fake.gainValues[0]).toEqual([0.35, 1, 0]);
+    expect(fake.gainValues[0]).toEqual([0.35, 1.5, 1.5, 0]);
   });
 
   it("maps predator dashes and prey dodges to their historical synthesized sounds", () => {
