@@ -18,6 +18,7 @@ import {
   createPlayerAction,
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
+import { TouchMatchInput } from "@/client/touch-match-input";
 import {
   createPilotMatch,
   PILOT_CONCEALMENT_ZONES,
@@ -49,6 +50,9 @@ const help = requiredElement<HTMLElement>("help");
 const staminaBar = requiredElement<HTMLElement>("stamina");
 const hungerBar = requiredElement<HTMLElement>("hunger");
 const statusText = requiredElement<HTMLElement>("status");
+const touchControls = requiredElement<HTMLElement>("touch-controls");
+const touchJoystick = requiredElement<HTMLElement>("touch-joystick");
+const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -206,6 +210,11 @@ flairRing.visible = false;
 scene.add(flairRing);
 
 const keyboard = new KeyboardMatchInput();
+const touch = new TouchMatchInput();
+let joystickPointerId: number | null = null;
+let sprintPointerId: number | null = null;
+let cameraTouchPointerId: number | null = null;
+let cameraTouchLastPosition: { x: number; y: number } | null = null;
 let applicationState: PilotState = { status: "menu" };
 let accumulatorSeconds = 0;
 let lastFrameTimestamp: number | null = null;
@@ -235,6 +244,7 @@ function updatePanels(): void {
   help.hidden = applicationState.status === "menu";
   pausePanel.hidden = applicationState.status !== "paused";
   resultPanel.hidden = applicationState.status !== "finished";
+  touchControls.hidden = applicationState.status !== "playing";
 
   if (applicationState.status === "finished") {
     const victory = applicationState.match.victory;
@@ -251,6 +261,7 @@ function updatePanels(): void {
 
 function startPilot(): void {
   keyboard.releaseAllHeldKeys();
+  touch.reset();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
   const menuState: MenuApplicationState = { status: "menu" };
@@ -268,6 +279,7 @@ function pausePilot(): void {
   if (applicationState.status !== "playing") return;
   applicationState = pauseMatch(applicationState);
   keyboard.releaseAllHeldKeys();
+  releaseTouchHeldControls();
   lastFrameTimestamp = null;
   if (document.pointerLockElement === renderer.domElement) {
     document.exitPointerLock();
@@ -288,6 +300,7 @@ function returnToMenuScreen(): void {
   keyboard.releaseAllHeldKeys();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
+  touch.reset();
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   showMessage("");
@@ -369,6 +382,47 @@ function handleFrameEvents(
   }
 }
 
+function createInputSnapshot() {
+  const keyboardSnapshot = keyboard.createSnapshot(cameraYaw);
+  const touchSnapshot = touch.createSnapshot(cameraYaw);
+  let moveX =
+    keyboardSnapshot.held.playerMovement.moveX +
+    touchSnapshot.held.playerMovement.moveX;
+  let moveZ =
+    keyboardSnapshot.held.playerMovement.moveZ +
+    touchSnapshot.held.playerMovement.moveZ;
+  const magnitude = Math.hypot(moveX, moveZ);
+  if (magnitude > 1) {
+    moveX /= magnitude;
+    moveZ /= magnitude;
+  }
+
+  return {
+    held: {
+      playerMovement: {
+        moveX,
+        moveZ,
+        runRequested:
+          keyboardSnapshot.held.playerMovement.runRequested ||
+          touchSnapshot.held.playerMovement.runRequested,
+      },
+    },
+    oneShot: {
+      ...(keyboardSnapshot.oneShot.playerAction === undefined
+        ? touchSnapshot.oneShot.playerAction === undefined
+          ? {}
+          : { playerAction: touchSnapshot.oneShot.playerAction }
+        : { playerAction: keyboardSnapshot.oneShot.playerAction }),
+      cryRequested:
+        keyboardSnapshot.oneShot.cryRequested ||
+        touchSnapshot.oneShot.cryRequested,
+      manualFlairRequested:
+        keyboardSnapshot.oneShot.manualFlairRequested ||
+        touchSnapshot.oneShot.manualFlairRequested,
+    },
+  };
+}
+
 function animate(timestamp: number): void {
   if (document.visibilityState === "hidden") return;
 
@@ -379,7 +433,10 @@ function animate(timestamp: number): void {
         : Math.max(0, (timestamp - lastFrameTimestamp) / 1000);
     lastFrameTimestamp = timestamp;
 
-    if (keyboard.consumeViewToggleRequest()) {
+    if (
+      keyboard.consumeViewToggleRequest() ||
+      touch.consumeViewToggleRequest()
+    ) {
       closeCamera = !closeCamera;
     }
 
@@ -387,7 +444,7 @@ function animate(timestamp: number): void {
       state: applicationState,
       accumulatorSeconds,
       elapsedSeconds,
-      snapshot: keyboard.createSnapshot(cameraYaw),
+      snapshot: createInputSnapshot(),
       random: Math.random,
     });
 
@@ -396,6 +453,7 @@ function animate(timestamp: number): void {
 
     if (result.oneShotConsumed) {
       keyboard.consumeOneShot();
+      touch.consumeOneShot();
     }
 
     handleFrameEvents(result.frames);
@@ -403,6 +461,7 @@ function animate(timestamp: number): void {
   } else {
     lastFrameTimestamp = null;
     keyboard.consumeViewToggleRequest();
+    touch.consumeViewToggleRequest();
   }
 
   renderMatch();
@@ -420,6 +479,104 @@ pauseButton.addEventListener("click", pausePilot);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);
 requiredElement<HTMLButtonElement>("menu-button").addEventListener("click", returnToMenuScreen);
 
+function createCurrentPlayerAction() {
+  return createPlayerAction(
+    animalCatalog.gazelle.role,
+    {
+      x: Math.sin(cameraYaw) * Math.cos(cameraPitch),
+      y: Math.sin(cameraPitch),
+      z: Math.cos(cameraYaw) * Math.cos(cameraPitch),
+    },
+    Math.random,
+  );
+}
+
+function releaseTouchHeldControls(): void {
+  touch.releaseHeldControls();
+  joystickPointerId = null;
+  sprintPointerId = null;
+  touchJoystickKnob.style.transform = "";
+}
+
+function updateTouchJoystick(clientX: number, clientY: number): void {
+  const bounds = touchJoystick.getBoundingClientRect();
+  const offsetX = clientX - (bounds.left + bounds.width / 2);
+  const offsetY = clientY - (bounds.top + bounds.height / 2);
+  const distance = Math.hypot(offsetX, offsetY);
+  const clampedScale = distance > 42 ? 42 / distance : 1;
+
+  touch.setJoystickOffset(offsetX, offsetY);
+  touchJoystickKnob.style.transform =
+    `translate(${offsetX * clampedScale}px, ${offsetY * clampedScale}px)`;
+}
+
+touchJoystick.addEventListener("pointerdown", (event: PointerEvent) => {
+  if (applicationState.status !== "playing" || joystickPointerId !== null) return;
+  event.preventDefault();
+  joystickPointerId = event.pointerId;
+  updateTouchJoystick(event.clientX, event.clientY);
+  if (event.isTrusted) touchJoystick.setPointerCapture(event.pointerId);
+});
+
+window.addEventListener("pointermove", (event: PointerEvent) => {
+  if (event.pointerId === joystickPointerId) {
+    updateTouchJoystick(event.clientX, event.clientY);
+  }
+
+  if (event.pointerId === cameraTouchPointerId && cameraTouchLastPosition !== null) {
+    const deltaX = event.clientX - cameraTouchLastPosition.x;
+    const deltaY = event.clientY - cameraTouchLastPosition.y;
+    cameraYaw -= deltaX * 0.0025;
+    cameraPitch = Math.max(-0.8, Math.min(0.45, cameraPitch - deltaY * 0.002));
+    cameraTouchLastPosition = { x: event.clientX, y: event.clientY };
+  }
+});
+
+function finishTouchPointer(event: PointerEvent): void {
+  if (event.pointerId === joystickPointerId) {
+    joystickPointerId = null;
+    touch.setJoystickOffset(0, 0);
+    touchJoystickKnob.style.transform = "";
+  }
+  if (event.pointerId === sprintPointerId) {
+    sprintPointerId = null;
+    touch.setRunPressed(false);
+  }
+  if (event.pointerId === cameraTouchPointerId) {
+    cameraTouchPointerId = null;
+    cameraTouchLastPosition = null;
+  }
+}
+
+window.addEventListener("pointerup", finishTouchPointer);
+window.addEventListener("pointercancel", finishTouchPointer);
+
+function bindTouchButton(
+  id: string,
+  onPress: (event: PointerEvent) => void,
+): void {
+  requiredElement<HTMLButtonElement>(id).addEventListener(
+    "pointerdown",
+    (event: PointerEvent) => {
+      if (applicationState.status !== "playing") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onPress(event);
+    },
+  );
+}
+
+bindTouchButton("touch-run", (event) => {
+  sprintPointerId = event.pointerId;
+  touch.setRunPressed(true);
+});
+bindTouchButton("touch-action", () => {
+  touch.pressAction(createCurrentPlayerAction);
+});
+bindTouchButton("touch-cry", () => touch.pressCommand("cry"));
+bindTouchButton("touch-flair", () => touch.pressCommand("flair"));
+bindTouchButton("touch-view", () => touch.pressCommand("view"));
+
 window.addEventListener("keydown", (event: KeyboardEvent) => {
   if (event.code === "Escape") {
     if (applicationState.status === "playing") pausePilot();
@@ -433,18 +590,7 @@ window.addEventListener("keydown", (event: KeyboardEvent) => {
   }
 
   const createAction =
-    event.code === "Space"
-      ? () =>
-          createPlayerAction(
-            animalCatalog.gazelle.role,
-            {
-              x: Math.sin(cameraYaw) * Math.cos(cameraPitch),
-              y: Math.sin(cameraPitch),
-              z: Math.cos(cameraYaw) * Math.cos(cameraPitch),
-            },
-            Math.random,
-          )
-      : undefined;
+    event.code === "Space" ? createCurrentPlayerAction : undefined;
 
   keyboard.pressKey(event.code, createAction);
 });
@@ -455,15 +601,31 @@ window.addEventListener("keyup", (event: KeyboardEvent) => {
 
 window.addEventListener("blur", () => {
   keyboard.releaseAllHeldKeys();
+  releaseTouchHeldControls();
   lastFrameTimestamp = null;
 });
 
 document.addEventListener("visibilitychange", () => {
   keyboard.releaseAllHeldKeys();
+  releaseTouchHeldControls();
   lastFrameTimestamp = null;
   if (document.visibilityState === "hidden" && document.pointerLockElement === renderer.domElement) {
     document.exitPointerLock();
   }
+});
+
+renderer.domElement.addEventListener("pointerdown", (event: PointerEvent) => {
+  if (
+    event.pointerType === "mouse" ||
+    applicationState.status !== "playing" ||
+    event.clientX <= window.innerWidth * 0.42
+  ) {
+    return;
+  }
+
+  cameraTouchPointerId = event.pointerId;
+  cameraTouchLastPosition = { x: event.clientX, y: event.clientY };
+  if (event.isTrusted) renderer.domElement.setPointerCapture(event.pointerId);
 });
 
 renderer.domElement.addEventListener("click", () => {
