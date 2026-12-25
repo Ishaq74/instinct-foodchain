@@ -20,6 +20,17 @@ function createScene(): THREE.Scene {
   return scene;
 }
 
+function getHemisphereLight(scene: THREE.Scene): THREE.HemisphereLight {
+  const light = scene.getObjectByName("savanna-hemisphere-light");
+  if (!(light instanceof THREE.HemisphereLight)) throw new Error("Savanna hemisphere light is missing.");
+  return light;
+}
+
+function getSunlight(scene: THREE.Scene): THREE.DirectionalLight {
+  const light = scene.getObjectByName("savanna-sunlight");
+  if (!(light instanceof THREE.DirectionalLight)) throw new Error("Savanna sunlight is missing.");
+  return light;
+}
 describe("applySavannaAmbience", () => {
   it("restores the original daytime presentation without accumulating tints", () => {
     const scene = createScene();
@@ -27,15 +38,15 @@ describe("applySavannaAmbience", () => {
     applySavannaAmbience(scene, savannaPresentation, "day");
     expect((scene.background as THREE.Color).getHex()).toBe(savannaPresentation.scene.backgroundColor);
     expect((scene.fog as THREE.Fog).color.getHex()).toBe(savannaPresentation.scene.fog.color);
-    expect(scene.getObjectByName("savanna-hemisphere-light")?.intensity).toBe(savannaPresentation.lighting.hemisphere.intensity);
-    expect(scene.getObjectByName("savanna-sunlight")?.intensity).toBe(savannaPresentation.lighting.sun.intensity);
+    expect(getHemisphereLight(scene).intensity).toBe(savannaPresentation.lighting.hemisphere.intensity);
+    expect(getSunlight(scene).intensity).toBe(savannaPresentation.lighting.sun.intensity);
   });
 
   it("applies the prototype dusk tint and light multipliers", () => {
     const scene = createScene();
     applySavannaAmbience(scene, savannaPresentation, "dusk");
-    expect(scene.getObjectByName("savanna-hemisphere-light")?.intensity).toBeCloseTo(savannaPresentation.lighting.hemisphere.intensity * 0.75);
-    expect(scene.getObjectByName("savanna-sunlight")?.intensity).toBeCloseTo(savannaPresentation.lighting.sun.intensity * 0.85);
+    expect(getHemisphereLight(scene).intensity).toBeCloseTo(savannaPresentation.lighting.hemisphere.intensity * 0.75);
+    expect(getSunlight(scene).intensity).toBeCloseTo(savannaPresentation.lighting.sun.intensity * 0.85);
     expect((scene.background as THREE.Color).getHex()).toBe(
       new THREE.Color(savannaPresentation.scene.backgroundColor).multiply(new THREE.Color(0xff9a66)).getHex(),
     );
@@ -44,8 +55,8 @@ describe("applySavannaAmbience", () => {
   it("applies the blue night tint and historical reduced fog and sky", () => {
     const scene = createScene();
     applySavannaAmbience(scene, savannaPresentation, "night");
-    expect(scene.getObjectByName("savanna-hemisphere-light")?.intensity).toBeCloseTo(savannaPresentation.lighting.hemisphere.intensity * 0.4);
-    expect(scene.getObjectByName("savanna-sunlight")?.intensity).toBeCloseTo(savannaPresentation.lighting.sun.intensity * 0.3);
+    expect(getHemisphereLight(scene).intensity).toBeCloseTo(savannaPresentation.lighting.hemisphere.intensity * 0.4);
+    expect(getSunlight(scene).intensity).toBeCloseTo(savannaPresentation.lighting.sun.intensity * 0.3);
     const expectedFog = new THREE.Color(savannaPresentation.scene.fog.color)
       .multiply(new THREE.Color(0x6d8ce0)).multiplyScalar(0.35);
     expect((scene.fog as THREE.Fog).color.getHex()).toBe(expectedFog.getHex());
