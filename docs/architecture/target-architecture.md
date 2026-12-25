@@ -1,0 +1,361 @@
+# Architecture cible — Instinct FoodChain
+
+## 0. Statut
+
+Ce document rassemble la proposition d'architecture issue des audits et des documents de stack.
+
+Le fichier stack.txt fourni au projet indique comme validés : TypeScript, Three.js, Vite, Node.js 26 LTS, pnpm, Vitest et Playwright. La séparation Core / Application / Client / futur Server est la direction architecturale de référence. Les interfaces ci-dessous sont des contrats conceptuels, pas du code existant. L'arborescence est progressive : ne pas créer tous les fichiers immédiatement.
+
+## 1. Objectif et analyse
+
+Le problème principal n'est pas la taille du fichier HTML en elle-même. Le problème est que les règles du jeu, le rendu 3D, les entrées, l'audio, l'interface et le cycle de vie sont entremêlés.
+
+L'objectif est de faire évoluer le prototype sans réécrire silencieusement son gameplay et sans perdre le comportement fonctionnel acquis.
+
+La frontière la plus importante est le Game Core :
+- il possède l'état logique de la partie ;
+- il applique les règles ;
+- il décide des mouvements, actions, perceptions, décisions IA et résultats ;
+- il ne sait pas comment un animal est dessiné ou comment un son est joué.
+
+Une règle comme « un animal ne peut pas sprinter si son endurance est insuffisante » doit être testable sans DOM, navigateur ou Three.js.
+
+## 2. Architecture en couches
+
+~~~text
+                    Joueur
+                      |
+                      v
+              CLIENT (navigateur)
+       entrées / DOM / Three.js / audio / HUD
+                      |
+               commandes / état
+                      v
+             APPLICATION
+      cycle de vie / boucle fixe / orchestration
+                      |
+                appelle Core
+                      v
+               GAME CORE
+    état / règles / déplacement / perception / IA
+                      |
+             réutilisable plus tard
+                      v
+              SERVER (plus tard)
+       autorité de partie / sessions / réseau
+~~~
+
+### Game Core
+
+Possède :
+- définitions gameplay des espèces ;
+- état des animaux et de la partie ;
+- zones de dissimulation et refuge sous forme de données simples ;
+- mouvement, vol, sprint et endurance ;
+- faim, temps et règles de fin ;
+- perception, mémoire de cible et vent ;
+- actions, attaque, esquive et gel ;
+- décisions IA ;
+- source aléatoire de simulation injectable.
+
+Ne possède jamais :
+- THREE.Mesh, THREE.Scene, caméra ou renderer ;
+- document, window, localStorage ;
+- AudioContext, lecture audio ou volume ;
+- événement clavier, joystick ou pointeur ;
+- éléments DOM, HUD ou messages ;
+- performance.now() pour mesurer le temps de simulation.
+
+### Application
+
+Possède :
+- création et destruction d'une session de partie ;
+- orchestration des commandes Client vers Core ;
+- boucle de simulation à pas fixe ;
+- pause, reprise et transition vers le résultat ;
+- traduction des événements Core en demandes de présentation ;
+- gestion du temps d'affichage de l'écran de résultat.
+
+Ne possède pas les règles détaillées de capture, perception ou stamina. Elle ne décide pas elle-même du gagnant.
+
+### Client
+
+Possède :
+- initialisation Three.js ;
+- scène, renderer, caméra, modèles, animations, biomes visuels ;
+- clavier, souris, tactile et joystick ;
+- HUD, menus, options, résultats ;
+- audio, sons et effets visuels ;
+- préférences et stockage local ;
+- affichage de l'état reçu du Core.
+
+Le Client collecte les intentions utilisateur et les convertit en commandes. Il n'est pas l'autorité finale de la victoire.
+
+### Server — futur
+
+Le serveur autoritaire sera une étape ultérieure :
+- création et gestion des sessions ;
+- validation des commandes ;
+- synchronisation des états ;
+- matchmaking et salons ;
+- arbitrage des résultats.
+
+Il réutilisera le Game Core. Le Core ne dépendra pas du serveur. Aucun framework réseau ou matchmaking à installer pendant la première extraction.
+
+## 3. Dépendances autorisées
+
+| Module | Peut dépendre de | Ne doit pas dépendre de |
+|---|---|---|
+| Core | Types et fonctions Core ; source aléatoire injectée | Client, Application, Three.js, DOM, Web APIs, Server |
+| Application | Core et ports/adaptateurs nécessaires | Détails internes du rendu ou règles dupliquées |
+| Client | Application et contrats publics du Core | Autorité parallèle sur les règles de victoire |
+| Server futur | Core et infrastructure serveur | Logique gameplay dupliquée |
+
+Les dépendances pointent vers les règles stables. Le Core est la couche la plus indépendante.
+
+## 4. Modèle de données conceptuel
+
+Ces interfaces sont des exemples de contrats, pas une instruction de les copier telles quelles. Les champs seront confirmés pendant l'implémentation.
+
+### Définition d'espèce
+
+~~~ts
+type Team = "predator" | "prey";
+
+interface AnimalDefinition {
+  id: string;
+  team: Team;
+  walkSpeed: number;
+  sprintSpeed: number;
+  staminaDrain: number;
+  sightRange: number;
+  canFly: boolean;
+}
+~~~
+
+Les informations de modèle, palette, proportions et hauteur de caméra vivent dans un catalogue de présentation distinct.
+
+### État d'animal
+
+~~~ts
+interface Vector3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface AnimalState {
+  speciesId: string;
+  team: Team;
+  position: Vector3;
+  angle: number;
+  stamina: number;
+  actionCooldown: number;
+  dashRemaining: number;
+  frozenRemaining: number;
+  cryCooldown: number;
+  currentSpeed: number;
+  velocity: Vector3;
+  knownTarget: { x: number; z: number; age: number } | null;
+}
+~~~
+
+mesh et ph ne doivent pas être dans cet état Core. L'orientation ne doit être conservée que si les règles en ont besoin, pas simplement parce que le modèle 3D tourne.
+
+### État de partie
+
+~~~ts
+type GameStatus = "running" | "paused" | "finished";
+
+interface GameState {
+  status: GameStatus;
+  predator: AnimalState;
+  prey: AnimalState;
+  playerTeam: Team;
+  remainingTime: number;
+  predatorHunger: number;
+  windDirection: number;
+  refuge: { x: number; z: number };
+  hidingZones: Array<{ x: number; z: number; radius: number }>;
+  result: Team | null;
+}
+~~~
+
+Le futur modèle conserve les données nécessaires aux règles, mais pas meshes, particules, secousses caméra, cadence audio ou messages UI.
+
+### Commandes et événements
+
+Proposition de contrat :
+
+~~~ts
+interface PlayerCommand {
+  moveX: number;
+  moveZ: number;
+  run: boolean;
+  attack: boolean;
+  cry: boolean;
+}
+
+type GameEvent =
+  | { type: "attack-missed"; hungerAdded: number }
+  | { type: "animal-detected"; team: Team }
+  | { type: "animal-frozen"; duration: number }
+  | { type: "prey-captured" }
+  | { type: "game-ended"; winner: Team };
+~~~
+
+Ces événements sont une proposition. Éviter un système d'événements trop général si quelques retours explicites suffisent. Le Client peut jouer un son en réponse à un événement, mais le Core n'appelle jamais directement l'audio.
+
+### Source aléatoire
+
+~~~ts
+interface RandomSource {
+  next(): number;
+}
+~~~
+
+Le Core reçoit cette dépendance. En test, elle renvoie une séquence connue. Aucun package externe nécessaire pour ce contrat minimal.
+
+## 5. Simulation et pas de temps
+
+La simulation ne doit pas dépendre de la fréquence de rendu.
+
+Proposition :
+- Application accumule le temps écoulé ;
+- Application appelle le Core avec un pas fixe ;
+- Client rend la dernière simulation à la fréquence disponible ;
+- interpolation éventuelle reste une responsabilité de présentation ;
+- Core ne lit aucune horloge globale.
+
+Le stack propose 60 ticks par seconde. C'est une cible à valider avec tests et profilage. Définir une politique de rattrapage si une frame prend trop de temps pour éviter une boucle de rattrapage infinie.
+
+Le passage d'un dt variable à un pas fixe peut changer le comportement si l'intégration numérique, les cooldowns ou les tirages aléatoires sont mal transposés. Les tests de caractérisation doivent précéder ce changement.
+
+## 6. Arborescence progressive
+
+~~~text
+src/
+  main.ts
+
+  core/
+    data/
+      animals.ts
+      biomes.ts
+    model/
+      Animal.ts
+      GameState.ts
+    systems/
+      MovementSystem.ts
+      PerceptionSystem.ts
+      CombatSystem.ts
+      PredatorAISystem.ts
+      VictorySystem.ts
+    simulation/
+      createGame.ts
+      stepGame.ts
+    random/
+      RandomSource.ts
+
+  application/
+    GameController.ts
+    FixedGameLoop.ts
+
+  client/
+    input/
+      InputController.ts
+    rendering/
+      Scene.ts
+      Renderer.ts
+      Camera.ts
+      AnimalView.ts
+      EnvironmentView.ts
+    audio/
+      AudioManager.ts
+    ui/
+      HUD.ts
+      Menu.ts
+      Options.ts
+    storage/
+      SettingsStorage.ts
+
+tests/
+  core/
+  integration/
+  browser/
+~~~
+
+Ne pas créer immédiatement tous ces fichiers. Un fichier n'existe que lorsqu'une responsabilité réelle et suffisamment distincte le justifie. Regrouper au début est acceptable si une séparation supplémentaire n'apporte pas de clarté.
+
+Le projet reste un seul projet, pas un monorepo.
+
+## 7. Choix technologiques
+
+Choix rapportés comme validés dans stack.txt :
+
+| Technologie | Rôle | Raison |
+|---|---|---|
+| TypeScript | Langage client et gameplay | Typage strict et partage futur du Core |
+| Three.js | Moteur 3D | Conservation de l'investissement existant |
+| Vite | Build et serveur de développement | Socle Web léger |
+| Node.js 26 LTS | Environnement et futur serveur | Runtime LTS retenu |
+| pnpm | Gestionnaire de paquets | Choix du projet |
+| Vitest | Tests unitaires Core | Tests rapides du gameplay |
+| Playwright | Tests navigateur | Validation dans un vrai navigateur |
+
+Le stack mentionne aussi ESLint, Prettier et GitHub Actions dans la phase qualité. Leur installation doit intervenir quand la configuration du socle est définie, avec une explication de leur rôle.
+
+### Three.js et renderer
+
+- Le prototype utilise Three.js r128 via CDN.
+- Le stack propose de migrer vers une version stable actuelle installée avec pnpm.
+- WebGLRenderer est le choix de première version structurée.
+- WebGPU est reporté.
+- Les adaptations shader via onBeforeCompile doivent être recensées et testées avant montée de version.
+- Une mise à jour Three.js n'est pas une simple opération de version : vérifier API, shaders, matériaux, ombres, performances et rendu visuel.
+
+### Ce qu'on n'ajoute pas maintenant
+
+| Technologie / approche | Position | Justification |
+|---|---|---|
+| React / Vue | Non retenus actuellement | DOM simple suffisant ; pas de besoin démontré. |
+| Rust / WebAssembly | Reporté | À envisager seulement si profilage CPU le justifie. |
+| Redis / Kubernetes | Non retenus | Infrastructure prématurée. |
+| ECS complet | Reporté | Systèmes gameplay simples suffisants au départ. |
+| Colyseus | Reporté | À évaluer lors du chantier multijoueur. |
+
+Aucune dépendance par habitude ou pour suivre une mode.
+
+## 8. Stratégie de migration
+
+1. Préserver le prototype et sa référence.
+2. Installer un socle minimal TypeScript/Vite.
+3. Vérifier build et rendu.
+4. Établir tests et conventions.
+5. Extraire les données gameplay.
+6. Séparer état logique et objets de présentation.
+7. Extraire les règles et systèmes un par un.
+8. Introduire la simulation indépendante.
+9. Reconnecter le Client.
+10. Comparer au prototype avant suppression de l'ancien chemin.
+
+## 9. Risques architecturaux
+
+- déplacer une fonction avec ses effets de bord au lieu d'extraire ses règles ;
+- confondre description de catalogue et capacité codée ;
+- perdre l'ordre de priorité des victoires ;
+- modifier le comportement par changement de fréquence de tick ;
+- oublier les wrappers tardifs de start, end, world ou model ;
+- utiliser Math.random directement dans le Core ;
+- faire dépendre le Core de Three.js ou du DOM ;
+- créer trop de fichiers ou des abstractions prématurées ;
+- supprimer le prototype avant validation.
+
+## 10. Critères d'acceptation
+
+- Core testable dans Node sans DOM ni WebGL ;
+- Core n'importe pas Three.js ;
+- mêmes commandes et tirages aléatoires produisent les mêmes résultats ;
+- Client affiche l'état sans décider de la victoire ;
+- pause et fin sont des statuts distincts ;
+- règles historiques principales couvertes par des tests ;
+- prototype de référence consultable jusqu'à validation de la migration.
