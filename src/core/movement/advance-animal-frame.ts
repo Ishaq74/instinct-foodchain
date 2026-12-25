@@ -50,10 +50,9 @@ export function advanceAnimalFrame<T extends AnimalMovementState>(
 ): AnimalFrameResult<T> {
   const { animal, definition, action: actionRequest } = input;
   let action: ActionInitializationResult | null = null;
-  // Widen simulation fields before mutation: T may describe literal or
-  // otherwise narrower property types, which no longer hold after an action.
-  let animalAfterAction: Omit<T, keyof AnimalMovementState> &
-    AnimalMovementState = animal;
+  // Run action application against the simulation contract, not T: the
+  // action changes numeric fields that a caller's narrower subtype may refine.
+  let animalAfterAction: AnimalMovementState = animal;
 
   if (actionRequest?.kind === "predator-attack") {
     if (definition.role !== "predator") {
@@ -84,7 +83,7 @@ export function advanceAnimalFrame<T extends AnimalMovementState>(
   }
 
   if (action !== null) {
-    animalAfterAction = applyActionToState(animal, action);
+    animalAfterAction = applyActionToState<AnimalMovementState>(animal, action);
   }
 
   const movement = advanceAnimalMovement({
@@ -97,6 +96,10 @@ export function advanceAnimalFrame<T extends AnimalMovementState>(
 
   return {
     ...movement,
+    // The movement result contains only simulation fields. Reapply it over
+    // the original object so caller-owned fields survive without being
+    // constrained by the intermediate action-state type.
+    animal: { ...animal, ...movement.animal },
     action,
   };
 }
