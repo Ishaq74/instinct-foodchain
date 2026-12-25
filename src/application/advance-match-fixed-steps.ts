@@ -26,8 +26,8 @@ export interface AdvanceMatchFixedStepsResult<
   readonly executedSteps: number;
   /** True only when a tick actually received the pending one-shot commands. */
   readonly oneShotConsumed: boolean;
-  /** Events from the last executed tick, or null when no tick ran. */
-  readonly lastFrame: AdvanceMatchFrameResult<TPlayer, TAi> | null;
+  /** Events from each executed tick, in simulation order. */
+  readonly frames: readonly AdvanceMatchFrameResult<TPlayer, TAi>[];
 }
 
 /**
@@ -36,7 +36,8 @@ export interface AdvanceMatchFixedStepsResult<
  * Held input is repeated on every tick. Pending one-shot commands are passed
  * only to the first executed tick. With zero steps, or an already finished
  * match, no command is consumed. The caller retains the snapshot until
- * oneShotConsumed is true.
+ * oneShotConsumed is true. Every frame result is returned so presentation
+ * events from early ticks are not lost when more ticks run in one render.
  */
 export function advanceMatchFixedSteps<
   TPlayer extends AiControlledAnimal,
@@ -52,7 +53,7 @@ export function advanceMatchFixedSteps<
 
   let state = initialState;
   let executedSteps = 0;
-  let lastFrame: AdvanceMatchFrameResult<TPlayer, TAi> | null = null;
+  const frames: AdvanceMatchFrameResult<TPlayer, TAi>[] = [];
 
   while (executedSteps < steps && state.victory === null) {
     const tickInput = createMatchTickInput(snapshot, executedSteps === 0);
@@ -64,7 +65,9 @@ export function advanceMatchFixedSteps<
     });
 
     state = advanced.state;
-    lastFrame = advanced.frame;
+    if (advanced.frame !== null) {
+      frames.push(advanced.frame);
+    }
     executedSteps += 1;
   }
 
@@ -72,6 +75,6 @@ export function advanceMatchFixedSteps<
     state,
     executedSteps,
     oneShotConsumed: executedSteps > 0,
-    lastFrame,
+    frames,
   };
 }
