@@ -344,6 +344,20 @@ La touche F active aussi un signal/flair pour 3 secondes et joue un son, selon l
 
 À clarifier pendant l'extraction : known relève de la mémoire/perception Core ; signal visuel, son et message relèvent du Client ; gel de cible est une règle Core.
 
+### Extraction des effets gameplay du cri
+
+Le module `src/core/game/apply-cry.ts` applique les effets logiques de `cry()` sous forme d'une transformation immuable :
+
+- si le cooldown du cri est non nul, aucun effet n'est appliqué ;
+- sinon, le cooldown passe à 8 secondes ;
+- le signal global de flair est porté à au moins 2 secondes, sans raccourcir une durée déjà supérieure ;
+- la mémoire de cible de l'adversaire est remplacée par la position X/Z de l'animal qui crie, avec un âge de zéro ;
+- si l'espèce est la lionne et que la distance horizontale à l'adversaire est strictement inférieure à 14, son gel passe à 0,8 seconde.
+
+Le résultat indique si le cri a effectivement été émis. Le son (fréquence et enveloppe), ainsi que le message conditionnel affiché lorsque l'animal est l'IA, restent des responsabilités Client. Le signal déclenché par la touche F est une autre commande et n'est pas inclus ici.
+
+Le cooldown et le gel nouvellement appliqués sont ensuite décrémentés par le déplacement de leur animal dans la même frame, conformément à l'ordre historique de `update()`. L'extraction est pure, testée et non intégrée au prototype.
+
 ### Cooldown du cri
 
 Le champ historique `cc` est le cooldown de `cry()` : `cry()` le refuse s'il est non nul puis le fixe à 8 secondes. `move()` le décrémente à chaque frame avec `max(0, cc - dt)`. Il ne s'agit pas d'un cooldown d'attaque. Le Core de déplacement doit donc le faire progresser même si l'action de cri est déclenchée ailleurs.
