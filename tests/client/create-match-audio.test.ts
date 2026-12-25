@@ -101,8 +101,8 @@ describe("createMatchAudio", () => {
       velocityZ: 30,
     });
 
-    expect(fake.tones).toEqual([130, 900]);
-    expect(fake.filters).toEqual([1800]);
+    expect(fake.tones).toEqual([130]);
+    expect(fake.filters).toEqual([1800, 900]);
     expect(fake.noiseSources).toHaveLength(2);
   });
 
