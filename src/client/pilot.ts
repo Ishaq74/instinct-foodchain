@@ -18,7 +18,11 @@ import {
   createPlayerAction,
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
-import { createPilotMatch } from "@/client/create-pilot-match";
+import {
+  createPilotMatch,
+  PILOT_CONCEALMENT_ZONES,
+  PILOT_REFUGE,
+} from "@/client/create-pilot-match";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -95,12 +99,7 @@ const grassMaterial = new THREE.MeshStandardMaterial({
   roughness: 1,
 });
 const grassGeometry = new THREE.ConeGeometry(0.11, 1.2, 4);
-const sceneZones = [
-  { x: -18, z: 8, radius: 8 },
-  { x: 17, z: 24, radius: 9 },
-  { x: -12, z: 43, radius: 10 },
-  { x: 20, z: 56, radius: 8 },
-];
+const sceneZones = PILOT_CONCEALMENT_ZONES;
 
 for (const zone of sceneZones) {
   const patch = new THREE.Mesh(
@@ -131,7 +130,7 @@ const refugeRing = new THREE.Mesh(
   refugeMaterial,
 );
 refugeRing.rotation.x = Math.PI / 2;
-refugeRing.position.set(0, 0.25, 75);
+refugeRing.position.set(PILOT_REFUGE.x, 0.25, PILOT_REFUGE.z);
 refuge.add(refugeRing);
 const refugeBeacon = new THREE.Mesh(
   new THREE.CylinderGeometry(0.08, 0.08, 9, 12),
@@ -142,7 +141,7 @@ const refugeBeacon = new THREE.Mesh(
     depthWrite: false,
   }),
 );
-refugeBeacon.position.set(0, 4.5, 75);
+refugeBeacon.position.set(PILOT_REFUGE.x, 4.5, PILOT_REFUGE.z);
 refuge.add(refugeBeacon);
 scene.add(refuge);
 
