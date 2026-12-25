@@ -305,6 +305,16 @@ Le module `src/core/movement/apply-action-to-state.ts` applique le résultat ini
 
 La vélocité verticale est remplacée uniquement pour le dash du prédateur volant. Les branches terrestre et proie ne modifient pas `vy` dans le prototype ; la valeur déjà présente est donc conservée. Le module ne fait pas progresser le dash et n'applique ni son ni effet visuel. Il est pur, testé et non intégré au prototype.
 
+### Orchestration d'une frame avec action
+
+Le module `src/core/movement/advance-animal-frame.ts` relie l'initialisation et l'application d'une action à l'orchestration du déplacement. Il reçoit une demande explicite d'attaque prédateur ou d'esquive proie, vérifie que le type de demande correspond au rôle de l'espèce, puis utilise l'endurance et le cooldown de l'état courant pour appeler `initializeAction()`.
+
+Si l'action est acceptée, `applyActionToState()` produit l'état modifié. Cet état est ensuite transmis à `advanceAnimalMovement()` pour la même frame. Le cooldown nouvellement fixé à 1,5 seconde est donc décrémenté pendant cette frame, et le dash nouvellement initialisé progresse immédiatement. Une action refusée n'applique aucun coût ; le déplacement normal de la frame continue.
+
+Pour une proie, le côté de l'esquive reste fourni explicitement par l'appelant ; l'angle vient de l'état courant de l'animal. Pour un prédateur volant, la direction 3D est fournie par l'appelant. Le hasard, l'audio et les effets visuels restent hors du Core.
+
+Cette orchestration couvre uniquement une action demandée et une mise à jour de déplacement. Elle ne décide pas quand l'IA doit attaquer ou esquiver : cette décision appartient à une future extraction de `think()`.
+
 ## 6. Cri : cry()
 
 Règles rapportées :

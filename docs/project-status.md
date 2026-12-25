@@ -31,6 +31,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
 | Orchestration du déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-movement.ts` coordonne timers, locomotion ou dash, altitude, limites, pénalité et endurance continue pour un animal par frame. |
+| Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash et orchestration du déplacement sont isolés ; orchestration, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
@@ -59,7 +60,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation de l'orchestration du déplacement, caractériser l'intégration de l'action (initialisation avant mise à jour), puis extraire les règles restantes de partie : perception/IA, faim temporelle, chronomètre et victoire. Ne pas déplacer `think()` ou `update()` en bloc.
+Après validation de l'orchestration action + déplacement, caractériser les décisions de `think()` séparément des calculs de déplacement. Commencer par les règles de décision les plus simples et leurs dépendances de perception ; ne pas déplacer `think()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
