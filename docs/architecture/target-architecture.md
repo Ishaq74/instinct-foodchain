@@ -468,3 +468,20 @@ Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphéri
 Le premier scénario de test de l'arrêt anticipé plaçait le prédateur et la proie à une unité de distance. Cette configuration laissait à l'IA de la proie assez de marge pour s'éloigner pendant son propre tick avant l'évaluation de la capture. Le test supposait donc à tort que la capture était acquise avant l'exécution du moteur.
 
 Le fixture a été rendu déterministe en plaçant initialement les deux animaux au même point. La proie peut encore effectuer son déplacement IA sur le tick, mais sa distance reste très inférieure au seuil de capture. Le test vérifie alors bien le comportement visé par Application : une victoire enregistrée au premier tick empêche les quatre ticks restants d'être exécutés. Aucune règle de gameplay ni aucun seuil de capture n'a été modifié.
+
+### Premier raccordement Client à la simulation fixe
+
+Le module `src/client/advance-client-match-frame.ts` constitue le premier adaptateur de frame Client, volontairement sans DOM ni Three.js. Il compose les contrats existants sans déplacer de règle gameplay :
+
+1. il reçoit le temps mural écoulé fourni par le futur pilote navigateur ;
+2. il ne convertit ce temps en ticks que si l'état Application est `playing` ;
+3. il appelle `advanceFixedStepClock()`, puis `advanceMatchFixedSteps()` ;
+4. il conserve le reliquat inférieur à un tick pour la prochaine image ;
+5. il promeut un état dont Core a enregistré la victoire vers `finished` ;
+6. il retourne les frames exécutées afin que le rendu puisse traiter les événements dans leur ordre.
+
+En menu, pause ou fin, il ne consomme aucun temps et ne déclenche aucun tick. Le reliquat déjà accumulé est conservé. Le futur adaptateur de navigateur devra réinitialiser son horodatage de référence à la reprise ou au retour d'un onglet masqué : conserver le reliquat ne signifie pas ajouter le temps passé en arrière-plan.
+
+Le module ne lit pas lui-même `performance.now()`, ne programme pas de `requestAnimationFrame` et ne manipule pas le clavier. Il reste donc déterministe et testable dans Vitest. Le Client physique devra conserver ses commandes ponctuelles tant que `oneShotConsumed` vaut `false`, puis les retirer après consommation. Les commandes maintenues devront être échantillonnées à chaque image.
+
+Ce premier raccordement est une étape de simulation, pas encore une boucle jouable : la collecte clavier, le monde Three.js, les modèles, la caméra, le HUD, le rendu et la gestion réelle de visibilité restent à construire. Le prototype historique demeure inchangé.
