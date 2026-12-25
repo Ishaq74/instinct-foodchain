@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it } from "vitest";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import { createSavannaGround } from "@/client/biomes/create-savanna-ground";
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
@@ -15,9 +16,8 @@ describe("createSavannaEnvironment", () => {
           ? object.material
           : [object.material];
         for (const material of materials) {
-          if (material instanceof THREE.Material && "map" in material) {
-            const map = (material as THREE.MeshStandardMaterial).map;
-            map?.dispose();
+          if (material instanceof THREE.MeshStandardMaterial) {
+            material.map?.dispose();
           }
           material.dispose();
         }
@@ -123,12 +123,8 @@ describe("createSavannaEnvironment", () => {
 
 describe("savanna presentation determinism", () => {
   it("creates identical soil texture pixels for the same presentation seed", () => {
-    const first = createSavannaEnvironment().getObjectByName(
-      "savanna-ground",
-    ) as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
-    const second = createSavannaEnvironment().getObjectByName(
-      "savanna-ground",
-    ) as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+    const first = createSavannaGround(savannaPresentation);
+    const second = createSavannaGround(savannaPresentation);
 
     expect(Array.from(first.material.map!.image.data)).toEqual(
       Array.from(second.material.map!.image.data),
