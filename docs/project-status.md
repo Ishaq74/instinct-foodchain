@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Meshes génériques temporaires ; modèles spécifiques à chaque espèce non migrés. |
 | Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; parité complète avec le prototype non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; les touffes d'herbe instanciées reprennent désormais le balancement du vent du prototype via un uniforme shader piloté par le temps de rendu ; parité complète non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -53,7 +53,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : animaux rendus avec des meshes génériques.
 - Biomes : prairie, forêt et désert non reconstruits.
-- Animations et effets : locomotion détaillée, ailes, saut, flair directionnel, particules et confrontation à migrer.
+- Animations et effets : le balancement des touffes d'herbe instanciées est migré ; locomotion détaillée, ailes, saut, flair directionnel, particules et confrontation restent à migrer.
 - Audio : système historique non migré intégralement.
 - Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
@@ -74,7 +74,7 @@ Cette validation confirme les tests et parcours automatisés présents. Elle ne 
 
 ## 7. Prochaine séquence de migration
 
-1. Poursuivre la migration de la présentation de la savane : végétation animée, particules et modèles spécifiques aux espèces.
+1. Poursuivre la migration de la présentation de la savane : compléter l'animation de la végétation, migrer les particules et les modèles spécifiques aux espèces.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
