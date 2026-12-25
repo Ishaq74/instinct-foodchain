@@ -218,6 +218,12 @@ Le coût supplémentaire de 18 après un dash raté reste un effet distinct, app
 - Le dash aérien utilise une vélocité verticale.
 - Lorsque l'animal volant atteint le sol (y <= 0,3 selon le relevé), le dash prend fin et le cas peut compter comme attaque ratée pour le prédateur.
 
+#### Extraction du retour à l'altitude de vol
+
+Le module `src/core/movement/calculate-flight-altitude.ts` isole le retour automatique vers l'altitude 14. Il applique une variation maximale de 6 unités par seconde, dans les deux sens, et ne dépasse pas la cible. Il reçoit uniquement l'altitude et le delta de temps : l'orchestration doit l'appeler pour un animal volant lorsqu'aucun dash n'est actif.
+
+Le calcul ne modifie ni la position horizontale, ni le dash, ni les animations d'ailes. Il est pur, couvert par des tests de caractérisation et n'est pas encore intégré au prototype.
+
 Il faut distinguer le vol comme propriété de simulation et les ailes comme animation Client.
 
 ### Dash : progression et fin
