@@ -49,7 +49,7 @@ Dernière mise à jour : 25 décembre 2026.
 
 
 | Contrat des entrées Application | Extrait, testé, non branché | `src/application/match-input.ts` sépare déplacement maintenu et commandes ponctuelles ; le premier tick reçoit les commandes ponctuelles, les suivants ne reçoivent que le déplacement. Le Client devra conserver les commandes en attente lorsqu'aucun tick n'est exécuté. |
-| Orchestration de ticks fixes Application | Extraite, test local à confirmer | `src/application/advance-match-fixed-steps.ts` exécute les ticks fournis par l'horloge, répète les entrées maintenues, consomme les commandes ponctuelles au premier tick, conserve les résultats de chaque frame et s'arrête à la victoire. |
+| Orchestration de ticks fixes Application | Extraite, validée localement | `src/application/advance-match-fixed-steps.ts` exécute les ticks fournis par l'horloge, répète les entrées maintenues, consomme les commandes ponctuelles au premier tick, conserve les résultats de chaque frame et s'arrête à la victoire. |
 
 ## 3. Contenu réellement audité
 
@@ -74,7 +74,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application sont maintenant définies et testées dans `src/application/match-lifecycle.ts`. L'horloge fixe, le contrat des entrées et l'orchestration de plusieurs ticks sont maintenant définis et testés. La prochaine étape est le pilote Client : collecte des entrées, tampon des commandes ponctuelles, boucle de rendu/simulation, pause et visibilité de l'onglet.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application sont maintenant définies et testées dans `src/application/match-lifecycle.ts`. L'horloge fixe, le contrat des entrées et l'orchestration de plusieurs ticks sont maintenant définis et testés. Le premier adaptateur de frame Client est extrait et testé ; la prochaine étape est l'adaptateur navigateur : collecte clavier, tampon des commandes ponctuelles, boucle de rendu Three.js, pause et visibilité de l'onglet.
 
 ## 6. Environnement et validation locale
 
@@ -92,4 +92,7 @@ L'audit de la boucle historique est documenté dans `docs/architecture/target-ar
 
 ### Ajustement de validation
 
-Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : la position initiale des animaux rend maintenant la capture déterministe malgré le déplacement IA effectué pendant le tick. Aucun comportement du jeu n'a été changé. La validation locale complète reste à confirmer après récupération de ce correctif.
+Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : la position initiale des animaux rend maintenant la capture déterministe malgré le déplacement IA effectué pendant le tick. Aucun comportement du jeu n'a été changé. La validation locale complète du correctif a été confirmée par le développeur avant le début du pilote Client.
+
+
+| Adaptateur de frame Client | Extrait, tests ajoutés, validation locale à faire | `src/client/advance-client-match-frame.ts` relie l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`. Il ne dépend pas du DOM ou de Three.js. |
