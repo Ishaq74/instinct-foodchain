@@ -40,6 +40,16 @@ export interface SavannaPresentation {
     readonly acacias: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly spreadRadius: number };
     readonly distantRocks: { readonly count: number; readonly color: number; readonly ringRadius: number; readonly ringJitter: number; readonly minimumHeight: number; readonly maximumHeight: number; readonly minimumScale: Readonly<{ x: number; y: number; z: number }>; readonly maximumScale: Readonly<{ x: number; y: number; z: number }> };
   };
+  readonly atmosphere: {
+    readonly moteCount: number;
+    readonly moteColor: number;
+    readonly moteSize: number;
+    readonly moteOpacity: number;
+    readonly moteFallSpeed: number;
+    readonly moteDriftSpeed: number;
+    readonly moteHorizontalRange: number;
+    readonly moteHeight: number;
+  };
   readonly refuge: {
     readonly ringColor: number; readonly ringEmissiveColor: number; readonly ringRoughness: number;
     readonly ringRadius: number; readonly ringTube: number; readonly ringRadialSegments: number;
@@ -79,6 +89,16 @@ export const savannaPresentation = {
       minimumHeight: 0, maximumHeight: 4,
       minimumScale: { x: 3, y: 2, z: 3 }, maximumScale: { x: 6, y: 5, z: 6 },
     },
+  },
+  atmosphere: {
+    moteCount: 300,
+    moteColor: 0xffe2a0,
+    moteSize: 0.07,
+    moteOpacity: 0.75,
+    moteFallSpeed: 0.12,
+    moteDriftSpeed: 0.6,
+    moteHorizontalRange: 20,
+    moteHeight: 8,
   },
   refuge: {
     ringColor: 0xe9d58a, ringEmissiveColor: 0x665020, ringRoughness: 0.55,
