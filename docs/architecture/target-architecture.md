@@ -487,3 +487,16 @@ Le module ne lit pas lui-même `performance.now()`, ne programme pas de `request
 Ce premier raccordement est une étape de simulation, pas encore une boucle jouable : la collecte clavier, le monde Three.js, les modèles, la caméra, le HUD, le rendu et la gestion réelle de visibilité restent à construire. Le prototype historique demeure inchangé.
 
 Le raccordement Client retourne également la même référence d'état Application lorsqu'une frame ne produit aucun tick. Seul le reliquat de l'horloge évolue alors. Cela évite une nouvelle enveloppe d'état et des mises à jour de présentation inutiles ; aucune commande ponctuelle n'est consommée.
+
+
+### Collecte des commandes clavier côté Client
+
+Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `MatchInputSnapshot`, sans dépendre du DOM :
+
+- les touches de déplacement et Maj restent actives jusqu'à leur relâchement ; le déplacement est exprimé dans les axes du monde à partir du lacet de caméra ;
+- E (cri), F (flair) et Espace (action) sont des commandes ponctuelles conservées jusqu'à confirmation de consommation par `advanceClientMatchFrame()` ;
+- une action Espace est construite une seule fois tant qu'une commande précédente reste en attente : sa direction ou son côté d'esquive ne change donc pas entre deux images sans tick ;
+- V est un changement de présentation et peut être consommé indépendamment d'un tick ;
+- `releaseAllHeldKeys()` permet au contrôleur navigateur de neutraliser les touches maintenues lors d'un blur ou d'une suspension, sans effacer les commandes ponctuelles déjà en attente.
+
+`createPlayerAction()` reproduit le contrat observé : le prédateur attaque dans la direction de visée fournie par la caméra ; la proie choisit un côté d'esquive avec une source aléatoire injectée. Le module ne lit pas lui-même les événements DOM, ne joue aucun son et ne modifie pas le Core. Les tests couvrent les axes, les touches maintenues, les commandes ponctuelles, leur persistance, la libération des touches et les deux rôles d'action.
