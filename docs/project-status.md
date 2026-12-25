@@ -49,7 +49,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 ## 5. Écarts connus avant parité prototype
 
 - Génération du scénario : `src/client/scenarios/savanna-pilot.ts` centralise les coordonnées de départ, le refuge, le vent et les zones de camouflage. Le scénario reste déterministe ; la génération aléatoire historique n'est pas encore migrée.
-- Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels (brouillard, éclairage, sol, herbes et repère du refuge). Le fichier ne contient ni objets Three.js ni règles de gameplay ; `pilot.ts` construit toujours la scène.
+- Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels ; `src/client/biomes/create-savanna-environment.ts` construit la scène Three.js à partir de ces paramètres et du scénario de gameplay.
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : animaux rendus avec des meshes génériques.
 - Biomes : prairie, forêt et désert non reconstruits.
@@ -68,11 +68,11 @@ Après le commit `607f2ce`, le développeur a confirmé que les vérifications l
 - `pnpm test:e2e`
 - `pnpm build`
 
-Le commit `5e47734` qui extrait les paramètres de présentation de la savane n'a pas encore été validé localement. Les vérifications doivent être rejouées sur cet état. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
+Le développeur a confirmé que les vérifications locales passaient après le commit `5e47734` (extraction des paramètres de présentation). Le commit courant d'extraction de la construction de scène reste à valider. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
 
 ## 7. Prochaine séquence de migration
 
-1. Compléter progressivement les données de présentation de la savane, puis extraire sa construction visuelle dans un module dédié avant de migrer un second biome.
+1. Valider l'extraction de la construction visuelle de la savane, puis poursuivre la migration de ses éléments de décor et de ses modèles.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
