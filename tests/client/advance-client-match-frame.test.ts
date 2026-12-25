@@ -130,7 +130,7 @@ describe("advanceClientMatchFrame", () => {
     expect(result.executedSteps).toBe(1);
   });
 
-  it("leaves menu and finished phases untouched", () => {
+  it("leaves the menu phase untouched", () => {
     const menu = { status: "menu" } as const;
     const result = advanceClientMatchFrame({
       state: menu,
