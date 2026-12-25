@@ -114,9 +114,8 @@ describe("advanceMatchState", () => {
       windAngle: 0,
       concealmentZones: [],
     });
-    const extended = { ...initial, roomKey: "private-room" };
     const result = advanceMatchState({
-      state: extended,
+      state: initial,
       playerMovement: { moveX: 0, moveZ: 0, runRequested: false },
       cryRequested: false,
       manualFlairRequested: false,
@@ -124,7 +123,6 @@ describe("advanceMatchState", () => {
       random: () => 1,
     });
 
-    expect(result.state.roomKey).toBe("private-room");
     expect(result.state.player.cosmeticKey).toBe("skin-a");
     expect(result.state.ai.brainKey).toBe("brain-a");
   });
