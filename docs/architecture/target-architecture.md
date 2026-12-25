@@ -506,7 +506,7 @@ Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `Mat
 
 La page `pilot.html` est une entrée Vite distincte de l'ancien `index.html`. Elle sert à valider l'intégration Client sans remplacer le prototype historique.
 
-- `src/client/create-pilot-match.ts` compose un scénario déterministe gazelle (joueur) contre lionne (IA), à partir du catalogue Core et de `createMatchState()`. Les positions, le refuge, le vent et les zones de camouflage sont fournis explicitement.
+- `src/client/create-pilot-match.ts` compose un scénario déterministe gazelle (joueur) contre lionne (IA), à partir du catalogue Core et de `createMatchState()`. Les positions, le refuge et les zones de camouflage sont définis une seule fois dans ce module ; la scène réutilise les mêmes constantes pour aligner les repères visuels sur les règles de perception. Le vent est fourni explicitement.
 - `src/client/pilot.ts` crée la scène Three.js, collecte les événements clavier/souris, appelle `advanceClientMatchFrame()` depuis la boucle de rendu et affiche l'état renvoyé. Il n'implémente aucune règle de déplacement, de perception ou de victoire.
 - Le pas fixe reste à 60 Hz et le plafonnement de 50 ms est conservé. Les commandes ponctuelles ne sont acquittées que si l'adaptateur confirme qu'un tick les a consommées.
 - Échap ou le bouton Pause utilisent `pauseMatch()` / `resumeMatch()`. Quand l'onglet est masqué ou la fenêtre perd le focus, les touches maintenues sont libérées et l'horodatage est réinitialisé ; le temps passé hors écran n'est pas injecté dans la simulation.
