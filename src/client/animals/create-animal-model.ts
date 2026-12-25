@@ -31,7 +31,7 @@ export interface AnimalModel {
   readonly group: THREE.Group;
   updateAnimation(
     speed: number,
-    elapsedSeconds: number,
+    deltaSeconds: number,
     isDashing: boolean,
     groundHeight: number,
   ): void;
@@ -58,6 +58,8 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
   const materials = [coat, belly, dark, black, paw];
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
+  let animationPhase = 0;
+  let animationTime = 0;
 
   const addSphere = (
     parent: THREE.Object3D,
@@ -221,21 +223,22 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
 
   return {
     group,
-    updateAnimation(speed, elapsedSeconds, isDashing, groundHeight) {
-      const phase = elapsedSeconds * Math.max(0, speed) *
+    updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
+      animationTime += deltaSeconds;
+      animationPhase += Math.max(0, speed) * deltaSeconds *
         (speciesId === "rabbit" ? 2.5 : 1.4);
       const gait = Math.min(0.8, Math.max(0, speed) / 10);
       for (const { pivot, direction } of legPivots) {
-        pivot.rotation.x = Math.sin(phase * 2) * direction * gait;
+        pivot.rotation.x = Math.sin(animationPhase * 2) * direction * gait;
       }
       for (const { pivot, direction } of wingPivots) {
         pivot.rotation.z = isDashing
           ? -direction * 0.7
-          : direction * Math.sin(elapsedSeconds * (1000 / 150)) * 0.45;
+          : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
       }
       group.position.y = groundHeight +
         (speciesId === "rabbit" && speed > 1
-          ? Math.abs(Math.sin(phase)) * 0.35
+          ? Math.abs(Math.sin(animationPhase)) * 0.35
           : 0);
     },
     dispose() {
