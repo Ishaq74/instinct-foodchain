@@ -35,9 +35,13 @@ export interface AnimalAiFrameInput<T extends AiControlledAnimal> {
 }
 
 export interface AnimalAiFrameResult<T extends AiControlledAnimal> {
-  readonly animal: Omit<T, "knownTarget"> & {
-    readonly knownTarget: KnownTargetPosition | null;
-  };
+  readonly animal: Omit<
+    T,
+    "knownTarget" | keyof AnimalMovementState
+  > &
+    AnimalMovementState & {
+      readonly knownTarget: KnownTargetPosition | null;
+    };
   readonly hunger: number;
   readonly action: ActionInitializationResult | null;
   readonly predatorDashPenaltyApplied: boolean;
@@ -96,7 +100,9 @@ export function advanceAnimalAiFrame<T extends AiControlledAnimal>(
     }
   }
 
-  const animalForFrame = {
+  const animalForFrame: Omit<T, "knownTarget"> & {
+    readonly knownTarget: KnownTargetPosition | null;
+  } = {
     ...animal,
     knownTarget: decision.knownTarget,
   };
