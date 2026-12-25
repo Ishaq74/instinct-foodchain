@@ -38,6 +38,7 @@ import {
   updateSavannaAtmosphere,
 } from "@/client/biomes/create-savanna-atmosphere";
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
+import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/apply-savanna-ambience";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
 type PilotState = ClientApplicationState<
@@ -61,6 +62,10 @@ const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value
 const cameraSensitivityInput = requiredElement<HTMLInputElement>("camera-sensitivity");
 const cameraSensitivityOutput = requiredElement<HTMLOutputElement>("camera-sensitivity-value");
 const difficultySelect = requiredElement<HTMLSelectElement>("difficulty");
+const ambienceSelect = requiredElement<HTMLSelectElement>("ambience");
+const exposureInput = requiredElement<HTMLInputElement>("exposure");
+const exposureOutput = requiredElement<HTMLOutputElement>("exposure-value");
+const shadowsSelect = requiredElement<HTMLSelectElement>("shadows");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -85,6 +90,9 @@ const matchAudio = createMatchAudio();
 const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
 const CAMERA_SENSITIVITY_STORAGE_KEY = "instinct.client.camera.sensitivity";
 const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
+const AMBIENCE_STORAGE_KEY = "instinct.client.graphics.ambience";
+const EXPOSURE_STORAGE_KEY = "instinct.client.graphics.exposure";
+const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
 type PilotDifficulty = "easy" | "normal" | "hard";
 let cameraSensitivity = 1;
 
@@ -134,7 +142,7 @@ function applyDifficulty(value: string): void {
   }
 }
 
-function readLegacyNumber(key: "vol" | "sens" | "diff", fallback: number): number {
+function readLegacyNumber(key: "vol" | "sens" | "diff" | "expo" | "shadow", fallback: number): number {
   try {
     const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
     const value = legacy[key];
@@ -144,6 +152,51 @@ function readLegacyNumber(key: "vol" | "sens" | "diff", fallback: number): numbe
   }
 }
 
+function readLegacyAmbience(): SavannaAmbience {
+  try {
+    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
+    const value = legacy.amb;
+    return value === "dusk" || value === "night" ? value : "day";
+  } catch { return "day"; }
+}
+
+function readStoredAmbience(): SavannaAmbience {
+  try {
+    const stored = localStorage.getItem(AMBIENCE_STORAGE_KEY);
+    if (stored === "day" || stored === "dusk" || stored === "night") return stored;
+  } catch { return "day"; }
+  return readLegacyAmbience();
+}
+
+function applyAmbience(value: string): void {
+  const ambience: SavannaAmbience = value === "dusk" || value === "night" ? value : "day";
+  ambienceSelect.value = ambience;
+  applySavannaAmbience(scene, savannaPresentation, ambience);
+  try { localStorage.setItem(AMBIENCE_STORAGE_KEY, ambience); } catch { /* Session-only when storage is unavailable. */ }
+}
+
+function applyExposure(value: number): void {
+  const exposure = Number.isFinite(value) ? Math.min(1.8, Math.max(0.6, value)) : 1.15;
+  renderer.toneMappingExposure = exposure;
+  exposureInput.value = String(exposure);
+  exposureOutput.value = `${Math.round(exposure * 100)} %`;
+  try { localStorage.setItem(EXPOSURE_STORAGE_KEY, String(exposure)); } catch { /* Session-only when storage is unavailable. */ }
+}
+
+function readStoredShadows(): "on" | "off" {
+  try {
+    const stored = localStorage.getItem(SHADOWS_STORAGE_KEY);
+    if (stored === "on" || stored === "off") return stored;
+  } catch { return readLegacyNumber("shadow", 1) >= 0.5 ? "on" : "off"; }
+  return readLegacyNumber("shadow", 1) >= 0.5 ? "on" : "off";
+}
+
+function applyShadows(value: string): void {
+  const enabled = value !== "off";
+  shadowsSelect.value = enabled ? "on" : "off";
+  renderer.shadowMap.enabled = enabled;
+  try { localStorage.setItem(SHADOWS_STORAGE_KEY, enabled ? "on" : "off"); } catch { /* Session-only when storage is unavailable. */ }
+}
 function readStoredAudioVolume(): number {
   return readStoredNumber(AUDIO_VOLUME_STORAGE_KEY, readLegacyNumber("vol", 1), 0, 1.5);
 }
@@ -167,6 +220,8 @@ applyDifficulty(readStoredDifficulty());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
 
 const savannaWindTime = { value: 0 };
@@ -177,6 +232,9 @@ const scene = createSavannaEnvironment(
 );
 const savannaMotes = createSavannaAtmosphere(savannaPresentation);
 scene.add(savannaMotes);
+applyAmbience(readStoredAmbience());
+applyExposure(readStoredNumber(EXPOSURE_STORAGE_KEY, readLegacyNumber("expo", 1.15), 0.6, 1.8));
+applyShadows(readStoredShadows());
 
 const camera = new THREE.PerspectiveCamera(
   68,
@@ -634,6 +692,9 @@ cameraSensitivityInput.addEventListener("input", () => {
 difficultySelect.addEventListener("change", () => {
   applyDifficulty(difficultySelect.value);
 });
+ambienceSelect.addEventListener("change", () => applyAmbience(ambienceSelect.value));
+exposureInput.addEventListener("input", () => applyExposure(Number(exposureInput.value)));
+shadowsSelect.addEventListener("change", () => applyShadows(shadowsSelect.value));
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);

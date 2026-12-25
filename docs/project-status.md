@@ -55,7 +55,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Biomes : prairie, forêt et désert non reconstruits.
 - Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules Client. Les effets audio synthétiques historiques sont branchés via le service audio dédié.
 - Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Un gain maître contrôle le volume de tous les sons ; le curseur du menu persiste sa valeur dans `localStorage`. Les autres préférences audio et une validation d'écoute sur appareils réels restent à faire.
-- Interface et options : volume, sensibilité caméra et difficulté de l'IA migrés avec persistance locale ; réglages graphiques, ambiance, raccourcis, langue et préférences restantes à migrer.
+- Interface et options : volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition et activation des ombres migrés avec persistance locale ; qualité adaptative, raccourcis, langue et préférences restantes à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
 
 Les fonctions annoncées dans le README sont une vision produit, pas une preuve d'implémentation. En particulier, le multijoueur, le matchmaking, les salons privés, la progression et les capacités générales à débloquer restent futurs ou non démontrés dans le code audité.
@@ -70,12 +70,12 @@ Le développeur a confirmé localement, après récupération du commit `acb586c
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents à cette date, y compris les modèles animaux spécifiques, le flair directionnel et l'introduction cinématique de confrontation. Le développeur a ensuite confirmé que toutes les vérifications locales étaient vertes après le commit `6ff1c631b53d7f9ce6c86afb4a0828afde3a4639`, qui ajoute le contrôle de volume audio. Le lot suivant — sensibilité caméra, difficulté IA et import des anciennes préférences — est postérieur à cette validation et reste à vérifier localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots de sensibilité caméra, difficulté IA, import des anciennes préférences et réglages graphiques. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
 1. Valider localement le volume, la sensibilité caméra, la difficulté et leur persistance ; écouter les sons sur navigateur et appareil tactile.
-2. Migrer les réglages graphiques, l'ambiance, les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
+2. Terminer les options graphiques avec une qualité adaptative réellement mesurée, puis migrer les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
 3. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 4. Migrer les environnements et les modèles, un biome à la fois.
 5. Comparer les parcours complets prototype/pilote.

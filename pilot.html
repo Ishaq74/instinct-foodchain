@@ -77,6 +77,19 @@
           <option value="normal" selected>Normale</option>
           <option value="hard">Difficile</option>
         </select>
+        <label for="ambience">Ambiance</label>
+        <select id="ambience" data-test="ambience">
+          <option value="day" selected>Jour</option>
+          <option value="dusk">Crépuscule</option>
+          <option value="night">Nuit</option>
+        </select>
+        <label for="exposure">Luminosité <output id="exposure-value" for="exposure">115 %</output></label>
+        <input id="exposure" data-test="exposure" type="range" min="0.6" max="1.8" step="0.05" value="1.15" />
+        <label for="shadows">Ombres</label>
+        <select id="shadows" data-test="shadows">
+          <option value="on" selected>Activées</option>
+          <option value="off">Désactivées</option>
+        </select>
         <p>Clavier : ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V vue · Échap pause.</p>
         <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
