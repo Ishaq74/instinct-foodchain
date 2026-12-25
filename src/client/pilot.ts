@@ -21,6 +21,10 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import {
+  createSavannaAtmosphere,
+  updateSavannaAtmosphere,
+} from "@/client/biomes/create-savanna-atmosphere";
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
@@ -69,6 +73,8 @@ const scene = createSavannaEnvironment(
   savannaPresentation,
   savannaWindTime,
 );
+const savannaMotes = createSavannaAtmosphere(savannaPresentation);
+scene.add(savannaMotes);
 
 const camera = new THREE.PerspectiveCamera(
   68,
@@ -147,6 +153,7 @@ let cameraTouchLastPosition: { x: number; y: number } | null = null;
 let applicationState: PilotState = { status: "menu" };
 let accumulatorSeconds = 0;
 let lastFrameTimestamp: number | null = null;
+let lastAtmosphereTimestamp: number | null = null;
 let cameraYaw = 0;
 let cameraPitch = -0.12;
 let closeCamera = false;
@@ -390,6 +397,20 @@ function createInputSnapshot() {
 function animate(timestamp: number): void {
   savannaWindTime.value = timestamp / 600;
   if (document.visibilityState === "hidden") return;
+
+  const atmosphereDelta =
+    lastAtmosphereTimestamp === null
+      ? 0
+      : Math.min(0.05, Math.max(0, (timestamp - lastAtmosphereTimestamp) / 1000));
+  lastAtmosphereTimestamp = timestamp;
+  const match = currentMatch();
+  updateSavannaAtmosphere(
+    savannaMotes,
+    atmosphereDelta,
+    timestamp,
+    { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
+    savannaPresentation,
+  );
 
   if (applicationState.status === "playing") {
     const elapsedSeconds =
