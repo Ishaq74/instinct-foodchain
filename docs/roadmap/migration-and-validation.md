@@ -222,7 +222,7 @@ Fonctions pures, mouvement, stamina, perception, combat, IA avec hasard contrôl
 Création partie, enchaînement systèmes, commandes joueur + IA, fin et statut, pause/reprise, déterminisme sur plusieurs ticks.
 
 ### Navigateur (Playwright)
-Chargement, menu et sélection, démarrage, déplacement clavier/tactile, options et pause, fin et retour menu, absence d'erreur console, rendu de base. Le pilote isolé dispose maintenant de scénarios initiaux pour le chargement, le canvas, le démarrage et la pause/reprise ; les autres parcours seront ajoutés à mesure que le Client évolue.
+Chargement, menu et sélection, démarrage, déplacement clavier/tactile, options et pause, fin et retour menu, absence d'erreur console, rendu de base. Le pilote isolé couvre actuellement le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le déplacement clavier/tactile et les options restent à couvrir.
 
 Le pilote isolé dispose de scénarios Playwright pour le chargement, le canvas, la pause/reprise, la fin de partie, le retour au menu et le redémarrage. Le scénario de fin utilise l'horloge simulée du navigateur afin d'avancer le temps de jeu sans attendre la durée réelle du match. Les tests navigateur ne remplacent pas les tests unitaires Core.
 
