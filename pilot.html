@@ -11,7 +11,7 @@
       * { box-sizing: border-box; }
       html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
       body { background: #172018; }
-      canvas { display: block; width: 100%; height: 100%; }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
       [hidden] { display: none !important; }
       .panel { position: fixed; z-index: 2; inset: 0; display: grid; place-items: center; padding: 24px; background: #101811d9; text-align: center; }
       .panel-card { width: min(520px, 100%); padding: 28px; border: 1px solid #a9a078; border-radius: 12px; background: #202b20f2; box-shadow: 0 18px 70px #0008; }
@@ -28,6 +28,13 @@
       #status { margin-top: 8px; font-size: 13px; color: #e4d9b8; }
       #pause-button { position: fixed; z-index: 1; top: 14px; right: 14px; }
       #message { position: fixed; z-index: 1; top: 20%; left: 50%; width: min(90vw, 600px); transform: translateX(-50%); color: #fff1c8; font-size: clamp(16px, 3vw, 22px); font-weight: 700; text-align: center; text-shadow: 0 2px 6px #000; pointer-events: none; }
+      #touch-controls { display: none; position: fixed; z-index: 3; inset: auto 0 0; height: 190px; padding: 14px max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); align-items: end; justify-content: space-between; pointer-events: none; }
+      #touch-joystick { width: 132px; height: 132px; flex: 0 0 132px; position: relative; border: 2px solid #fff9; border-radius: 50%; background: #10181188; touch-action: none; pointer-events: auto; }
+      #touch-joystick-knob { position: absolute; left: 39px; top: 39px; width: 50px; height: 50px; border: 1px solid #fff9; border-radius: 50%; background: #e8c66ccc; pointer-events: none; }
+      #touch-actions { display: grid; grid-template-columns: repeat(3, minmax(48px, 1fr)); gap: 7px; width: min(230px, 52vw); pointer-events: auto; }
+      #touch-actions button { min-width: 0; min-height: 48px; padding: 6px 4px; border-color: #e8c66c99; background: #172018dd; font-size: 11px; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #touch-actions button:active, #touch-joystick:active { background: #78602ddd; }
+      @media (pointer: coarse) { #touch-controls:not([hidden]) { display: flex; } #help { display: none; } }
       #help { position: fixed; z-index: 1; bottom: 12px; left: 50%; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 7px 12px; border-radius: 6px; background: #101811b8; color: #eee5ce; font-size: 12px; text-align: center; pointer-events: none; }
       @media (max-width: 560px) { #help { font-size: 10px; } .panel-card { padding: 22px 18px; } }
     </style>
@@ -50,6 +57,18 @@
     </section>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
     <div id="message" aria-live="polite"></div>
+    <div id="touch-controls" data-test="touch-controls" hidden>
+      <div id="touch-joystick" data-test="touch-joystick" role="application" aria-label="Joystick de déplacement">
+        <span id="touch-joystick-knob"></span>
+      </div>
+      <div id="touch-actions" aria-label="Commandes tactiles">
+        <button id="touch-run" data-test="touch-run" type="button">Sprint</button>
+        <button id="touch-action" data-test="touch-action" type="button">Esquive</button>
+        <button id="touch-cry" data-test="touch-cry" type="button">Cri</button>
+        <button id="touch-flair" data-test="touch-flair" type="button">Flair</button>
+        <button id="touch-view" data-test="touch-view" type="button">Vue</button>
+      </div>
+    </div>
     <div id="help" hidden>ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V caméra · clic dans la scène puis souris pour regarder</div>
 
     <section id="pause-panel" class="panel" data-test="pause-panel" hidden>
