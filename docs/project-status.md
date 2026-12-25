@@ -118,6 +118,6 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 - Dépendance de développement : `@playwright/test` (pas de code ajouté au bundle du jeu).
 - Configuration : `playwright.config.ts`, serveur Vite lancé automatiquement sur `127.0.0.1:4173`.
 - Scénarios : `tests/browser/pilot.e2e.ts`.
-- Exécution : `pnpm exec playwright install chromium`, puis `pnpm test:e2e`.
+- Exécution locale : Chrome stable doit être installé ; lancer `pnpm test:e2e`. Playwright utilise Chrome localement pour éviter un téléchargement séparé du navigateur. En CI, utiliser Chromium géré par Playwright après installation des navigateurs.
 - Les fichiers `.e2e.ts` ne correspondent pas au motif de découverte Vitest ; les tests unitaires restent exécutés séparément avec `pnpm test`.
-- État : configuration poussée, installation du navigateur et exécution à confirmer localement.
+- État : configuration poussée ; Chrome et Edge sont présents sur le poste du développeur. La configuration locale utilise Chrome installé ; exécution E2E à confirmer.
