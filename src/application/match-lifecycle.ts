@@ -27,8 +27,10 @@ export interface FinishedApplicationState<TPlayer extends AiControlledAnimal, TA
 }
 
 export function startMatch<TPlayer extends AiControlledAnimal, TAi extends AiControlledAnimal>(
+  _menu: MenuApplicationState,
   match: MatchState<TPlayer, TAi>,
 ): PlayingApplicationState<TPlayer, TAi> {
+  void _menu;
   if (match.victory !== null) {
     throw new Error("A match with an existing victory cannot be started.");
   }
