@@ -8,7 +8,6 @@ import {
   returnToMenu,
   startMatch,
 } from "@/application/match-lifecycle";
-import type { MenuApplicationState } from "@/application/match-lifecycle";
 import { isHidden } from "@/core/perception/is-hidden";
 import {
   advanceClientMatchFrame,

@@ -21,6 +21,15 @@ function readRefugeDistance(statusText: string): number | null {
   return match === null ? null : Number(match[1]);
 }
 
+async function startPilotMatch(page: Page): Promise<void> {
+  await page.getByTestId("start-button").click();
+  await expect(page.getByTestId("clash-intro")).toBeVisible();
+  await expect(page.getByTestId("pilot-menu")).toBeHidden();
+  await expect(page.getByTestId("pilot-hud")).toBeHidden();
+  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 6_000 });
+  await expect(page.getByTestId("pilot-hud")).toBeVisible();
+}
+
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
@@ -43,7 +52,7 @@ test("the selected savanna species are used by the active match", async ({ page 
   await page.goto("/pilot.html");
   await page.getByTestId("player-species").selectOption("zebra");
   await page.getByTestId("ai-species").selectOption("cheetah");
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
 
   await expect(page.getByTestId("player-species-label")).toHaveText("Zèbre — proie");
   await expect(page.getByTestId("ai-species-label")).toContainText("Guépard");
@@ -54,7 +63,7 @@ test("the pause button suspends the pilot UI and resume restores it", async ({ p
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
 
   // Do not insert intermediate waits here: the live AI can end an idle match.
   await page.getByTestId("pause-button").click({ timeout: 2_000 });
@@ -71,7 +80,7 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
 
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("pause-panel")).toBeVisible();
@@ -87,7 +96,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
 
   const status = page.getByTestId("pilot-status");
   await expect.poll(
@@ -130,7 +139,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
   try {
     await page.goto("/pilot.html");
-    await page.getByTestId("start-button").click();
+    await startPilotMatch(page);
     await expect(page.getByTestId("touch-controls")).toBeVisible();
     await expect(page.getByTestId("touch-run")).toBeVisible();
     await expect(page.getByTestId("touch-action")).toBeVisible();
@@ -244,7 +253,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
 
   // Keep the gazelle moving through the real fixed-step simulation.
   // Depending on the live predator AI, either side can reach its win condition.
@@ -287,7 +296,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await expect(page.getByTestId("pilot-hud")).toBeHidden();
   await expect(page.getByTestId("result-panel")).toBeHidden();
 
-  await page.getByTestId("start-button").click();
+  await startPilotMatch(page);
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
   await expect(page.getByTestId("pause-button")).toBeVisible();
