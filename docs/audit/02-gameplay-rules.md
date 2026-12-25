@@ -351,6 +351,22 @@ L'IA appelle ensuite le déplacement. Elle mélange donc décision et exécution
 
 Les probabilités exactes, l'ordre précis des conditions, le calcul du vecteur de fuite et les tirages doivent être capturés par tests avant extraction.
 
+### Première extraction des décisions de comportement
+
+Le module `src/core/ai/decide-animal-behavior.ts` isole la partie déterministe de `think()` qui choisit la direction de déplacement et décrit les occasions d'action.
+
+- La détection utilise `canDetect()` avec la portée de vue de l'animal, la vitesse et la capacité de vol de la cible, le vent et les zones de dissimulation.
+- Une détection remplace la mémoire par la position actuelle avec un âge nul ; l'âge augmente ensuite de `dt` dans cette même frame, comme dans le prototype.
+- Le prédateur vise la dernière position connue, ou le point de repli situé à 25 unités derrière le refuge. Sa décision de courir dépend de la distance à l'adversaire réel, du seuil propre au vol et de son endurance.
+- La proie normalise d'abord sa direction vers le refuge, puis ajoute la force de fuite si sa mémoire a moins de deux secondes. Le seuil de course reste strictement inférieur à 30 unités et l'endurance doit être supérieure à 8.
+- Le nettoyage d'une mémoire de prédateur proche et âgée intervient après le calcul de la cible de cette frame. La décision de déplacement conserve donc le snapshot local de mémoire, même si l'état retourné est vidé.
+
+Les tentatives d'attaque/esquive sont retournées comme des occasions avec le seuil de probabilité historique (`dt * 2` pour le prédateur, `dt * 5` pour la proie). Le module ne tire pas au hasard : l'appelant doit consommer un tirage uniquement lorsqu'une occasion est présente, afin de préserver l'ordre des tirages du prototype. Le côté de l'esquive reste également une décision externe.
+
+Le calcul ne modifie aucun état, n'exécute ni `act()` ni `move()`, et ne connaît pas Three.js. Une garde évite de produire une direction NaN si prédateur et cible terrestre sont exactement confondus ; le prototype ne protégeait pas ce cas dégénéré.
+
+Cette extraction ne couvre pas encore l'intégration complète dans l'IA : elle est pure, testée et non branchée au prototype.
+
 ## 8. Capacités par espèce : description vs code
 
 | Espèce | Description / intention | Comportement spécifique confirmé |
