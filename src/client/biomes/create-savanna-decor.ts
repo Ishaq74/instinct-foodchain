@@ -11,6 +11,7 @@ export type RandomSource = () => number;
 export function createSavannaDecor(
   presentation: SavannaPresentation = savannaPresentation,
   random: RandomSource = Math.random,
+  windTime: { value: number } = { value: 0 },
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = "savanna-decor";
@@ -21,10 +22,11 @@ export function createSavannaDecor(
     color: number,
     count: number,
     place: (transform: THREE.Object3D, index: number) => void,
+    material?: THREE.Material,
   ): void => {
     const mesh = new THREE.InstancedMesh(
       geometry,
-      new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }),
+      material ?? new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }),
       count,
     );
     mesh.name = name;
@@ -78,6 +80,22 @@ export function createSavannaDecor(
   const grass = presentation.decor.grassTufts;
   const bladeGeometry = new THREE.ConeGeometry(0.07, 1, 3, 1, true);
   bladeGeometry.translate(0, 0.5, 0);
+  const grassMaterial = new THREE.MeshLambertMaterial({
+    color: grass.color,
+    side: THREE.DoubleSide,
+  });
+  grassMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uWindTime = windTime;
+    shader.vertexShader = `uniform float uWindTime;\\n${shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+transformed.x += sin(
+  uWindTime +
+  instanceMatrix[3][0] * 0.3 +
+  instanceMatrix[3][2] * 0.2
+) * 0.22 * position.y * position.y;`,
+    )}`;
+  };
   let clumpX = 0;
   let clumpZ = 0;
   scatter(
@@ -100,6 +118,7 @@ export function createSavannaDecor(
       const height = grass.height * (0.6 + random() * 0.6);
       transform.scale.set(grass.width, height, grass.width * 0.3);
     },
+    grassMaterial,
   );
 
   const acacias = presentation.decor.acacias;
