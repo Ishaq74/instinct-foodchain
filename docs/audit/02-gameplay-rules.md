@@ -248,16 +248,40 @@ Dans le prototype, la fin d'un dash de prédateur déclenche une attaque ratée 
 
 ## 5. Attaque et esquive : act()
 
-Règles rapportées :
-- aucune action si cooldown actif ou endurance < 15 ;
-- action valide : -15 endurance ;
-- cooldown d'action : 1,5 seconde ;
-- prédateur volant : dash 1,1 seconde, vélocité liée à la direction avec composante verticale minimale vers le bas ;
-- prédateur au sol : dash horizontal 0,45 seconde, vitesse rapportée de 21 ;
-- proie : esquive 0,25 seconde, direction latérale ou aléatoire, vitesse rapportée de 15 ;
-- la fonction appelle directement le son dans le prototype.
+Règles observées dans le prototype :
 
-L'audio devra devenir un événement ou une notification vers le Client. Les chiffres exacts, normalisation et cas de refus doivent être testés.
+### Conditions et coût communs
+
+- si `a.cd` est truthy ou si `a.st < 15`, l'action est refusée sans modification ;
+- sinon, le cooldown devient 1,5 seconde ;
+- l'endurance diminue de 15.
+
+Le seuil est inclusif : une endurance exactement égale à 15 permet l'action.
+
+### Initialisation selon le camp
+
+| Cas | Durée | Vélocité |
+|---|---:|---|
+| Prédateur volant | 1,1 s | `vx = dx × 30`, `vy = min(dy, -0,25) × 30`, `vz = dz × 30` |
+| Prédateur terrestre | 0,45 s | Direction XZ normalisée, vitesse 21 |
+| Proie | 0,25 s | Esquive selon l'orientation, côté choisi aléatoirement, vitesse 15 |
+
+Pour le prédateur terrestre, la longueur horizontale utilisée pour normaliser vaut `hypot(dx, dz) || 1`. Une direction horizontale nulle produit donc une vélocité nulle, sans division par zéro.
+
+Pour la proie, avec `s ∈ {-1, 1}` :
+
+- `vx = (sin(a) × 0,5 - cos(a) × s) × 15` ;
+- `vz = (cos(a) × 0,5 + sin(a) × s) × 15`.
+
+Le tirage `R() < 0.5` qui choisit `s` est une dépendance aléatoire du prototype. Dans le Core, le côté doit être fourni explicitement afin que le calcul soit déterministe et testable.
+
+### Extraction de l'initialisation
+
+Le module `src/core/movement/initialize-action.ts` calcule le résultat de l'action sans modifier l'animal. Il distingue les conditions communes, le dash du prédateur volant, le dash du prédateur terrestre et l'esquive de la proie.
+
+Le résultat contient les nouvelles valeurs d'endurance et de cooldown ainsi que la durée et les composantes de vélocité à appliquer. La composante verticale n'est fournie que pour le dash du prédateur volant : les autres branches de `act()` ne modifient pas `vy`.
+
+Le module ne choisit pas le côté aléatoire, ne joue aucun son et ne modifie aucun état. L'appelant reste responsable de l'application du résultat et des effets audio du Client. Cette extraction est pure, testée et non intégrée au prototype.
 
 ## 6. Cri : cry()
 
@@ -366,8 +390,12 @@ G.min est une statistique de résultat, pas une condition de victoire.
 - action refusée si endurance < 15 ;
 - coût 15 ;
 - cooldown 1,5 ;
+- refus avec cooldown actif ou endurance < 15 ;
+- acceptation à endurance exactement 15 et coût de 15 ;
+- cooldown de 1,5 seconde ;
 - paramètres du dash prédateur au sol et en vol ;
-- paramètres d'esquive proie ;
+- paramètres des deux côtés d'esquive de la proie ;
+- direction terrestre nulle sans division par zéro ;
 - cri cooldown 8 ;
 - mémoire de position connue ;
 - lionne à moins de 14 : gel 0,8 ;
