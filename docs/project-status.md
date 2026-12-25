@@ -86,6 +86,10 @@ Les commandes locales doivent être exécutées après récupération du dernier
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
 
+### Séparation du bundle Three.js
+
+Le build multi-page sépare désormais les modules de `three` du code applicatif du pilote avec le mécanisme `codeSplitting` natif de Rolldown (Vite 8). Ce changement ne retire aucune fonctionnalité et n'ajoute aucune dépendance. Il vise à isoler la bibliothèque tierce pour mieux mesurer sa part, limiter l'invalidation du cache lorsque seul le Client change et vérifier si chaque chunk respecte le seuil d'avertissement. Il ne garantit pas une réduction du volume total téléchargé : les deux parties sont toujours nécessaires au démarrage du pilote. Le résultat doit être mesuré avec `pnpm build` et les six tests Playwright doivent rester verts.
+
 ## 7. Contraintes d'intégration de la boucle fixe
 
 L'audit de la boucle historique est documenté dans `docs/architecture/target-architecture.md`. Le pilote utilise `match-input.ts` et `advance-match-fixed-steps.ts` : les commandes maintenues s'appliquent à chaque tick, les ponctuelles une seule fois même si une image rendue déclenche plusieurs ticks. Le temps passé en pause ou onglet masqué n'est pas rattrapé à la reprise. L'interpolation reste à étudier côté Client ; le Core demeure indépendant de l'horloge.
@@ -120,4 +124,4 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 - Scénarios : `tests/browser/pilot.e2e.ts` (chargement, pause/reprise, Échap, fin/retour menu/redémarrage).
 - Exécution locale : Chrome stable doit être installé ; lancer `pnpm test:e2e`. Playwright utilise Chrome localement pour éviter un téléchargement séparé du navigateur. En CI, installer Chromium avec `pnpm exec playwright install --with-deps chromium` avant l'exécution.
 - Les fichiers `.e2e.ts` ne correspondent pas au motif de découverte Vitest ; les tests unitaires restent exécutés séparément avec `pnpm test`.
-- État au dernier relevé : cinq scénarios E2E sur six passent ; le scénario clavier a besoin d'attendre l'affichage du HUD avant de lire la distance. Les sélecteurs utilisent `data-test`. TypeScript ne signale pas d'erreur, 215 tests Vitest sur 218 passent avant correction des zéros signés, et `pnpm build` réussit. Les correctifs sont poussés mais doivent être revalidés localement. Le build signale un chunk pilote de 570,77 kB (142,59 kB gzip) ; optimisation à traiter après profilage, sans masquer l'avertissement.
+- État au dernier relevé : cinq scénarios E2E sur six passent ; le scénario clavier a besoin d'attendre l'affichage du HUD avant de lire la distance. Les sélecteurs utilisent `data-test`. TypeScript ne signale pas d'erreur, 215 tests Vitest sur 218 passent avant correction des zéros signés, et `pnpm build` réussit. Les correctifs sont poussés mais doivent être revalidés localement. Le build avant séparation signale un chunk pilote de 570,79 kB (142,61 kB gzip). `vite.config.mts` isole maintenant les modules Three.js dans un chunk dédié via `rolldownOptions.output.codeSplitting` ; la taille réelle des nouveaux chunks et l'effet sur l'avertissement restent à mesurer par le prochain `pnpm build`.
