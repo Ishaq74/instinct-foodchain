@@ -32,10 +32,10 @@ Dernière mise à jour : 25 décembre 2026.
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
 | Cooldown du cri | Préservé dans l'orchestration | `cryCooldownSeconds` est décrémenté à chaque frame, comme le champ historique `cc` dans `move()`. |
 | Orchestration du déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-movement.ts` coordonne timers, locomotion ou dash, altitude, limites, pénalité et endurance continue pour un animal par frame. |
-| Décision de comportement | Extraite, non intégrée |
-| Orchestration d'une frame IA | Extraite, non intégrée | `src/core/ai/advance-animal-ai-frame.ts` consomme les occasions d'action avec une source aléatoire injectée, préserve l'ordre des tirages et délègue à `advanceAnimalFrame()`. | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
-| Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
-| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement et orchestration d'une frame IA sont isolés ; le branchement au prototype et les conditions de victoire restent à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
+| Décision de comportement | Extraite, non intégrée | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
+| Orchestration d'une frame IA | Extraite, non intégrée | `src/core/ai/advance-animal-ai-frame.ts` consomme les occasions d'action avec une source aléatoire injectée, préserve l'ordre des tirages et délègue à `advanceAnimalFrame()`. |
+| Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |\n| Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA et évaluation des conditions de victoire sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -63,7 +63,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-La prochaine étape est de caractériser les interactions IA avec le cycle complet (notamment combat, cri et conditions de victoire), puis de préparer son branchement côté Client sans déplacer `think()` ou `update()` en bloc.
+La prochaine étape est de caractériser la commande de cri et ses effets gameplay (mémoire de cible, gel de la lionne et signal de flair), puis de définir les événements minimaux que le Client devra présenter. Ne pas déplacer `think()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
@@ -73,17 +73,3 @@ Les commandes locales doivent être exécutées après récupération du dernier
 - `pnpm build`
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
-
-## 7. Correctifs en attente de validation locale
-
-À la suite de la première validation de l'extraction IA :
-- `advance-animal-frame.ts` élargit explicitement le type de l'état intermédiaire après application d'une action. Les champs de simulation peuvent changer de valeur ; ils ne peuvent donc pas rester contraints par les types littéraux ou plus étroits d'un sous-type générique `T`.
-- `decide-animal-behavior.ts` normalise la composante verticale à `0` lorsque l'animal est au sol, au lieu de produire JavaScript `-0`. Le test de caractérisation existant compare déjà cette direction exacte.
-
-Ces corrections sont publiées, mais ne sont pas considérées comme validées tant que TypeScript, Vitest et le build n'ont pas été relancés localement.
-
-## 8. Correction de typage complémentaire en attente de validation
-
-Le contrat générique de `advanceAnimalFrame()` a été simplifié : l'application d'une action travaille sur le contrat explicite `AnimalMovementState`, puis le résultat de simulation est fusionné sur l'objet animal d'origine. Cela sépare les champs de simulation mutables des propriétés métier supplémentaires et évite de composer deux transformations génériques `Omit` incompatibles.
-
-Cette correction est publiée, mais doit encore être vérifiée localement avec TypeScript, Vitest et le build.
