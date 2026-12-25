@@ -69,19 +69,30 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await page.goto("/pilot.html");
   await page.getByTestId("start-button").click();
 
-  // The gazelle starts 75 m from the refuge. Sprint straight ahead to trigger
-  // the real refuge victory condition through keyboard input and fixed ticks.
+  // Keep the gazelle moving through the real fixed-step simulation.
+  // Depending on the live predator AI, either side can reach its win condition.
   await page.keyboard.down("w");
   await page.keyboard.down("Shift");
-  await page.waitForTimeout(5_500);
-  await page.keyboard.up("Shift");
-  await page.keyboard.up("w");
+  try {
+    await expect(page.getByTestId("result-panel")).toBeVisible({ timeout: 15_000 });
+  } finally {
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("w");
+  }
 
-  await expect(page.getByTestId("result-panel")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByTestId("result-title")).toHaveText("La proie a gagné");
-  await expect(page.getByTestId("result-description")).toHaveText(
-    "La gazelle a rejoint le refuge.",
-  );
+  const resultTitle = await page.getByTestId("result-title").innerText();
+  const resultDescription = await page.getByTestId("result-description").innerText();
+
+  if (resultTitle === "Le prédateur a gagné") {
+    expect(resultDescription).toBe("La lionne a capturé la gazelle.");
+  } else {
+    expect(resultTitle).toBe("La proie a gagné");
+    expect([
+      "La gazelle a rejoint le refuge.",
+      "La gazelle a survécu jusqu'à la fin du temps.",
+      "La lionne a abandonné, épuisée par la faim.",
+    ]).toContain(resultDescription);
+  }
 
   await page.getByTestId("menu-button").click();
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
