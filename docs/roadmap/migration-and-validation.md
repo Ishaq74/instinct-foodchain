@@ -175,6 +175,10 @@ Chantier séparé :
 
 Colyseus pourra être évalué à ce moment-là. Aucun engagement de dépendance maintenant.
 
+### Première mesure de découpage du bundle
+
+Le build du pilote mesurait 570,79 kB minifiés (142,61 kB gzip) dans un chunk unique. `vite.config.mts` sépare maintenant les modules Three.js dans un chunk nommé `three` via `build.rolldownOptions.output.codeSplitting.groups`, option native de Rolldown utilisée par Vite 8. L'objectif immédiat est d'isoler le coût de la dépendance et de mesurer la taille de chaque chunk, pas de prétendre réduire le poids total : Three.js reste nécessaire au démarrage du pilote. Après `pnpm build`, relever les tailles minifiées et gzip, puis exécuter les six scénarios Playwright pour vérifier le chargement des chunks. Ne pas augmenter `chunkSizeWarningLimit` pour masquer un dépassement.
+
 ## 3. Matrice de tests de caractérisation
 
 | Domaine | Cas | Attendu historique |
