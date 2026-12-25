@@ -112,9 +112,9 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 
 ## 4. Écarts produit et Client encore ouverts
 
-1. **Sélection et configuration :** le menu du pilote permet maintenant de choisir gazelle ou zèbre comme proie, et lionne ou guépard comme prédateur IA. Le joueur reste la proie et l'IA le prédateur ; difficulté et options historiques ne sont pas encore migrées.
-2. **Scénario initial :** `createPilotMatch()` accepte les deux identifiants d'espèce, mais utilise toujours des positions, un refuge, un vent et des zones de camouflage fixes. Le prototype choisit des positions et un refuge avec hasard. Le pilote reste un scénario de test, pas une reproduction des conditions de départ.
-3. **Espèces :** les quatre espèces de savane sont sélectionnables et leurs définitions Core pilotent la simulation. Les meshes restent génériques ; les autres espèces des trois biomes restants ne sont pas encore sélectionnables dans le Client.
+1. **Sélection et configuration :** le pilote démarre toujours une gazelle contre une lionne. Il n'expose pas le catalogue de choix par biome/camp, la difficulté ni les options historiques.
+2. **Scénario initial :** `createPilotMatch()` utilise des positions, un refuge, un vent et des zones de camouflage fixes. Le prototype choisit des positions et un refuge avec hasard. Le pilote est donc un scénario de test, pas une reproduction des conditions de départ.
+3. **Espèces :** le catalogue Core existe, mais le Client ne sait pas encore présenter et instancier correctement toutes les espèces. Les deux animaux visibles sont génériques.
 4. **Biomes :** savane, prairie, forêt et désert ne sont pas reconstruits dans le pilote.
 5. **Animations et effets :** locomotion des membres, ailes, saut du lapin, particules, flair directionnel, secousse et effets de confrontation restent à migrer.
 6. **Audio :** aucun équivalent complet de `sound()` n'est présent.
@@ -140,8 +140,8 @@ Ces tests prouvent les contrats des modules testés, pas la parité visuelle et 
 Ordre proposé, sans changement prématuré de point d'entrée :
 
 1. **Réconcilier la documentation** : mettre à jour `docs/project-status.md` et les tableaux des audits 02/03 qui disent encore que le Core n'est pas branché, en distinguant « branché au pilote » de « parité prototype ».
-2. **Compléter le contrat de scénario** : les identifiants d'espèces sont configurables dans le pilote. Extraire ensuite les paramètres de génération du monde pour reproduire les conditions de départ historiques sans mélanger configuration Client et état Core.
-3. **Étendre le catalogue de sélection côté Client** : le choix des quatre espèces de savane est branché. Étendre ensuite la sélection aux autres biomes en migrant leurs environnements et en conservant séparées les données visuelles.
+2. **Stabiliser le contrat de scénario** : extraire les paramètres variables du scénario de test pour permettre ensuite de reproduire les conditions de départ historiques sans mélanger configuration Client et état Core.
+3. **Construire le catalogue de sélection côté Application/Client** : exploiter les définitions Core et conserver séparées les données visuelles.
 4. **Migrer les biomes et les modèles** : un biome et ses espèces à la fois, avec comparaison visuelle.
 5. **Migrer les animations, effets, caméra et audio**.
 6. **Migrer options, préférences et localisation**.
