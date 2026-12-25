@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFlairTrail,
@@ -17,7 +18,7 @@ describe("createFlairTrail", () => {
   it("creates fourteen particles with the historical role color", () => {
     trail = createFlairTrail("predator");
 
-    const positions = trail.geometry.getAttribute("position");
+    const positions = trail.geometry.getAttribute("position") as THREE.BufferAttribute;
     expect(trail.name).toBe("match-flair-trail");
     expect(trail.frustumCulled).toBe(false);
     expect(trail.visible).toBe(false);
@@ -38,7 +39,7 @@ describe("createFlairTrail", () => {
       true,
     );
 
-    const positions = trail.geometry.getAttribute("position");
+    const positions = trail.geometry.getAttribute("position") as THREE.BufferAttribute;
     expect(trail.visible).toBe(true);
     expect(positions.getX(0)).toBe(-10);
     expect(positions.getY(0)).toBeCloseTo(0.5);
@@ -56,7 +57,7 @@ describe("createFlairTrail", () => {
       { x: -10, z: -20 },
       true,
     );
-    const positions = trail.geometry.getAttribute("position");
+    const positions = trail.geometry.getAttribute("position") as THREE.BufferAttribute;
     const previousVersion = positions.version;
     const previousX = positions.getX(0);
 

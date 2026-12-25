@@ -18,7 +18,7 @@ describe("createSavannaAtmosphere", () => {
   it("creates the configured number of deterministic ambient particles", () => {
     motes = createSavannaAtmosphere(savannaPresentation, () => 0.5);
 
-    const positions = motes.geometry.getAttribute("position");
+    const positions = motes.geometry.getAttribute("position") as THREE.BufferAttribute;
     expect(motes.name).toBe("savanna-atmosphere-motes");
     expect(motes.frustumCulled).toBe(false);
     expect(positions.count).toBe(savannaPresentation.atmosphere.moteCount);
@@ -38,7 +38,7 @@ describe("createSavannaAtmosphere", () => {
       return calls % 3 === 1 ? 0.9875 : calls % 3 === 2 ? 0.03125 : 0.5;
     });
 
-    const positions = motes.geometry.getAttribute("position");
+    const positions = motes.geometry.getAttribute("position") as THREE.BufferAttribute;
     const initialX = positions.getX(0);
     const initialY = positions.getY(0);
 
@@ -58,7 +58,7 @@ describe("createSavannaAtmosphere", () => {
 
   it("wraps particles back to the top after they fall below the field", () => {
     motes = createSavannaAtmosphere(savannaPresentation, () => 0.5);
-    const positions = motes.geometry.getAttribute("position");
+    const positions = motes.geometry.getAttribute("position") as THREE.BufferAttribute;
     positions.setY(0, 0.01);
 
     updateSavannaAtmosphere(motes, 1, 0, { x: 0, z: 0 });

@@ -30,6 +30,7 @@
       #status { margin-top: 8px; font-size: 13px; color: #e4d9b8; }
       #pause-button { position: fixed; z-index: 1; top: 14px; right: 14px; }
       #clash-intro { position: fixed; z-index: 4; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4vw 12vh; background: linear-gradient(#000 9%, #0000 9% 70%, #000c); font-size: clamp(28px, 7vw, 80px); font-style: italic; font-weight: 900; text-align: center; text-shadow: 3px 3px 0 #000; pointer-events: none; }
+      #clash-intro[hidden] { display: none; }
       #clash-intro span { animation: clash-in-left .5s both; }
       #clash-intro span:last-of-type { animation-name: clash-in-right; }
       #clash-intro b { color: #e8c66c; font-size: 1.6em; animation: clash-boom .5s 1.8s both; }
@@ -78,7 +79,7 @@
     </section>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
     <div id="message" data-test="pilot-message" aria-live="polite"></div>
-    <section id="clash-intro" hidden aria-live="polite" aria-label="Présentation de confrontation">
+    <section id="clash-intro" data-test="clash-intro" hidden aria-live="polite" aria-label="Présentation de confrontation">
       <span id="clash-player-name"></span>
       <b>VS</b>
       <span id="clash-ai-name"></span>

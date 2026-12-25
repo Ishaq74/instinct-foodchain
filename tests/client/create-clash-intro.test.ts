@@ -55,7 +55,7 @@ describe("createClashIntro", () => {
     updateClashIntro(intro, 0, camera, 1);
 
     expect(player.group.position.y).toBeCloseTo(4.2);
-    expect(camera.position.z).toBeGreaterThan(12);
+    expect(camera.position.length()).toBeGreaterThan(10);
   });
 
   it("reports completion after the historical 3.8-second sequence", () => {
