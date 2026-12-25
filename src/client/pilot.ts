@@ -497,6 +497,18 @@ function animate(timestamp: number): void {
     applicationState = result.state;
     accumulatorSeconds = result.accumulatorSeconds;
 
+    const audioMatch = currentMatch();
+    if (
+      audioMatch !== null &&
+      (applicationState.status === "playing" || result.frames.length > 0)
+    ) {
+      matchAudio.update(atmosphereDelta, {
+        player: audioMatch.player,
+        ai: audioMatch.ai,
+        playerCanFly: audioMatch.playerDefinition.canFly,
+      });
+    }
+
     if (result.oneShotConsumed) {
       keyboard.consumeOneShot();
       touch.consumeOneShot();
@@ -508,15 +520,6 @@ function animate(timestamp: number): void {
     lastFrameTimestamp = null;
     keyboard.consumeViewToggleRequest();
     touch.consumeViewToggleRequest();
-  }
-
-  if (applicationState.status === "playing") {
-    const activeMatch = applicationState.match;
-    matchAudio.update(atmosphereDelta, {
-      player: activeMatch.player,
-      ai: activeMatch.ai,
-      playerCanFly: activeMatch.playerDefinition.canFly,
-    });
   }
 
   renderMatch(atmosphereDelta, timestamp);
