@@ -19,6 +19,18 @@ describe("KeyboardMatchInput", () => {
     });
   });
 
+  it("supports AZERTY ZQSD movement aliases", () => {
+    const input = new KeyboardMatchInput();
+    input.pressKey("KeyZ");
+    input.pressKey("KeyQ");
+
+    expect(input.createSnapshot(0).held.playerMovement).toEqual({
+      moveX: -1,
+      moveZ: 1,
+      runRequested: false,
+    });
+  });
+
   it("keeps sprint active while either Shift key is held", () => {
     const input = new KeyboardMatchInput();
     input.pressKey("ShiftLeft");
