@@ -55,7 +55,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     color: speciesId === "gazelle" || speciesId === "zebra" ? PAW_COLOR : shape.color,
     roughness: 1,
   });
-  const materials = [coat, belly, dark, black, paw];
+  const materials: THREE.Material[] = [coat, belly, dark, black, paw];
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   let animationPhase = 0;
