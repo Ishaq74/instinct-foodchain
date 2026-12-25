@@ -58,6 +58,9 @@ const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species")
 const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
 const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value");
+const cameraSensitivityInput = requiredElement<HTMLInputElement>("camera-sensitivity");
+const cameraSensitivityOutput = requiredElement<HTMLOutputElement>("camera-sensitivity-value");
+const difficultySelect = requiredElement<HTMLSelectElement>("difficulty");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -80,6 +83,51 @@ const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 
 const matchAudio = createMatchAudio();
 const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
+const CAMERA_SENSITIVITY_STORAGE_KEY = "instinct.client.camera.sensitivity";
+const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
+type PilotDifficulty = "easy" | "normal" | "hard";
+let cameraSensitivity = 1;
+
+function readStoredNumber(key: string, fallback: number, minimum: number, maximum: number): number {
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored === null) return fallback;
+    const parsed = Number(stored);
+    return Number.isFinite(parsed) ? Math.min(maximum, Math.max(minimum, parsed)) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readStoredDifficulty(): PilotDifficulty {
+  try {
+    const stored = localStorage.getItem(AI_DIFFICULTY_STORAGE_KEY);
+    return stored === "easy" || stored === "hard" ? stored : "normal";
+  } catch {
+    return "normal";
+  }
+}
+
+function applyCameraSensitivity(value: number): void {
+  cameraSensitivity = Number.isFinite(value) ? Math.min(2.5, Math.max(0.3, value)) : 1;
+  cameraSensitivityInput.value = String(cameraSensitivity);
+  cameraSensitivityOutput.value = String(Math.round(cameraSensitivity * 100)) + " %";
+  try {
+    localStorage.setItem(CAMERA_SENSITIVITY_STORAGE_KEY, String(cameraSensitivity));
+  } catch {
+    // The setting remains active for this session when storage is unavailable.
+  }
+}
+
+function applyDifficulty(value: string): void {
+  const difficulty: PilotDifficulty = value === "easy" || value === "hard" ? value : "normal";
+  difficultySelect.value = difficulty;
+  try {
+    localStorage.setItem(AI_DIFFICULTY_STORAGE_KEY, difficulty);
+  } catch {
+    // The setting remains active for this session when storage is unavailable.
+  }
+}
 
 function readStoredAudioVolume(): number {
   try {
@@ -106,6 +154,8 @@ function applyAudioVolume(value: number): void {
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 applyAudioVolume(readStoredAudioVolume());
+applyCameraSensitivity(readStoredNumber(CAMERA_SENSITIVITY_STORAGE_KEY, 1, 0.3, 2.5));
+applyDifficulty(readStoredDifficulty());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -226,7 +276,7 @@ function startPilot(): void {
   keyboard.consumeViewToggleRequest();
   matchAudio.resume();
   const setup = selectedSetup();
-  const match = createPilotMatch(setup);
+  const match = createPilotMatch({ ...setup, difficulty: difficultySelect.value as PilotDifficulty });
   if (flairTrail !== null) {
     scene.remove(flairTrail);
     disposeFlairTrail(flairTrail);
@@ -569,6 +619,12 @@ aiSpeciesSelect.addEventListener("change", () => {
 audioVolumeInput.addEventListener("input", () => {
   applyAudioVolume(Number(audioVolumeInput.value) / 100);
 });
+cameraSensitivityInput.addEventListener("input", () => {
+  applyCameraSensitivity(Number(cameraSensitivityInput.value));
+});
+difficultySelect.addEventListener("change", () => {
+  applyDifficulty(difficultySelect.value);
+});
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);
@@ -623,8 +679,8 @@ window.addEventListener("pointermove", (event: PointerEvent) => {
   if (event.pointerId === cameraTouchPointerId && cameraTouchLastPosition !== null) {
     const deltaX = event.clientX - cameraTouchLastPosition.x;
     const deltaY = event.clientY - cameraTouchLastPosition.y;
-    cameraYaw -= deltaX * 0.0025;
-    cameraPitch = Math.max(-0.8, Math.min(0.45, cameraPitch - deltaY * 0.002));
+    cameraYaw -= deltaX * 0.0025 * cameraSensitivity;
+    cameraPitch = Math.max(-0.8, Math.min(0.45, cameraPitch - deltaY * 0.002 * cameraSensitivity));
     cameraTouchLastPosition = { x: event.clientX, y: event.clientY };
   }
 });
@@ -746,10 +802,10 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
     return;
   }
 
-  cameraYaw -= event.movementX * 0.0025;
+  cameraYaw -= event.movementX * 0.0025 * cameraSensitivity;
   cameraPitch = Math.max(
     -0.8,
-    Math.min(0.45, cameraPitch - event.movementY * 0.002),
+    Math.min(0.45, cameraPitch - event.movementY * 0.002 * cameraSensitivity),
   );
 });
 
