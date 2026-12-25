@@ -41,6 +41,7 @@ const resultPanel = requiredElement<HTMLElement>("result-panel");
 const resultTitle = requiredElement<HTMLElement>("result-title");
 const resultDescription = requiredElement<HTMLElement>("result-description");
 const message = requiredElement<HTMLElement>("message");
+const help = requiredElement<HTMLElement>("help");
 const staminaBar = requiredElement<HTMLElement>("stamina");
 const hungerBar = requiredElement<HTMLElement>("hunger");
 const statusText = requiredElement<HTMLElement>("status");
@@ -232,6 +233,7 @@ function updatePanels(): void {
   menu.hidden = applicationState.status !== "menu";
   hud.hidden = applicationState.status === "menu";
   pauseButton.hidden = applicationState.status !== "playing";
+  help.hidden = applicationState.status === "menu";
   pausePanel.hidden = applicationState.status !== "paused";
   resultPanel.hidden = applicationState.status !== "finished";
 
@@ -249,6 +251,9 @@ function updatePanels(): void {
 }
 
 function startPilot(): void {
+  keyboard.releaseAllHeldKeys();
+  keyboard.consumeOneShot();
+  keyboard.consumeViewToggleRequest();
   const menuState: MenuApplicationState = { status: "menu" };
   applicationState = startMatch(menuState, createPilotMatch());
   accumulatorSeconds = 0;
@@ -282,6 +287,8 @@ function returnToMenuScreen(): void {
   if (applicationState.status !== "finished") return;
   applicationState = returnToMenu(applicationState);
   keyboard.releaseAllHeldKeys();
+  keyboard.consumeOneShot();
+  keyboard.consumeViewToggleRequest();
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   showMessage("");
