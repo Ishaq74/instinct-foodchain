@@ -244,6 +244,8 @@ Son ordre est explicite :
 5. avancer les timers de partie ;
 6. évaluer la victoire.
 
+Dans le prototype, `act()` précède `cry()`. L'implémentation prépare actuellement les effets du cri avant d'appeler le module qui initialise l'action du joueur. Cet ordre est équivalent pour les champs actuels, car action et cri modifient des champs disjoints et ne se lisent pas mutuellement. Cette indépendance est explicitée dans l'audit gameplay ; si une future règle les couple, la préparation de l'action devra être séparée de l'avancement du mouvement.
+
 L'entrée contient les deux états animaux, leurs définitions, la commande de déplacement du joueur, son action éventuelle, les commandes de cri/flair, le refuge, le vent, les zones de dissimulation, les timers, le delta et une fonction aléatoire. Le résultat contient les états actualisés, les timers, les actions initialisées, les signaux déclenchés, les pénalités de dash et le résultat de victoire.
 
 Le joueur peut incarner l'un ou l'autre camp ; l'orchestrateur vérifie que les définitions sont de rôles opposés. Les champs appartenant à l'appelant (par exemple des identifiants cosmétiques) sont préservés, tandis que les champs de simulation modifiables sont retournés avec leurs types numériques élargis.
