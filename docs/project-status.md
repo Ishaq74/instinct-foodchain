@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Modèles distincts pour les quatre espèces actuellement sélectionnables de la savane ; les sept silhouettes historiques disponibles dans le prototype sont portées dans la factory Client, avec locomotion des membres, battement des ailes et bond du lapin. Les espèces des autres biomes ne sont pas encore sélectionnables dans le pilote. |
 | Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; les touffes d'herbe instanciées reprennent le balancement du vent du prototype et une couche de 300 particules ambiantes reprend les poussières flottantes, avec animation indépendante des ticks Core ; parité complète non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; le flair directionnel historique utilise maintenant 14 particules animées entre les deux animaux, avec couleur liée au rôle et durée pilotée par le Core ; parité complète non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -53,7 +53,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : `create-animal-model.ts` reconstruit les silhouettes historiques de la lionne, du guépard, de la gazelle, du zèbre, du faucon, du renard et du lapin. Le pilote instancie les modèles de la gazelle, du zèbre, de la lionne ou du guépard selon la sélection ; la marche/course, les ailes du faucon et le bond du lapin sont animés côté Client.
 - Biomes : prairie, forêt et désert non reconstruits.
-- Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon et le bond du lapin sont migrés dans leurs modules de présentation ; flair directionnel et confrontation restent à migrer.
+- Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin et le flair directionnel à 14 particules sont migrés dans leurs modules de présentation ; l'introduction cinématique de confrontation, les secousses de caméra et les effets audio restent à migrer.
 - Audio : système historique non migré intégralement.
 - Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
