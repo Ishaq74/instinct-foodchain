@@ -22,7 +22,7 @@ export interface ActionableAnimalState {
 export function applyActionToState<T extends ActionableAnimalState>(
   animal: T,
   action: ActionInitializationResult,
-): T {
+): Omit<T, keyof ActionableAnimalState> & ActionableAnimalState {
   return {
     ...animal,
     stamina: action.staminaAfter,
