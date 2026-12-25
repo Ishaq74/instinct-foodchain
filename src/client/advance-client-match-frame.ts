@@ -1,6 +1,5 @@
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
-import type { MatchState } from "@/core/game/create-match-state";
 import { advanceMatchFixedSteps } from "@/application/advance-match-fixed-steps";
 import {
   advanceFixedStepClock,
