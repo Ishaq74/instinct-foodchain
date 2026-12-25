@@ -384,3 +384,17 @@ Remarques de lecture :
 - Les espèces forêt/désert sont ajoutées par des objets dédiés dans le catalogue.
 - Les correspondances de modèle V et les palettes LOOK sont des données de présentation, pas des statistiques Core.
 - Les descriptions textuelles du catalogue restent des descriptions marketing/design ; elles ne prouvent pas qu'une capacité dédiée existe.
+
+
+## 1.5 Paramètres visuels des biomes relevés
+
+Ces valeurs sont dans D et concernent la présentation du monde. Elles ne doivent pas être importées dans le Game Core comme des règles de gameplay. Les zones de végétation retournées par world() constituent en revanche une donnée utile au camouflage.
+
+| Biome | Index | Ciel | Sol | Herbe | Facteur tall | Autres paramètres relevés |
+|---|---:|---|---|---|---:|---|
+| Savane | 0 | 0xE8B980 | 0xB59A55 | 0xC4A64A | 1,15 | biome initial, végétation haute |
+| Prairie | 1 | 0x9CC4E4 | 0x5F8A3D | 0x7FAA45 | 0,65 | biome initial |
+| Forêt | 2 | 0x9FB3B0 | 0x3F4A2A | 0x4F7038 | 0,9 | hill = 0x2C4438 |
+| Désert | 3 | 0xF2CF9A | 0xD9AE6A | 0xB89A55 | 0,55 | hill = 0xC98F55 |
+
+La fonction world() construit aussi l'éclairage, le sol, les patches de dissimulation, des instances d'herbe et des éléments de décor. Les biomes forêt et désert ajoutent des éléments de décor distincts. Ces éléments visuels doivent rester côté Client ; seules les zones de dissimulation et autres données nécessaires aux règles doivent être transmises au Core sous forme de données simples.
