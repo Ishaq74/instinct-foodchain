@@ -53,7 +53,7 @@ describe("createSavannaAtmosphere", () => {
       initialY - savannaPresentation.atmosphere.moteFallSpeed,
     );
     expect(motes.position.toArray()).toEqual([12, 0, -8]);
-    expect(positions.needsUpdate).toBe(true);
+    expect(positions.version).toBe(1);
   });
 
   it("wraps particles back to the top after they fall below the field", () => {
