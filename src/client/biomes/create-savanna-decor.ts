@@ -86,7 +86,7 @@ export function createSavannaDecor(
   });
   grassMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.uWindTime = windTime;
-    shader.vertexShader = `uniform float uWindTime;\\n${shader.vertexShader.replace(
+    shader.vertexShader = `uniform float uWindTime;\n${shader.vertexShader.replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
 transformed.x += sin(
