@@ -55,7 +55,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Biomes : prairie, forêt et désert non reconstruits.
 - Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules Client. Les effets audio synthétiques historiques sont branchés via le service audio dédié.
 - Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Un gain maître contrôle le volume de tous les sons ; le curseur du menu persiste sa valeur dans `localStorage`. Les autres préférences audio et une validation d'écoute sur appareils réels restent à faire.
-- Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
+- Interface et options : volume, sensibilité caméra et difficulté de l'IA migrés avec persistance locale ; réglages graphiques, ambiance, raccourcis, langue et préférences restantes à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
 
 Les fonctions annoncées dans le README sont une vision produit, pas une preuve d'implémentation. En particulier, le multijoueur, le matchmaking, les salons privés, la progression et les capacités générales à débloquer restent futurs ou non démontrés dans le code audité.
@@ -74,8 +74,8 @@ Cette validation confirme les tests et parcours automatisés présents à cette 
 
 ## 7. Prochaine séquence de migration
 
-1. Valider localement le volume global, sa persistance et le lot audio complet ; écouter les sons sur navigateur et appareil tactile.
-2. Migrer les autres options (difficulté, rendu, ambiance, sensibilité, raccourcis et langue) à partir des contrôles réellement observés dans le prototype.
+1. Valider localement le volume, la sensibilité caméra, la difficulté et leur persistance ; écouter les sons sur navigateur et appareil tactile.
+2. Migrer les réglages graphiques, l'ambiance, les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
 3. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 4. Migrer les environnements et les modèles, un biome à la fois.
 5. Comparer les parcours complets prototype/pilote.
