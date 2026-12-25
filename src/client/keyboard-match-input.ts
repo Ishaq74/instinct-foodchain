@@ -2,9 +2,9 @@ import type { AnimalActionRequest } from "@/core/movement/advance-animal-frame";
 import type { AnimalRole } from "@/core/types/animal";
 import type { MatchInputSnapshot } from "@/application/match-input";
 
-const FORWARD_KEYS = ["KeyW", "ArrowUp"] as const;
+const FORWARD_KEYS = ["KeyW", "KeyZ", "ArrowUp"] as const;
 const BACKWARD_KEYS = ["KeyS", "ArrowDown"] as const;
-const LEFT_KEYS = ["KeyA", "ArrowLeft"] as const;
+const LEFT_KEYS = ["KeyA", "KeyQ", "ArrowLeft"] as const;
 const RIGHT_KEYS = ["KeyD", "ArrowRight"] as const;
 const RUN_KEYS = ["ShiftLeft", "ShiftRight"] as const;
 
@@ -42,7 +42,8 @@ export class KeyboardMatchInput {
       return false;
     }
 
-    if (code === "Space" && this.pendingAction === undefined && createAction === undefined) {
+    const actionFactory = createAction;
+    if (code === "Space" && this.pendingAction === undefined && actionFactory === undefined) {
       throw new Error("A Space press requires an action factory.");
     }
 
@@ -50,8 +51,8 @@ export class KeyboardMatchInput {
 
     switch (code) {
       case "Space":
-        if (this.pendingAction === undefined) {
-          this.pendingAction = createAction!();
+        if (this.pendingAction === undefined && actionFactory !== undefined) {
+          this.pendingAction = actionFactory();
         }
         break;
       case "KeyE":
