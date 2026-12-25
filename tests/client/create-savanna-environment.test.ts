@@ -5,6 +5,17 @@ import { createSavannaGround } from "@/client/biomes/create-savanna-ground";
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
+function getSoilTexture(
+  ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>,
+): THREE.DataTexture {
+  const texture = ground.material.map;
+  expect(texture).toBeInstanceOf(THREE.DataTexture);
+  if (!(texture instanceof THREE.DataTexture)) {
+    throw new Error("The savanna ground must use a DataTexture.");
+  }
+  return texture;
+}
+
 describe("createSavannaEnvironment", () => {
   let scene: THREE.Scene | undefined;
 
@@ -67,12 +78,12 @@ describe("createSavannaEnvironment", () => {
       (savannaPresentation.ground.segments + 1) ** 2,
     );
     expect(groundMesh.material.vertexColors).toBe(true);
-    expect(groundMesh.material.map).toBeInstanceOf(THREE.DataTexture);
-    expect(groundMesh.material.map?.repeat.toArray()).toEqual([
+    const groundTexture = getSoilTexture(groundMesh);
+    expect(groundTexture.repeat.toArray()).toEqual([
       savannaPresentation.ground.textureRepeat,
       savannaPresentation.ground.textureRepeat,
     ]);
-    expect(groundMesh.material.map?.image.width).toBe(
+    expect(groundTexture.image.width).toBe(
       savannaPresentation.ground.textureResolution,
     );
     expect(groundMesh.receiveShadow).toBe(true);
@@ -126,8 +137,8 @@ describe("savanna presentation determinism", () => {
     const first = createSavannaGround(savannaPresentation);
     const second = createSavannaGround(savannaPresentation);
 
-    expect(Array.from(first.material.map!.image.data)).toEqual(
-      Array.from(second.material.map!.image.data),
+    expect(Array.from(getSoilTexture(first).image.data)).toEqual(
+      Array.from(getSoilTexture(second).image.data),
     );
 
     for (const ground of [first, second]) {
