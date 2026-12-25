@@ -48,6 +48,14 @@ describe("createAnimalModel", () => {
     rabbit.dispose();
   });
 
+  it("builds the fox's distinct tail silhouette", () => {
+    const fox = createAnimalModel("fox");
+
+    expect(fox.group.getObjectByName("animal-tail")).toBeInstanceOf(THREE.Mesh);
+
+    fox.dispose();
+  });
+
   it("rejects species without a historical presentation model", () => {
     expect(() => createAnimalModel("wolf")).toThrow(
       'No 3D model is defined for "wolf".',
