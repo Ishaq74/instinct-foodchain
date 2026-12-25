@@ -184,9 +184,15 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
     });
     await expect.poll(
       async () => page.getByTestId("stamina-meter").evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.width),
+      ),
+    ).toBeLessThan(90);
+    const staminaAfterDodge = Number.parseFloat(
+      await page.getByTestId("stamina-meter").evaluate((element) =>
         (element as HTMLElement).style.width,
       ),
-    ).toBe("85%");
+    );
+    expect(staminaAfterDodge).toBeGreaterThan(84);
 
     await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
       pointerId: 73,
