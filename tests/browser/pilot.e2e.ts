@@ -39,10 +39,31 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
   await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
+  await expect(page.getByTestId("audio-volume")).toHaveValue("100");
   await expect(page.getByTestId("player-species")).toHaveValue("gazelle");
   await expect(page.getByTestId("ai-species")).toHaveValue("lioness");
   await expect(page.locator("canvas")).toBeVisible();
 
+  expect(browserErrors).toEqual([]);
+});
+
+test("audio volume changes immediately and persists after reload", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  const volume = page.getByTestId("audio-volume");
+  await volume.evaluate((element: HTMLInputElement) => {
+    element.value = "42";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#audio-volume-value")).toHaveText("42 %");
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("instinct.client.audio.volume"),
+  )).toBe("0.42");
+
+  await page.reload();
+  await expect(page.getByTestId("audio-volume")).toHaveValue("42");
+  await expect(page.locator("#audio-volume-value")).toHaveText("42 %");
   expect(browserErrors).toEqual([]);
 });
 
