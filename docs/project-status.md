@@ -62,13 +62,15 @@ Les fonctions annoncées dans le README sont une vision produit, pas une preuve 
 
 ## 6. Validation
 
-Après le commit `607f2ce`, le développeur a confirmé que les vérifications locales demandées étaient toutes passées :
-- `pnpm exec tsc --noEmit`
-- `pnpm test`
-- `pnpm test:e2e`
-- `pnpm build`
+Le développeur a confirmé localement, après récupération du commit `b9a04b42abbc2ff22c5a03ec4bdfdc169a8a421f` (25 décembre 2026), les résultats suivants :
+- `pnpm exec tsc --noEmit` : aucune erreur TypeScript ;
+- `pnpm test` : 32 fichiers et 231 tests réussis ;
+- `pnpm test:e2e` : 7 scénarios sur 7 réussis, dont la fin de partie, le retour au menu et le démarrage d'une nouvelle partie ;
+- `pnpm build` : réussi.
 
-Le développeur a confirmé que les vérifications locales passaient après le commit `d3d03a0` (restauration du setup caméra et extraction de scène). Le développeur a confirmé que les vérifications locales passaient après le commit `18ee2d0` (migration du décor instancié). Le commit courant du ciel shader et du sol texturé reste à valider localement. Les tests automatisés prouvent les contrats qu'ils couvrent ; ils ne démontrent pas à eux seuls la parité visuelle et fonctionnelle complète avec `index.html`.
+Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
+
+Cette validation confirme les tests et parcours automatisés présents. Elle ne démontre pas à elle seule la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
