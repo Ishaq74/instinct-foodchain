@@ -1,0 +1,355 @@
+# Audit 02 — Règles de gameplay observées
+
+## 0. Statut
+
+Ce document décrit les règles rapportées par l'analyse statique de index.html au SHA 08bebf2faf2556c2c24867fced77dbd74273d8ff.
+
+- **OBSERVÉ / rapporté par lecture statique** : formule, seuil ou comportement identifié.
+- **À VÉRIFIER** : comportement à confirmer par tests exécutables.
+- **PROPOSÉ** : façon de représenter la règle dans le futur Core.
+
+Ce document est un contrat de préservation du comportement historique, pas une approbation de l'équilibrage actuel.
+
+## 1. Biomes et espèces
+
+### Données initiales
+
+Le tableau D contient initialement deux biomes :
+- savane : lionne contre gazelle ;
+- prairie : faucon contre lapin.
+
+Chaque biome contient des paramètres visuels (ciel, sol, herbe, facteur de hauteur) et une définition de prédateur et de proie.
+
+Champs des définitions animales :
+
+| Champ historique | Signification rapportée | Nature |
+|---|---|---|
+| n | Nom affiché | Présentation / catalogue |
+| m | Type de modèle | Client |
+| v | Vitesse normale | Gameplay |
+| s | Vitesse de sprint | Gameplay |
+| dr | Drain d'endurance pendant la course | Gameplay |
+| see | Portée de vue | Gameplay |
+| eye | Hauteur de l'œil / caméra | Présentation |
+| fly | Indique le vol | Gameplay : modifie altitude et actions |
+
+Les définitions sont copiées dans l'état dynamique de chaque animal au démarrage, puis complétées avec des champs d'état.
+
+### Catalogue étendu
+
+L'audit a relevé :
+- savane : lionne, guépard, gazelle, zèbre ;
+- prairie : faucon, renard, lapin ;
+- forêt : loup, lynx, cerf, lièvre ;
+- désert : fennec, aigle royal, gerboise.
+
+Les identifiants de modèles sont parfois réutilisés pour des espèces supplémentaires (loup basé sur le modèle du renard, lynx sur celui du guépard, cerf sur celui de la gazelle, etc.). Les correspondances de rendu doivent rester dans le Client.
+
+D ne représente pas seul tout le catalogue : R_ conserve plusieurs choix par biome et par camp. Au lancement, les espèces sélectionnées sont injectées dans D[arena][camp], puis start() consomme ces définitions.
+
+### Données stables et état dynamique
+
+| Champ | Rôle historique |
+|---|---|
+| k | Camp : prédateur ou proie |
+| x, y, z | Position |
+| a | Angle/orientation |
+| st | Endurance, initialisée à 100 |
+| cd | Cooldown d'action |
+| dash | Durée restante du dash |
+| froze | Durée restante du gel |
+| cc | Cooldown du cri |
+| sp | Vitesse courante |
+| ph | Phase d'animation |
+| known | Dernière position connue de l'adversaire et âge |
+| mesh | Objet Three.js représentant l'animal |
+| vx, vy, vz | Vélocité utilisée notamment pendant le dash |
+
+Séparation cible :
+- définition stable : vitesses, coût d'endurance, vue, capacité de vol, identifiant d'espèce et camp ;
+- état Core : position, orientation utile au gameplay, endurance, cooldowns, dash, gel, vitesse, vélocité et mémoire de cible ;
+- présentation Client : mesh, phase d'animation, modèle, palette, proportions et hauteur de caméra.
+
+Ne pas supposer que eye est une donnée de simulation : l'audit le classe comme hauteur d'œil/caméra.
+
+## 2. Initialisation
+
+start(i, side) :
+1. sélectionne D[i] ;
+2. appelle world(d), qui construit la scène et retourne les zones d'herbe ;
+3. crée le prédateur et la proie avec les définitions du biome ;
+4. attribue une position horizontale aléatoire dans [-15, 15] ;
+5. place le prédateur à z = -45 et la proie à z = 0 ;
+6. place un animal volant initialement à y = 14, sinon y = 0 ;
+7. initialise l'endurance à 100, les cooldowns et les vélocités ;
+8. construit le refuge à x aléatoire dans [-30, 30], z = 75 ;
+9. construit des éléments graphiques de refuge et de particules ;
+10. crée G, qui mélange état Core et Client ;
+11. affecte me et ai selon le camp du joueur ;
+12. initialise des éléments d'interface et l'audio.
+
+Le nombre de zones d'herbe rapporté est de 30, générées dans world(). Les détails de placement visuel et les limites exactes doivent être relus avant reproduction.
+
+### Paramètres initiaux rapportés
+
+| Paramètre | Valeur |
+|---|---:|
+| Temps de partie | 90 secondes |
+| Faim initiale | 15 |
+| Endurance initiale | 100 |
+| Altitude initiale si volant | 14 |
+| Position z initiale prédateur | -45 |
+| Position z initiale proie | 0 |
+| Refuge | z = 75, x aléatoire dans [-30, 30] |
+
+## 3. Camouflage et perception
+
+### hidden(a)
+
+Règle rapportée :
+
+~~~js
+!a.fly &&
+a.sp < 7 &&
+G.patches.some(p => Math.hypot(a.x - p.x, a.z - p.z) < p.r)
+~~~
+
+Un animal est caché si :
+- il ne vole pas ;
+- sa vitesse courante est strictement inférieure à 7 ;
+- il se trouve à l'intérieur du rayon d'au moins une zone d'herbe.
+
+Bornes :
+- vitesse exactement 7 : pas caché ;
+- distance exactement égale au rayon : pas caché, comparaison stricte ;
+- un animal volant n'est jamais caché par cette règle.
+
+### senses(observer, target)
+
+Règle rapportée :
+
+~~~js
+const d = dist(observer, target);
+
+d < observer.see * (hidden(target) ? 0.25 : 1)
+|| (target.sp > 7 && d < 30)
+|| (
+  d < 45 &&
+  (
+    (observer.x - target.x) * Math.cos(G.wind) +
+    (observer.z - target.z) * Math.sin(G.wind)
+  ) / d > 0.8
+)
+~~~
+
+Trois canaux :
+1. **Vue** : portée observer.see, réduite à 25 % si la cible est cachée.
+2. **Mouvement** : cible dont la vitesse est strictement supérieure à 7 détectable à moins de 30 unités.
+3. **Vent / direction** : à moins de 45 unités, le produit directionnel normalisé doit être strictement supérieur à 0,8.
+
+Ce n'est pas un système complet d'odorat et d'ouïe. Le vent agit comme une condition directionnelle dans la perception ; les herbes influencent la vue via hidden().
+
+### Cas limites à tester
+
+- distance nulle : la formule du vent divise par d ; le premier terme peut court-circuiter l'expression si la portée de vue est positive, mais le cas doit être traité explicitement ;
+- portée de vue nulle ou négative ;
+- cible à vitesse exactement 7 ;
+- cible dans l'herbe à vitesse exactement 7 ;
+- distance exactement 30, 45 ou au rayon de la zone ;
+- chevauchement de zones ;
+- cible volante dans l'herbe ;
+- directions du vent aux limites angulaires.
+
+Ne pas modifier les seuils pendant l'extraction sans décision de gameplay explicite.
+
+## 4. Déplacement, vol et endurance
+
+### Déplacement horizontal
+
+move() borne les coordonnées horizontales :
+- x dans [-95, 95] ;
+- z dans [-95, 95].
+
+La vitesse dépend de la demande de course et de l'endurance :
+- course possible si demandée, direction non nulle et endurance > 1 ;
+- vitesse de course : s ;
+- vitesse normale : v ;
+- si endurance < 5 et que l'animal ne court pas, vitesse normale réduite à 60 %.
+
+Les détails de normalisation et d'intégration doivent être relus avant extraction.
+
+### Endurance
+
+Règles rapportées :
+- pendant la course : drain de dr par seconde ;
+- déplacement sans course : récupération de 6 par seconde ;
+- immobile : récupération de 14 par seconde ;
+- endurance bornée entre 0 et 100.
+
+Le seuil de course est strictement st > 1. Le ralentissement est lié au seuil st < 5.
+
+### Vol
+
+- Les animaux avec fly démarrent à y = 14.
+- Hors dash, l'altitude revient vers y = 14 avec une vitesse verticale maximale rapportée de 6 unités par seconde.
+- Le dash aérien utilise une vélocité verticale.
+- Lorsque l'animal volant atteint le sol (y <= 0,3 selon le relevé), le dash prend fin et le cas peut compter comme attaque ratée pour le prédateur.
+
+Il faut distinguer le vol comme propriété de simulation et les ailes comme animation Client.
+
+### Dash raté
+
+Le dash utilise vx, vy, vz et une durée restante. Une attaque ratée du prédateur augmente la faim de 14 et réduit l'endurance de 18, selon le relevé de move().
+
+Tester toutes les branches de fin de dash, notamment le dash aérien qui atteint le sol.
+
+## 5. Attaque et esquive : act()
+
+Règles rapportées :
+- aucune action si cooldown actif ou endurance < 15 ;
+- action valide : -15 endurance ;
+- cooldown d'action : 1,5 seconde ;
+- prédateur volant : dash 1,1 seconde, vélocité liée à la direction avec composante verticale minimale vers le bas ;
+- prédateur au sol : dash horizontal 0,45 seconde, vitesse rapportée de 21 ;
+- proie : esquive 0,25 seconde, direction latérale ou aléatoire, vitesse rapportée de 15 ;
+- la fonction appelle directement le son dans le prototype.
+
+L'audio devra devenir un événement ou une notification vers le Client. Les chiffres exacts, normalisation et cas de refus doivent être testés.
+
+## 6. Cri : cry()
+
+Règles rapportées :
+- cooldown du cri : 8 secondes ;
+- déclenche un son ;
+- met à jour G.flair avec une durée/valeur maximale de 2 ;
+- communique à l'adversaire une position connue {x, z, age: 0} ;
+- si l'animal est une lionne et que la distance est inférieure à 14, la cible est gelée pendant 0,8 seconde ;
+- un cri de l'IA peut afficher un message.
+
+La touche F active aussi un signal/flair pour 3 secondes et joue un son, selon le cycle d'entrée décrit dans l'audit. Ne pas confondre cette durée avec celle de cry().
+
+À clarifier pendant l'extraction : known relève de la mémoire/perception Core ; signal visuel, son et message relèvent du Client ; gel de cible est une règle Core.
+
+## 7. IA : think()
+
+### Prédateur
+
+- actualise la mémoire de cible si senses() détecte l'adversaire ;
+- conserve une position connue avec un âge ;
+- poursuit la dernière position connue ou un point près du refuge ;
+- court si la cible est suffisamment proche (seuil rapporté : 28 au sol, 60 en vol) et si endurance suffisante ;
+- peut oublier une position connue lorsque l'animal revient près du point mémorisé et que l'âge dépasse 1 seconde ;
+- peut attaquer si détection récente, endurance > 35, distance < 9 au sol ou < 20 en vol, avec probabilité aléatoire.
+
+### Proie
+
+- se dirige vers le refuge ;
+- si une position adverse est connue et récente (âge < 2 secondes), fuit dans la direction opposée ;
+- court lorsque distance à la menace < 30 et endurance > 8 ;
+- peut esquiver si l'adversaire est en dash et à moins de 10 unités.
+
+L'IA appelle ensuite le déplacement. Elle mélange donc décision et exécution dans le prototype.
+
+Les probabilités exactes, l'ordre précis des conditions, le calcul du vecteur de fuite et les tirages doivent être capturés par tests avant extraction.
+
+## 8. Capacités par espèce : description vs code
+
+| Espèce | Description / intention | Comportement spécifique confirmé |
+|---|---|---|
+| Guépard | Rapide, s'épuise vite | Statistiques de vitesse et drain plus élevés ; pas de compétence distincte identifiée. |
+| Gazelle | Esquive en zigzag | Fuite générique de l'IA ; pas de zigzag spécifique identifié. |
+| Zèbre | Endurant, guette de loin | Statistiques ; pas de système de guet distinct identifié. |
+| Renard | Bond rapide au sol | Pas de bond spécifique identifié. |
+| Loup | Traque à l'odeur | Pas de règle olfactive spécifique identifiée. |
+| Lynx | Affût / bond éclair | Pas de compétence dédiée identifiée. |
+| Cerf | Grand, puissant, endurant | Principalement statistiques et apparence. |
+| Lièvre | Démarrage foudroyant | Pas de démarrage spécial identifié. |
+| Fennec | Ouïe fine, agile | Pas de règle auditive dédiée identifiée. |
+| Aigle royal | Vol et piqué | Vol et attaque aérienne ; mécanisme proche du faucon. |
+| Gerboise | Bonds imprévisibles | Animation de saut ; pas de déplacement spécial identifié. |
+| Lionne | Cri qui fige à proximité | Gel pendant 0,8 seconde à moins de 14 unités. |
+| Faucon | Vol et attaque aérienne | Propriété de vol et dash aérien. |
+
+Conclusion : pas de système générique de capacités animales identifié. Les différences reposent surtout sur les statistiques, avec quelques règles codées en dur (vol, gel de la lionne).
+
+**Proposition :** ne pas créer un framework de compétences maintenant. Reproduire fidèlement les règles existantes d'abord. Toute nouvelle capacité doit être une fonctionnalité séparée, avec spécification et tests.
+
+## 9. Conditions de victoire
+
+Les conditions sont évaluées dans l'ordre suivant. La première condition vraie l'emporte.
+
+| Priorité | Condition rapportée | Résultat |
+|---:|---|---|
+| 1 | Distance prédateur-proie < (2 si prédateur en dash, sinon 1,1), différence verticale absolue < 1,8 et proie non en dash | Prédateur gagne |
+| 2 | Proie à moins de 3 unités du refuge | Proie gagne |
+| 3 | Temps restant <= 0 | Proie gagne |
+| 4 | Faim du prédateur >= 100 | Proie gagne |
+
+Paramètres :
+- temps initial : 90 secondes ;
+- faim initiale : 15 ;
+- faim augmente de 0,5 par seconde ;
+- une attaque ratée du prédateur ajoute 14 ;
+- dash de la proie empêche la capture tant qu'il est actif.
+
+La faim n'est pas un système alimentaire général dans le code audité : c'est une jauge de pression qui monte avec le temps et augmente après certaines attaques ratées.
+
+G.min est une statistique de résultat, pas une condition de victoire.
+
+## 10. Tests de caractérisation
+
+### Perception
+- cible lente dans une zone : portée de vue × 0,25 ;
+- cible volante dans une zone : pas cachée ;
+- cible vitesse > 7 et distance < 30 : détection mouvement ;
+- seuils stricts exactement 7, 30, 45 ;
+- vent favorable et défavorable ;
+- distance nulle et données invalides.
+
+### Mouvement et endurance
+- bornes x/z ;
+- course autorisée uniquement si direction non nulle et endurance > 1 ;
+- drain dr pendant course ;
+- récupération 6 en mouvement et 14 à l'arrêt ;
+- limite [0,100] ;
+- réduction de vitesse sous 5 ;
+- altitude initiale du volant ;
+- retour à l'altitude de vol ;
+- fin du dash aérien au sol ;
+- attaque ratée : faim +14 et endurance -18.
+
+### Actions
+- action refusée avec cooldown ;
+- action refusée si endurance < 15 ;
+- coût 15 ;
+- cooldown 1,5 ;
+- paramètres du dash prédateur au sol et en vol ;
+- paramètres d'esquive proie ;
+- cri cooldown 8 ;
+- mémoire de position connue ;
+- lionne à moins de 14 : gel 0,8 ;
+- autre espèce : aucun gel ;
+- signal F : durée 3.
+
+### IA
+- prédateur détecte et poursuit ;
+- prédateur poursuit une position mémorisée ;
+- oubli selon conditions temporelles et spatiales ;
+- fuite de la proie ;
+- course à distance < 30 ;
+- esquive si adversaire dash à moins de 10 ;
+- probabilités d'attaque déterministes via hasard contrôlé.
+
+### Victoire
+- capture terrestre ;
+- capture aérienne et différence de hauteur ;
+- proie en dash protégée ;
+- refuge à moins de 3 ;
+- temps à zéro ;
+- faim à 100 ;
+- priorité capture > refuge > temps > faim ;
+- aucun tick après fin.
+
+## 11. Règle de migration
+
+Chaque test doit être associé à un comportement du prototype, pas à une conception nouvelle. Si un comportement semble étrange, le documenter comme comportement historique et décider séparément s'il doit être corrigé. Ne pas « améliorer » silencieusement les règles pendant une extraction.
