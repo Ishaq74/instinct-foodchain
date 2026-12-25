@@ -54,7 +54,7 @@ describe("advanceMatchFixedSteps", () => {
     expect(result.state).toBe(initial);
     expect(result.executedSteps).toBe(0);
     expect(result.oneShotConsumed).toBe(false);
-    expect(result.lastFrame).toBeNull();
+    expect(result.frames).toEqual([]);
   });
 
   it("repeats held movement across every fixed tick", () => {
@@ -69,6 +69,7 @@ describe("advanceMatchFixedSteps", () => {
     expect(result.executedSteps).toBe(3);
     expect(result.state.player.x).toBeGreaterThan(initial.player.x);
     expect(result.state.remainingTime).toBeCloseTo(90 - 3 / 60);
+    expect(result.frames).toHaveLength(3);
   });
 
   it("applies a one-shot manual flair on the first tick only", () => {
@@ -107,7 +108,7 @@ describe("advanceMatchFixedSteps", () => {
     expect(result.state).toBe(finished);
     expect(result.executedSteps).toBe(0);
     expect(result.oneShotConsumed).toBe(false);
-    expect(result.lastFrame).toBeNull();
+    expect(result.frames).toEqual([]);
   });
 
   it("stops immediately when a tick ends the match", () => {
@@ -138,6 +139,7 @@ describe("advanceMatchFixedSteps", () => {
     });
     expect(result.executedSteps).toBe(1);
     expect(result.oneShotConsumed).toBe(true);
+    expect(result.frames).toHaveLength(1);
   });
 
   it("rejects fractional or negative step counts", () => {
