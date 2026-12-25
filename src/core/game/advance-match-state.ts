@@ -1,6 +1,9 @@
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import { advanceMatchFrame } from "@/core/game/advance-match-frame";
-import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
+import type {
+  AdvanceMatchFrameResult,
+  MatchAnimalFrameResult,
+} from "@/core/game/advance-match-frame";
 import type { MatchState } from "@/core/game/create-match-state";
 import type { AnimalActionRequest } from "@/core/movement/advance-animal-frame";
 import type { AnimalMovementCommand } from "@/core/movement/advance-animal-movement";
@@ -9,7 +12,10 @@ export interface AdvanceMatchStateInput<
   TPlayer extends AiControlledAnimal,
   TAi extends AiControlledAnimal,
 > {
-  readonly state: MatchState<TPlayer, TAi>;
+  readonly state: MatchState<
+    MatchAnimalFrameResult<TPlayer>,
+    MatchAnimalFrameResult<TAi>
+  >;
   readonly playerMovement: AnimalMovementCommand;
   readonly playerAction?: AnimalActionRequest;
   readonly cryRequested: boolean;
