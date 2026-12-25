@@ -391,6 +391,17 @@ G.min est une statistique de résultat, pas une condition de victoire.
 - fin du dash aérien au sol ;
 - attaque ratée : faim +14 et endurance -18.
 
+### Fin de dash et pénalité
+
+Dans `move()`, lorsqu'un dash se termine, le prototype applique la pénalité si l'animal est un prédateur. Cela vaut aussi bien pour l'expiration de la durée que pour la fin au sol d'un prédateur volant. Ce comportement historique ne signifie donc pas uniquement « collision ratée ».
+
+La pénalité est appliquée avant la variation continue d'endurance de la même frame :
+- faim : `+14`, sans plafonnement dans cette fonction ;
+- endurance : `max(0, endurance - 18)` ;
+- message « Attaque ratée. » : présentation Client.
+
+Le résultat de `advanceDash()` expose maintenant `shouldApplyPredatorDashPenalty`, nom qui décrit précisément cette condition. `applyDashEndPenalty()` applique les deux changements d'état de façon pure ; l'appelant doit ensuite effectuer la mise à jour continue d'endurance. Aucun message ni son n'est produit par le Core.
+
 ### Actions
 - action refusée avec cooldown ;
 - action refusée si endurance < 15 ;

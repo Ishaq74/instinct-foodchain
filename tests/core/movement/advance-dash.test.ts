@@ -22,7 +22,7 @@ describe("advanceDash", () => {
       z: -2.2,
       remainingSeconds: 0.8,
       hasEnded: false,
-      isFailedPredatorDash: false,
+      shouldApplyPredatorDashPenalty: false,
     });
   });
 
@@ -35,7 +35,7 @@ describe("advanceDash", () => {
 
     expect(result.remainingSeconds).toBe(0);
     expect(result.hasEnded).toBe(true);
-    expect(result.isFailedPredatorDash).toBe(true);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(true);
     // The prototype still applies the full frame's displacement.
     expect(result.x).toBe(4);
   });
@@ -48,7 +48,7 @@ describe("advanceDash", () => {
     });
 
     expect(result.hasEnded).toBe(true);
-    expect(result.isFailedPredatorDash).toBe(false);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(false);
   });
 
   it("updates altitude for a flying predator and clamps it to 0.3", () => {
@@ -61,7 +61,7 @@ describe("advanceDash", () => {
 
     expect(result.y).toBe(0.3);
     expect(result.hasEnded).toBe(true);
-    expect(result.isFailedPredatorDash).toBe(true);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(true);
   });
 
   it("ends a flying predator dash when its duration expires above the ground", () => {
@@ -73,7 +73,7 @@ describe("advanceDash", () => {
 
     expect(result.y).toBe(13);
     expect(result.hasEnded).toBe(true);
-    expect(result.isFailedPredatorDash).toBe(true);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(true);
   });
 
   it("does not change altitude for a non-flying or non-predator dash", () => {
@@ -97,7 +97,7 @@ describe("advanceDash", () => {
 
     expect(result.hasEnded).toBe(true);
     expect(result.remainingSeconds).toBe(0);
-    expect(result.isFailedPredatorDash).toBe(false);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(false);
   });
 
   it("does not apply world bounds or gameplay penalties", () => {
@@ -109,6 +109,6 @@ describe("advanceDash", () => {
     });
 
     expect(result.x).toBe(98);
-    expect(result.isFailedPredatorDash).toBe(true);
+    expect(result.shouldApplyPredatorDashPenalty).toBe(true);
   });
 });

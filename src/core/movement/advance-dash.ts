@@ -17,7 +17,7 @@ export interface DashResult {
   readonly z: number;
   readonly remainingSeconds: number;
   readonly hasEnded: boolean;
-  readonly isFailedPredatorDash: boolean;
+  readonly shouldApplyPredatorDashPenalty: boolean;
 }
 
 /**
@@ -60,6 +60,6 @@ export function advanceDash(input: DashInput): DashResult {
     z: nextZ,
     remainingSeconds: hasEnded ? 0 : nextRemainingSeconds,
     hasEnded,
-    isFailedPredatorDash: hasEnded && isPredator,
+    shouldApplyPredatorDashPenalty: hasEnded && isPredator,
   };
 }
