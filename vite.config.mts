@@ -13,6 +13,17 @@ export default defineConfig({
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         pilot: fileURLToPath(new URL("./pilot.html", import.meta.url)),
       },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "three",
+              test: /[\\/]node_modules[\\/]three[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
     },
   },
 });
