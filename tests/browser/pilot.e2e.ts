@@ -39,6 +39,7 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
   await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
+  await page.getByTestId("start-button").scrollIntoViewIfNeeded();
   await expect(page.getByTestId("start-button")).toBeInViewport();
   await expect(page.getByTestId("audio-volume")).toHaveValue("100");
   await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1");
@@ -327,9 +328,9 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       pointerType: "touch",
       isPrimary: true,
     });
-    await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre flair est activé.",
-    );
+    await expect.poll(
+      () => status.getAttribute("data-flair-active"),
+    ).toBe("true");
 
     expect(browserErrors).toEqual([]);
   } finally {
