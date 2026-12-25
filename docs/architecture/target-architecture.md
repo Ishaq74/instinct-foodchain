@@ -461,3 +461,10 @@ Le module `src/application/advance-match-fixed-steps.ts` relie maintenant le con
 Le résultat expose `executedSteps` et `oneShotConsumed`. Le Client garde donc son snapshot ponctuel tant qu'aucun tick ne l'a consommé, puis vide son tampon après le premier tick exécuté. Si la partie est déjà terminée, aucun tick ni aucune commande ne sont traités.
 
 Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le futur pilote Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
+
+
+### Validation du scénario de victoire multi-ticks
+
+Le premier scénario de test de l'arrêt anticipé plaçait le prédateur et la proie à une unité de distance. Cette configuration laissait à l'IA de la proie assez de marge pour s'éloigner pendant son propre tick avant l'évaluation de la capture. Le test supposait donc à tort que la capture était acquise avant l'exécution du moteur.
+
+Le fixture a été rendu déterministe en plaçant initialement les deux animaux au même point. La proie peut encore effectuer son déplacement IA sur le tick, mais sa distance reste très inférieure au seuil de capture. Le test vérifie alors bien le comportement visé par Application : une victoire enregistrée au premier tick empêche les quatre ticks restants d'être exécutés. Aucune règle de gameplay ni aucun seuil de capture n'a été modifié.
