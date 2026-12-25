@@ -37,6 +37,7 @@
       @media (pointer: coarse) { #touch-controls:not([hidden]) { display: flex; } #help { display: none; } }
       #help { position: fixed; z-index: 1; bottom: 12px; left: 50%; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 7px 12px; border-radius: 6px; background: #101811b8; color: #eee5ce; font-size: 12px; text-align: center; pointer-events: none; }
       @media (max-width: 560px) { #help { font-size: 10px; } .panel-card { padding: 22px 18px; } }
+      @media (max-width: 360px) { #touch-actions { grid-template-columns: repeat(2, minmax(48px, 1fr)); width: 126px; } }
     </style>
   </head>
   <body>
@@ -44,7 +45,8 @@
       <section class="panel-card">
         <h1 data-test="pilot-title">INSTINCT</h1>
         <p>Prototype de boucle navigateur — gazelle contre lionne.</p>
-        <p>Déplacement : ZQSD ou flèches · Sprint : Maj · Esquive : Espace · Cri : E · Flair : F · Vue : V · Pause : Échap</p>
+        <p>Clavier : ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V vue · Échap pause.</p>
+        <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
       </section>
     </main>
