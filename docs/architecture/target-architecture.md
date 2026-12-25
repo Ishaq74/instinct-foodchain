@@ -400,7 +400,7 @@ Aucune dépendance par habitude ou pour suivre une mode.
 
 ### Horloge de simulation fixe — premier contrat Application
 
-Le module `src/application/fixed-step-clock.ts` convertit un temps écoulé variable en un nombre borné de pas de simulation fixes. Il ne planifie pas les frames et n'appelle pas le Core : le Client ou un futur pilote Application fournit le temps écoulé, puis exécute `steps` appels avec `FIXED_STEP_SECONDS`.
+Le module `src/application/fixed-step-clock.ts` convertit un temps écoulé variable en un nombre borné de pas de simulation fixes. Il ne planifie pas les frames et n'appelle pas le Core : le pilote Client fournit le temps écoulé, puis exécute `steps` appels avec `FIXED_STEP_SECONDS`.
 
 Règles implémentées :
 - fréquence cible : 60 pas par seconde (`1 / 60` seconde par pas) ;
@@ -417,7 +417,7 @@ Le plafonnement de 50 ms reprend la borne haute du `dt` historique du prototype.
 
 ### Préparation du branchement de la boucle fixe
 
-La relecture du prototype précise les contraintes du futur pilote :
+La relecture du prototype précise les contraintes appliquées par le pilote Client :
 
 - La boucle active historique est `rend.setAnimationLoop` ; elle calcule `dt = clamp((t - last) / 1000, 0.001, 0.05)`, appelle `update(dt)` si une partie existe et n'est pas en pause, puis rend la scène.
 - Une seconde boucle `requestAnimationFrame` gère des éléments de présentation et des statistiques. Elle ne doit pas être confondue avec la simulation.
@@ -425,7 +425,7 @@ La relecture du prototype précise les contraintes du futur pilote :
 - La pause historique est déclenchée par le panneau d'options. Le cycle de vie Application représente désormais explicitement cette pause.
 - La boucle de simulation historique ne teste pas `document.hidden` avant son avancement. Le navigateur peut ralentir les callbacks en arrière-plan ; le nouveau pilote ne devra pas transformer ce temps d'absence en rattrapage massif.
 
-Politique retenue pour le futur adaptateur Client : à l'entrée en pause ou lorsque le document devient caché, ne plus fournir de temps écoulé à l'horloge ; à la reprise ou au retour au premier plan, réinitialiser la référence temporelle du pilote pour ignorer le temps passé hors simulation. Le reliquat inférieur à un tick peut être conservé. Cela ne force pas une pause de partie lors du changement d'onglet : cela suspend simplement l'avancement local jusqu'au retour.
+Politique appliquée par le pilote Client : à l'entrée en pause ou lorsque le document devient caché, ne plus fournir de temps écoulé à l'horloge ; à la reprise ou au retour au premier plan, réinitialiser la référence temporelle du pilote pour ignorer le temps passé hors simulation. Le reliquat inférieur à un tick est conservé. Cela ne force pas une pause de partie lors du changement d'onglet : cela suspend simplement l'avancement local jusqu'au retour.
 
 L'interpolation n'est pas encore implémentée. Si elle est ajoutée, le Client devra conserver les deux derniers états de présentation et utiliser `interpolationAlpha`, sans modifier l'état autoritaire Core.
 
@@ -460,7 +460,7 @@ Le module `src/application/advance-match-fixed-steps.ts` relie maintenant le con
 
 Le résultat expose `executedSteps` et `oneShotConsumed`. Le Client garde donc son snapshot ponctuel tant qu'aucun tick ne l'a consommé, puis vide son tampon après le premier tick exécuté. Si la partie est déjà terminée, aucun tick ni aucune commande ne sont traités.
 
-Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le futur pilote Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
+Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le pilote Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
 
 
 ### Validation du scénario de victoire multi-ticks
