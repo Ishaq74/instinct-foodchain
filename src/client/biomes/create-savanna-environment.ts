@@ -13,6 +13,7 @@ import { createSavannaGround } from "@/client/biomes/create-savanna-ground";
 export function createSavannaEnvironment(
   scenario: PilotScenario = savannaPilotScenario,
   presentation: SavannaPresentation = savannaPresentation,
+  windTime: { value: number } = { value: 0 },
 ): THREE.Scene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(presentation.scene.backgroundColor);
@@ -133,7 +134,7 @@ export function createSavannaEnvironment(
   );
   refuge.add(refugeBeacon);
   scene.add(refuge);
-  scene.add(createSavannaDecor(presentation));
+  scene.add(createSavannaDecor(presentation, Math.random, windTime));
 
   return scene;
 }
