@@ -1,6 +1,9 @@
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import { advanceMatchState } from "@/core/game/advance-match-state";
-import type { AdvanceMatchStateInput } from "@/core/game/advance-match-state";
+import type {
+  AdvanceMatchStateInput,
+  AdvanceMatchStateResult,
+} from "@/core/game/advance-match-state";
 import type { MatchState } from "@/core/game/create-match-state";
 import type { VictoryResult } from "@/core/game/evaluate-victory";
 
@@ -48,7 +51,7 @@ export interface AdvanceApplicationMatchResult<TPlayer extends AiControlledAnima
   readonly state:
     | PlayingApplicationState<TPlayer, TAi>
     | FinishedApplicationState<TPlayer, TAi>;
-  readonly frame: ReturnType<typeof advanceMatchState<TPlayer, TAi>>["frame"];
+  readonly frame: AdvanceMatchStateResult<TPlayer, TAi>["frame"];
 }
 
 /** Advances one active frame and promotes a Core victory to the finished phase. */
