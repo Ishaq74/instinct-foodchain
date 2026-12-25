@@ -104,3 +104,6 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 
 
 | Collecte clavier Client | Extraite, testée, non branchée au DOM | `src/client/keyboard-match-input.ts` traduit les codes de touches en commandes maintenues et ponctuelles. Les commandes ponctuelles restent en attente jusqu'à confirmation de consommation ; la vue peut changer indépendamment d'un tick. Le contrôleur d'événements navigateur et le rendu restent à construire. |
+
+
+| Pilote navigateur isolé | Implémenté, validation navigateur en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
