@@ -40,7 +40,7 @@ pilot.html
 
 **Conclusion :** le Core est branché au pilote navigateur. Les mentions des audits ou de `docs/project-status.md` qui décrivent encore toutes ces extractions comme « non intégrées » sont devenues obsolètes. Elles doivent être corrigées dans une mise à jour documentaire distincte.
 
-Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le remplace pas encore.
+Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le remplace pas encore. Le Client possède maintenant un service audio isolé, sans dépendance ajoutée et sans appel depuis le Core.
 
 ## 2. Matrice fonctionnelle
 
@@ -50,21 +50,21 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `hidden()` | `core/perception/is-hidden.ts` | Équivalent | Vol, seuil de vitesse strict et rayon strictement respectés. |
 | `senses()` | `core/perception/can-detect.ts` | Équivalent | Vue, mouvement rapide et vent. Pas d'odorat ou d'ouïe simulés dans le prototype non plus. |
 | `act()` | `initialize-action.ts`, `apply-action-to-state.ts`, `advance-animal-frame.ts` | Équivalent logique | Attaque terrestre/aérienne et esquive. Les sons restent côté Client. |
-| `cry()` | `core/game/apply-cry.ts`, `client/effects/create-flair-trail.ts` | Équivalent logique et présentation partielle | Cooldown, mémoire adverse, flair et gel de la lionne dans le Core ; le Client anime 14 particules de flair entre les animaux tant que le timer Core est actif. Son et message restent côté Client. |
+| `cry()` | `core/game/apply-cry.ts`, `client/effects/create-flair-trail.ts`, `client/audio/create-match-audio.ts` | Équivalent logique et présentation partielle | Cooldown, mémoire adverse, flair et gel de la lionne dans le Core ; le Client anime 14 particules et joue le son synthétisé du cri. |
 | `move()` | `advance-animal-movement.ts` et sous-modules | Équivalent simulation | Déplacement, dash, altitude, limites, endurance et pénalité. Mesh, phase d'animation et sons sont volontairement exclus du Core. |
 | `think()` | `decide-animal-behavior.ts`, `advance-animal-ai-frame.ts` | Équivalent logique | Décision, mémoire, poursuite/fuite, opportunités et ordre conditionnel des tirages. |
-| `update()` | `advance-match-frame.ts`, Application et Client | Partiel | La simulation est branchée. Le flair directionnel à 14 particules est migré côté Client ; les effets audio, les secousses de caméra, le HUD historique et plusieurs autres effets de présentation ne le sont pas. |
+| `update()` | `advance-match-frame.ts`, Application, `pilot.ts`, `client/audio/create-match-audio.ts` | Partiel | Simulation branchée ; flair directionnel et audio de proximité/course/ambiance migrés. Les secousses de caméra, le HUD historique et d'autres effets de présentation restent différents. |
 | conditions de fin dans `update()` | `evaluate-victory.ts` | Équivalent | Quatre conditions et priorité historique. |
 | progression des timers | `advance-match-timers.ts` | Équivalent | Temps, faim et flair. |
 | `start()` | `create-match-state.ts`, `create-pilot-match.ts`, `startMatch()` | Partiel | État Core et cycle de vie présents ; scénario de départ du pilote différent et configuration de sélection absente. |
-| `end()` | `match-lifecycle.ts`, `pilot.ts:updatePanels()` | Partiel | État terminal et écran de résultat présents ; statistiques, sons, journal et transition historique ne sont pas tous repris. |
+| `end()` | `match-lifecycle.ts`, `pilot.ts:updatePanels()`, `client/audio/create-match-audio.ts` | Partiel | État terminal, écran de résultat et son synthétisé victoire/défaite présents ; statistiques, journal et transition historique ne sont pas tous repris. |
 | `world()` | construction de scène dans `pilot.ts` | Absent comme équivalent complet | Le pilote a un décor minimal, pas les quatre mondes historiques. |
 | `decor()`, `instance()`, `scatter()` | `create-savanna-decor.ts`, `create-savanna-ground.ts`, `create-savanna-sky.ts` | Partiel | Les rochers, touffes d'herbe, acacias et rochers lointains sont migrés en quatre lots instanciés ; le sol texturé et le ciel shader sont reconstruits. Les touffes d'herbe reprennent le balancement historique : uniforme de temps alimenté par la boucle de rendu et déformation vertex shader indexée par la transformation d'instance. Une couche de 300 particules ambiantes reprend également les poussières flottantes historiques ; sa mise à jour est isolée dans `create-savanna-atmosphere.ts` et suit la position du joueur sans modifier le Core. Les autres couches de décor, les variantes des autres biomes et les effets animés restent à migrer. |
 | `model()`, `bird()`, `loft()` | `client/animals/create-animal-model.ts` | Partiel | Les sept modèles historiques (lionne, guépard, gazelle, zèbre, faucon, renard, lapin) sont reconstruits ; les quatre espèces de savane sélectionnables sont raccordées au pilote. Les animations de membres, d’ailes et le bond du lapin sont côté Client. Les autres espèces et leurs biomes ne sont pas encore jouables. |
 | `preview()` | Aucun équivalent complet | Absent | Pas de prévisualisation des espèces et biomes. |
 | sélection `arena/pick/foe` | Aucun équivalent complet | Absent | Le pilote impose gazelle contre lionne. |
 | `panel()`, `apply()`, `save()`, `trans()`, `setLang()` | Aucun équivalent complet | Absent | Options, sauvegarde, raccourcis et localisation historique non migrés. |
-| `sound()` | Aucun système audio équivalent | Absent | Audio historique non migré. |
+| `sound()` | `client/audio/create-match-audio.ts` | Partiel | Les sons synthétiques d'attaque/esquive, cri, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat sont reconstruits avec Web Audio API. Le contexte est initialisé depuis le geste de démarrage, suspendu à la pause et utilise son propre générateur aléatoire de présentation. Les réglages de volume et leur persistance restent absents. |
 | `say()` | `showMessage()` | Partiel | Messages ponctuels seulement. |
 | `look()` et caméra | Contrôles de caméra dans `pilot.ts` | Partiel | Caméra simplifiée ; pas de parité avec les modes et réglages historiques. |
 | `clashFrame()` | `client/effects/create-clash-intro.ts` et orchestration dans `pilot.ts` | Partiel | Approche des deux modèles, pose d’impact, orbite et secousse de caméra pendant 3,8 s ; les sons d’impact historiques restent à migrer avec le système audio. |
@@ -90,7 +90,7 @@ Les modules séparent correctement l'intention de course, le déplacement, l'alt
 - pénalité de fin de dash prédateur avant la variation continue d'endurance ;
 - bornes horizontales à -95 et 95.
 
-La phase d'animation `ph`, les rotations de membres, le mesh et les sons ne sont pas des omissions du Core : ils appartiennent au Client. En revanche, le Client actuel n'a pas encore reconstitué les animations correspondantes.
+La phase d'animation `ph`, les rotations de membres, le mesh et les sons ne sont pas des omissions du Core : ils appartiennent au Client. Le Client reconstruit désormais les sons synthétiques historiques dans `create-match-audio.ts`, sans introduire de logique audio dans la simulation.
 
 ### 3.3 Actions et IA
 
