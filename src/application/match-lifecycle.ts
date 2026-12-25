@@ -61,10 +61,20 @@ export function advancePlayingMatch<TPlayer extends AiControlledAnimal, TAi exte
   input: Omit<AdvanceMatchStateInput<TPlayer, TAi>, "state">,
 ): AdvanceApplicationMatchResult<TPlayer, TAi> {
   const advanced = advanceMatchState({ ...input, state: state.match });
-  if (advanced.state.victory !== null) {
-    return { state: { status: "finished", match: advanced.state }, frame: advanced.frame };
+  const victory = advanced.state.victory;
+
+  if (victory !== null) {
+    const finishedMatch = { ...advanced.state, victory };
+    return {
+      state: { status: "finished", match: finishedMatch },
+      frame: advanced.frame,
+    };
   }
-  return { state: { status: "playing", match: advanced.state }, frame: advanced.frame };
+
+  return {
+    state: { status: "playing", match: advanced.state },
+    frame: advanced.frame,
+  };
 }
 
 /** The Client calls this when the result presentation delay has elapsed. */
