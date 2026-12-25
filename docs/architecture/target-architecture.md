@@ -413,3 +413,20 @@ Règles implémentées :
 Quand la partie est en pause ou terminée, le pilote ne doit pas appeler le Core. Il doit également ne pas accumuler le temps mural écoulé pendant cette période ; au retour en jeu, il repart avec le reliquat valide, sans rattrapage de la pause. La gestion de visibilité de l'onglet et le branchement à la boucle du navigateur restent à traiter dans le Client.
 
 Le plafonnement de 50 ms reprend la borne haute du `dt` historique du prototype. Le passage à 60 Hz rend les mises à jour régulières, mais le nombre de tirages aléatoires par seconde peut différer du prototype : ce comportement devra être vérifié lors de l'intégration et des tests de caractérisation.
+
+
+### Préparation du branchement de la boucle fixe
+
+La relecture du prototype précise les contraintes du futur pilote :
+
+- La boucle active historique est `rend.setAnimationLoop` ; elle calcule `dt = clamp((t - last) / 1000, 0.001, 0.05)`, appelle `update(dt)` si une partie existe et n'est pas en pause, puis rend la scène.
+- Une seconde boucle `requestAnimationFrame` gère des éléments de présentation et des statistiques. Elle ne doit pas être confondue avec la simulation.
+- `update(dt)` échantillonne des commandes maintenues (déplacement, sprint) et consomme aussi des commandes ponctuelles (attaque/esquive, cri, signal F, changement de vue) en les remettant à zéro. Avec plusieurs ticks dans une même image, les commandes maintenues doivent être appliquées à chaque tick, tandis qu'une commande ponctuelle ne doit être consommée qu'une fois.
+- La pause historique est déclenchée par le panneau d'options. Le cycle de vie Application représente désormais explicitement cette pause.
+- La boucle de simulation historique ne teste pas `document.hidden` avant son avancement. Le navigateur peut ralentir les callbacks en arrière-plan ; le nouveau pilote ne devra pas transformer ce temps d'absence en rattrapage massif.
+
+Politique retenue pour le futur adaptateur Client : à l'entrée en pause ou lorsque le document devient caché, ne plus fournir de temps écoulé à l'horloge ; à la reprise ou au retour au premier plan, réinitialiser la référence temporelle du pilote pour ignorer le temps passé hors simulation. Le reliquat inférieur à un tick peut être conservé. Cela ne force pas une pause de partie lors du changement d'onglet : cela suspend simplement l'avancement local jusqu'au retour.
+
+L'interpolation n'est pas encore implémentée. Si elle est ajoutée, le Client devra conserver les deux derniers états de présentation et utiliser `interpolationAlpha`, sans modifier l'état autoritaire Core.
+
+Avant de créer le pilote, le contrat d'entrée devra séparer explicitement commandes maintenues et commandes ponctuelles. Cette distinction évite de répéter une attaque ou un cri lorsque plusieurs ticks sont exécutés pendant une seule image rendue.
