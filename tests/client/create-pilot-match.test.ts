@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createPilotMatch } from "@/client/create-pilot-match";
+import {
+  createPilotMatch,
+  PILOT_CONCEALMENT_ZONES,
+  PILOT_REFUGE,
+} from "@/client/create-pilot-match";
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
@@ -16,7 +20,8 @@ describe("createPilotMatch", () => {
 
     expect(match.player).toMatchObject({ x: 0, y: 0, z: 0, stamina: 100 });
     expect(match.ai).toMatchObject({ x: 0, y: 0, z: -25, stamina: 100 });
-    expect(match.refuge).toEqual({ x: 0, z: 75 });
+    expect(match.refuge).toBe(PILOT_REFUGE);
+    expect(match.concealmentZones).toBe(PILOT_CONCEALMENT_ZONES);
     expect(match.concealmentZones).toHaveLength(4);
   });
 
