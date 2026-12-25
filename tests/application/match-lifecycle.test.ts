@@ -39,7 +39,7 @@ const noMovement = { moveX: 0, moveZ: 0, runRequested: false };
 describe("match application lifecycle", () => {
   it("starts a prepared Core match in the playing phase", () => {
     const match = createMatch();
-    const state = startMatch(match);
+    const state = startMatch({ status: "menu" }, match);
     expect(state.status).toBe("playing");
     expect(state.match).toBe(match);
   });
@@ -49,27 +49,27 @@ describe("match application lifecycle", () => {
       ...createMatch(),
       victory: { winner: "prey", reason: "time-expired" },
     } as const;
-    expect(() => startMatch(match)).toThrow(
+    expect(() => startMatch({ status: "menu" }, match)).toThrow(
       "A match with an existing victory cannot be started.",
     );
   });
 
   it("pauses without changing the Core match", () => {
     const match = createMatch();
-    const paused = pauseMatch(startMatch(match));
+    const paused = pauseMatch(startMatch({ status: "menu" }, match));
     expect(paused.status).toBe("paused");
     expect(paused.match).toBe(match);
   });
 
   it("resumes the same match state", () => {
     const match = createMatch();
-    const resumed = resumeMatch(pauseMatch(startMatch(match)));
+    const resumed = resumeMatch(pauseMatch(startMatch({ status: "menu" }, match)));
     expect(resumed.status).toBe("playing");
     expect(resumed.match).toBe(match);
   });
 
   it("advances the match only through the playing phase", () => {
-    const result = advancePlayingMatch(startMatch(createMatch()), {
+    const result = advancePlayingMatch(startMatch({ status: "menu" }, createMatch()), {
       playerMovement: noMovement,
       cryRequested: false,
       manualFlairRequested: false,
@@ -82,7 +82,7 @@ describe("match application lifecycle", () => {
   });
 
   it("transitions to finished as soon as Core records a victory", () => {
-    const result = advancePlayingMatch(startMatch(createMatch(0, 1)), {
+    const result = advancePlayingMatch(startMatch({ status: "menu" }, createMatch(0, 1)), {
       playerMovement: noMovement,
       cryRequested: false,
       manualFlairRequested: false,
@@ -100,7 +100,7 @@ describe("match application lifecycle", () => {
   });
 
   it("returns to the menu after the result phase", () => {
-    const result = advancePlayingMatch(startMatch(createMatch(0, 1)), {
+    const result = advancePlayingMatch(startMatch({ status: "menu" }, createMatch(0, 1)), {
       playerMovement: noMovement,
       cryRequested: false,
       manualFlairRequested: false,
