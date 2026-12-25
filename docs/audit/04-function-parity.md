@@ -67,7 +67,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `sound()` | `client/audio/create-match-audio.ts` | Partiel | Les sons synthétiques d'attaque/esquive, cri, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat sont reconstruits avec Web Audio API. Le contexte est initialisé depuis le geste de démarrage, suspendu à la pause et utilise son propre générateur aléatoire de présentation. Les réglages de volume et leur persistance restent absents. |
 | `say()` | `showMessage()` | Partiel | Messages ponctuels seulement. |
 | `look()` et caméra | Contrôles de caméra dans `pilot.ts` | Partiel | Caméra simplifiée ; pas de parité avec les modes et réglages historiques. |
-| `clashFrame()` | `client/effects/create-clash-intro.ts` et orchestration dans `pilot.ts` | Partiel | Approche des deux modèles, pose d’impact, orbite et secousse de caméra pendant 3,8 s ; les sons d’impact historiques restent à migrer avec le système audio. |
+| `clashFrame()` | `client/effects/create-clash-intro.ts`, `client/audio/create-match-audio.ts` et orchestration dans `pilot.ts` | Partiel | Approche des deux modèles, pose d'impact, orbite et secousse de caméra pendant 3,8 s ; les deux sons historiques de l'impact sont déclenchés une seule fois après 1,8 s. |
 
 ## 3. Vérification des règles Core
 
