@@ -80,3 +80,7 @@ Les commandes locales doivent être exécutées après récupération du dernier
 - `pnpm build`
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
+
+## 7. Contraintes d'intégration de la boucle fixe
+
+L'audit de la boucle historique est documenté dans `docs/architecture/target-architecture.md`. Le pilote devra distinguer commandes maintenues et commandes ponctuelles : les premières s'appliquent à chaque tick, les secondes une seule fois même si une image rendue déclenche plusieurs ticks. Le temps passé en pause ou onglet masqué ne sera pas rattrapé à la reprise. La boucle du navigateur, l'écoute de visibilité et l'interpolation restent à implémenter côté Client ; le Core demeure indépendant de l'horloge.
