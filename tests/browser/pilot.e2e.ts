@@ -16,6 +16,11 @@ function collectBrowserErrors(page: Page): string[] {
   return errors;
 }
 
+function readRefugeDistance(statusText: string): number | null {
+  const match = statusText.match(/refuge\s*:\s*(\d+)\s*m/i);
+  return match === null ? null : Number(match[1]);
+}
+
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
@@ -70,19 +75,23 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   await page.getByTestId("start-button").click();
 
   const status = page.getByTestId("pilot-status");
-  const initialText = await status.innerText();
-  const initialDistance = Number(initialText.match(/refuge : (\d+) m/)?.[1]);
+  await expect.poll(
+    async () => readRefugeDistance(await status.innerText()),
+    { timeout: 3_000 },
+  ).not.toBeNull();
 
-  expect(Number.isFinite(initialDistance)).toBe(true);
+  const initialDistance = readRefugeDistance(await status.innerText());
+  if (initialDistance === null) {
+    throw new Error("The HUD did not display the refuge distance.");
+  }
 
   await page.keyboard.down("w");
   await page.keyboard.down("Shift");
   try {
     await expect.poll(
       async () => {
-        const currentText = await status.innerText();
-        const distance = Number(currentText.match(/refuge : (\d+) m/)?.[1]);
-        return Number.isFinite(distance) ? distance : initialDistance;
+        const distance = readRefugeDistance(await status.innerText());
+        return distance ?? initialDistance;
       },
       { timeout: 4_000 },
     ).toBeLessThan(initialDistance);
@@ -115,9 +124,15 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
     await expect(page.getByTestId("touch-view")).toBeVisible();
 
     const status = page.getByTestId("pilot-status");
-    const initialText = await status.innerText();
-    const initialDistance = Number(initialText.match(/refuge : (\d+) m/)?.[1]);
-    expect(Number.isFinite(initialDistance)).toBe(true);
+    await expect.poll(
+      async () => readRefugeDistance(await status.innerText()),
+      { timeout: 3_000 },
+    ).not.toBeNull();
+
+    const initialDistance = readRefugeDistance(await status.innerText());
+    if (initialDistance === null) {
+      throw new Error("The HUD did not display the refuge distance.");
+    }
 
     const joystick = page.getByTestId("touch-joystick");
     const bounds = await joystick.boundingBox();
@@ -153,9 +168,8 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
       await expect.poll(
         async () => {
-          const currentText = await status.innerText();
-          const distance = Number(currentText.match(/refuge : (\d+) m/)?.[1]);
-          return Number.isFinite(distance) ? distance : initialDistance;
+          const distance = readRefugeDistance(await status.innerText());
+          return distance ?? initialDistance;
         },
         { timeout: 4_000 },
       ).toBeLessThan(initialDistance);
