@@ -71,7 +71,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
 
   const status = page.getByTestId("pilot-status");
   const initialText = await status.innerText();
-  const initialDistance = Number(initialText.match(/refuge : (\\d+) m/)?.[1]);
+  const initialDistance = Number(initialText.match(/refuge : (\d+) m/)?.[1]);
 
   expect(Number.isFinite(initialDistance)).toBe(true);
 
@@ -81,7 +81,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
     await expect.poll(
       async () => {
         const currentText = await status.innerText();
-        const distance = Number(currentText.match(/refuge : (\\d+) m/)?.[1]);
+        const distance = Number(currentText.match(/refuge : (\d+) m/)?.[1]);
         return Number.isFinite(distance) ? distance : initialDistance;
       },
       { timeout: 4_000 },
