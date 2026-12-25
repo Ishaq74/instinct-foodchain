@@ -63,6 +63,14 @@ document.body.prepend(renderer.domElement);
 
 const scene = createSavannaEnvironment();
 
+const camera = new THREE.PerspectiveCamera(
+  68,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  260,
+);
+camera.position.set(0, 6, -10);
+
 function createAnimalMesh(color: number): THREE.Group {
   const animal = new THREE.Group();
   const coat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
