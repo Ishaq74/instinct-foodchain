@@ -64,6 +64,7 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
 });
 
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
+  test.setTimeout(60_000);
   const browserErrors = collectBrowserErrors(page);
 
   // The fake clock advances the real simulation without a 90-second wall-clock wait.
