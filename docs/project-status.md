@@ -21,9 +21,10 @@ Dernière mise à jour : 25 décembre 2026.
 | Tests unitaires | En place | Vitest configuré ; catalogue animal et primitives Core testés. |
 | Catalogue animal | Extrait | 14 espèces réparties dans quatre fichiers de biome, avec types et tests. |
 | Géométrie Core | Extraite | Distance horizontale XZ dans `src/core/math/horizontal-distance.ts`. |
+| Locomotion horizontale | Extraite, non intégrée | Calcul pur du déplacement hors dash dans `src/core/movement/calculate-movement.ts`, avec tests de caractérisation. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
-| Extraction du gameplay | En cours | Distance, camouflage et détection sont isolés ; déplacement, endurance, IA et victoire restent dans le prototype. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection et calcul de locomotion horizontale sont isolés ; endurance, dash, vol, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |

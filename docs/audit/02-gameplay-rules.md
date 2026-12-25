@@ -178,6 +178,21 @@ La vitesse dépend de la demande de course et de l'endurance :
 
 Les détails de normalisation et d'intégration doivent être relus avant extraction.
 
+### Première extraction : locomotion horizontale hors dash
+
+Le module `src/core/movement/calculate-movement.ts` isole uniquement le calcul de locomotion ordinaire. Il ne traite pas le dash, le vol, les cooldowns, l'endurance elle-même, ni les animations. Il reçoit des valeurs simples et retourne position horizontale, angle, vitesse mesurée, indicateur de course et présence d'une intention de mouvement.
+
+Comportements caractérisés par tests :
+- normalisation de la direction avant application de la vitesse ;
+- sprint demandé seulement si direction non nulle et endurance strictement supérieure à 1 ;
+- vitesse normale réduite à 60 % si endurance strictement inférieure à 5 ;
+- gel : déplacement bloqué, mais intention et décision de course conservées pour ne pas modifier la règle d'endurance historique ;
+- bornes horizontales [-95, 95] ;
+- vitesse calculée à partir du déplacement réel après application des bornes ;
+- angle actualisé uniquement lorsqu'un déplacement est possible.
+
+Cette fonction est une extraction pure et n'est pas encore appelée par le prototype. Le raccordement sera une étape distincte, après validation locale des tests et du build.
+
 ### Endurance
 
 Règles rapportées :
