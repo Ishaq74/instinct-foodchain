@@ -29,7 +29,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Entrées tactiles | Joystick analogique, boutons d'action et glissement caméra ; validation en émulation navigateur, appareil réel restant à vérifier. |
 | Sélection d'espèces | Gazelle ou zèbre pour le joueur-proie ; lionne ou guépard pour le prédateur IA. Les rôles restent fixes et les choix sont limités à la savane. |
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
-| Rendu des animaux | Meshes génériques temporaires ; modèles spécifiques à chaque espèce non migrés. |
+| Rendu des animaux | Modèles distincts pour les quatre espèces actuellement sélectionnables de la savane ; les sept silhouettes historiques disponibles dans le prototype sont portées dans la factory Client, avec locomotion des membres, battement des ailes et bond du lapin. Les espèces des autres biomes ne sont pas encore sélectionnables dans le pilote. |
 | Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
 | Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; les touffes d'herbe instanciées reprennent le balancement du vent du prototype et une couche de 300 particules ambiantes reprend les poussières flottantes, avec animation indépendante des ticks Core ; parité complète non atteinte. |
 
@@ -51,9 +51,9 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Génération du scénario : `src/client/scenarios/savanna-pilot.ts` centralise les coordonnées de départ, le refuge, le vent et les zones de camouflage. Le scénario reste déterministe ; la génération aléatoire historique n'est pas encore migrée.
 - Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels, dont les 300 particules ambiantes ; `create-savanna-atmosphere.ts` crée et anime les poussières flottantes indépendamment du Core ; `create-savanna-environment.ts` assemble la scène ; `create-savanna-sky.ts` construit le dégradé shader et son halo solaire ; `create-savanna-ground.ts` construit le sol subdivisé, ses couleurs de sommets et sa texture procédurale. `create-savanna-decor.ts` ajoute les lots instanciés de rochers, touffes d'herbe, acacias et rochers lointains. Les textures et éléments décoratifs utilisent des graines locales déterministes, indépendantes du hasard de simulation.
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
-- Modèles : animaux rendus avec des meshes génériques.
+- Modèles : `create-animal-model.ts` reconstruit les silhouettes historiques de la lionne, du guépard, de la gazelle, du zèbre, du faucon, du renard et du lapin. Le pilote instancie les modèles de la gazelle, du zèbre, de la lionne ou du guépard selon la sélection ; la marche/course, les ailes du faucon et le bond du lapin sont animés côté Client.
 - Biomes : prairie, forêt et désert non reconstruits.
-- Animations et effets : le balancement des touffes d'herbe et les 300 particules ambiantes de savane sont migrés ; locomotion détaillée, ailes, saut, flair directionnel et confrontation restent à migrer.
+- Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon et le bond du lapin sont migrés dans leurs modules de présentation ; flair directionnel et confrontation restent à migrer.
 - Audio : système historique non migré intégralement.
 - Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
