@@ -149,7 +149,7 @@ function readStoredAudioVolume(): number {
 }
 
 function applyAudioVolume(value: number): void {
-  const volume = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+  const volume = Number.isFinite(value) ? Math.min(1.5, Math.max(0, value)) : 1;
   matchAudio.setVolume(volume);
   audioVolumeInput.value = String(Math.round(volume * 100));
   audioVolumeOutput.value = `${audioVolumeInput.value} %`;
