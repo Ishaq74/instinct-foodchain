@@ -69,6 +69,14 @@
         </select>
         <label for="audio-volume">Volume sonore <output id="audio-volume-value" for="audio-volume">100 %</output></label>
         <input id="audio-volume" data-test="audio-volume" type="range" min="0" max="100" step="1" value="100" />
+        <label for="camera-sensitivity">Sensibilité caméra <output id="camera-sensitivity-value" for="camera-sensitivity">100 %</output></label>
+        <input id="camera-sensitivity" data-test="camera-sensitivity" type="range" min="0.3" max="2.5" step="0.05" value="1" />
+        <label for="difficulty">Difficulté de l'IA</label>
+        <select id="difficulty" data-test="difficulty">
+          <option value="easy">Facile</option>
+          <option value="normal" selected>Normale</option>
+          <option value="hard">Difficile</option>
+        </select>
         <p>Clavier : ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V vue · Échap pause.</p>
         <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
