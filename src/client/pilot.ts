@@ -21,6 +21,7 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
+import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -62,8 +63,8 @@ renderer.shadowMap.enabled = true;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ba978);
-scene.fog = new THREE.Fog(0x9ba978, 55, 190);
+scene.background = new THREE.Color(savannaPresentation.scene.backgroundColor);
+scene.fog = new THREE.Fog(savannaPresentation.scene.fog.color, savannaPresentation.scene.fog.near, savannaPresentation.scene.fog.far);
 
 const camera = new THREE.PerspectiveCamera(
   68,
@@ -73,37 +74,43 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.set(0, 6, -10);
 
-scene.add(new THREE.HemisphereLight(0xe4edff, 0x59452c, 1.25));
-const sunlight = new THREE.DirectionalLight(0xffe2b0, 2);
-sunlight.position.set(-35, 55, -20);
+const hemisphere = savannaPresentation.lighting.hemisphere;
+scene.add(new THREE.HemisphereLight(hemisphere.skyColor, hemisphere.groundColor, hemisphere.intensity));
+const sun = savannaPresentation.lighting.sun;
+const sunlight = new THREE.DirectionalLight(sun.color, sun.intensity);
+sunlight.position.set(sun.position.x, sun.position.y, sun.position.z);
 sunlight.castShadow = true;
-sunlight.shadow.mapSize.set(1024, 1024);
+sunlight.shadow.mapSize.set(sun.shadowMapSize, sun.shadowMapSize);
 scene.add(sunlight);
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(220, 220),
-  new THREE.MeshStandardMaterial({ color: 0x77834b, roughness: 1 }),
+  new THREE.PlaneGeometry(savannaPresentation.ground.size, savannaPresentation.ground.size),
+  new THREE.MeshStandardMaterial({ color: savannaPresentation.ground.color, roughness: savannaPresentation.ground.roughness }),
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
 const zoneMaterial = new THREE.MeshStandardMaterial({
-  color: 0x9ba84c,
-  roughness: 1,
+  color: savannaPresentation.concealment.patchColor,
+  roughness: savannaPresentation.concealment.patchRoughness,
   transparent: true,
-  opacity: 0.5,
+  opacity: savannaPresentation.concealment.patchOpacity,
 });
 const refugeMaterial = new THREE.MeshStandardMaterial({
-  color: 0xe9d58a,
-  emissive: 0x665020,
-  roughness: 0.55,
+  color: savannaPresentation.refuge.ringColor,
+  emissive: savannaPresentation.refuge.ringEmissiveColor,
+  roughness: savannaPresentation.refuge.ringRoughness,
 });
 const grassMaterial = new THREE.MeshStandardMaterial({
-  color: 0x9da94f,
-  roughness: 1,
+  color: savannaPresentation.concealment.grassColor,
+  roughness: savannaPresentation.concealment.grassRoughness,
 });
-const grassGeometry = new THREE.ConeGeometry(0.11, 1.2, 4);
+const grassGeometry = new THREE.ConeGeometry(
+  savannaPresentation.concealment.grassBladeRadius,
+  savannaPresentation.concealment.grassBladeHeight,
+  savannaPresentation.concealment.grassBladeSegments,
+);
 const sceneZones = savannaPilotScenario.concealmentZones;
 
 for (const zone of sceneZones) {
@@ -115,8 +122,8 @@ for (const zone of sceneZones) {
   patch.position.set(zone.x, 0.025, zone.z);
   scene.add(patch);
 
-  for (let index = 0; index < 18; index += 1) {
-    const angle = (index / 18) * Math.PI * 2;
+  for (let index = 0; index < savannaPresentation.concealment.bladesPerZone; index += 1) {
+    const angle = (index / savannaPresentation.concealment.bladesPerZone) * Math.PI * 2;
     const radius = zone.radius * (0.35 + (index % 3) * 0.15);
     const blade = new THREE.Mesh(grassGeometry, grassMaterial);
     blade.position.set(
@@ -131,22 +138,32 @@ for (const zone of sceneZones) {
 
 const refuge = new THREE.Group();
 const refugeRing = new THREE.Mesh(
-  new THREE.TorusGeometry(3.2, 0.18, 8, 48),
+  new THREE.TorusGeometry(
+    savannaPresentation.refuge.ringRadius,
+    savannaPresentation.refuge.ringTube,
+    savannaPresentation.refuge.ringRadialSegments,
+    savannaPresentation.refuge.ringTubularSegments,
+  ),
   refugeMaterial,
 );
 refugeRing.rotation.x = Math.PI / 2;
 refugeRing.position.set(savannaPilotScenario.refuge.x, 0.25, savannaPilotScenario.refuge.z);
 refuge.add(refugeRing);
 const refugeBeacon = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.08, 0.08, 9, 12),
+  new THREE.CylinderGeometry(
+    savannaPresentation.refuge.beaconRadius,
+    savannaPresentation.refuge.beaconRadius,
+    savannaPresentation.refuge.beaconHeight,
+    savannaPresentation.refuge.beaconSegments,
+  ),
   new THREE.MeshBasicMaterial({
-    color: 0xffe8a1,
+    color: savannaPresentation.refuge.beaconColor,
     transparent: true,
-    opacity: 0.22,
+    opacity: savannaPresentation.refuge.beaconOpacity,
     depthWrite: false,
   }),
 );
-refugeBeacon.position.set(savannaPilotScenario.refuge.x, 4.5, savannaPilotScenario.refuge.z);
+refugeBeacon.position.set(savannaPilotScenario.refuge.x, savannaPresentation.refuge.beaconHeight / 2, savannaPilotScenario.refuge.z);
 refuge.add(refugeBeacon);
 scene.add(refuge);
 

@@ -114,6 +114,7 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 
 1. **Sélection et configuration :** le menu permet de choisir la gazelle ou le zèbre comme proie, et la lionne ou le guépard comme prédateur IA. Le rôle du joueur reste proie et celui de l'IA reste prédateur. La sélection est limitée à la savane ; difficulté et options historiques ne sont pas encore migrées.
 2. **Scénario initial :** `src/client/scenarios/savanna-pilot.ts` définit désormais un contrat `PilotScenario` et les données déterministes de départ (positions, refuge, vent, zones). `createPilotMatch()` transforme ces données en état Core ; le rendu lit les coordonnées de refuge et les zones nécessaires à la scène. Le prototype choisit des positions et un refuge avec hasard : cette génération n'est pas encore migrée.
+3. **Données visuelles :** `src/client/biomes/savanna-presentation.ts` regroupe les paramètres visuels de la scène de savane (fond, brouillard, éclairage, sol, herbes et refuge). `pilot.ts` consomme ces valeurs pour construire les objets Three.js. La construction de scène reste dans `pilot.ts` ; ce déplacement de constantes ne constitue pas encore une migration complète de `world()`, `decor()` ou `scatter()`.
 3. **Espèces et représentation :** les quatre espèces de savane sont transmises à la simulation via leurs définitions Core, mais les deux animaux visibles utilisent encore des meshes génériques. Les modèles propres à chaque espèce ne sont pas migrés.
 4. **Biomes :** seul l'environnement de savane est présent dans le pilote. Prairie, forêt et désert ne sont pas reconstruits.
 5. **Animations et effets :** locomotion des membres, ailes, saut du lapin, particules, flair directionnel, secousse et effets de confrontation restent à migrer.
@@ -139,7 +140,7 @@ Ces tests prouvent les contrats des modules testés, pas la parité visuelle et 
 
 Ordre proposé, sans changement prématuré de point d'entrée :
 
-1. **Compléter les données de biome** : enrichir progressivement le contrat de scénario avec les données nécessaires aux environnements, sans placer d'objets Three.js dans les données gameplay ni d'état Core dans la présentation.
+1. **Compléter les données de biome** : poursuivre la séparation entre données de gameplay (`PilotScenario`) et paramètres visuels (`SavannaPresentation`), puis extraire la construction visuelle sans déplacer les objets Three.js dans les données.
 2. **Étendre la sélection par biome et par camp** : le choix des quatre espèces de savane est déjà branché ; les autres espèces ne seront proposées qu'avec un environnement et une représentation jouables.
 3. **Migrer les biomes et les modèles** : un biome et ses espèces à la fois, avec comparaison visuelle.
 4. **Migrer les animations, effets, caméra et audio**.

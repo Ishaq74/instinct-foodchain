@@ -49,6 +49,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 ## 5. Écarts connus avant parité prototype
 
 - Génération du scénario : `src/client/scenarios/savanna-pilot.ts` centralise les coordonnées de départ, le refuge, le vent et les zones de camouflage. Le scénario reste déterministe ; la génération aléatoire historique n'est pas encore migrée.
+- Présentation de la savane : `src/client/biomes/savanna-presentation.ts` centralise les paramètres visuels (brouillard, éclairage, sol, herbes et repère du refuge). Le fichier ne contient ni objets Three.js ni règles de gameplay ; `pilot.ts` construit toujours la scène.
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : animaux rendus avec des meshes génériques.
 - Biomes : prairie, forêt et désert non reconstruits.
@@ -71,7 +72,7 @@ Cette confirmation concerne cet état du dépôt. Toute modification ultérieure
 
 ## 7. Prochaine séquence de migration
 
-1. Faire évoluer le contrat de scénario vers des données de biome complètes, puis migrer un environnement visuel à la fois.
+1. Compléter progressivement les données de présentation de la savane, puis extraire sa construction visuelle dans un module dédié avant de migrer un second biome.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
