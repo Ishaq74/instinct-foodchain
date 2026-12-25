@@ -1,5 +1,7 @@
 export const FIXED_STEP_SECONDS = 1 / 60;
-export const MAX_FRAME_DELTA_SECONDS = 0.05;
+// Allow a short catch-up window when rendering falls below 20 FPS without
+// letting a single slow frame trigger an unbounded simulation backlog.
+export const MAX_FRAME_DELTA_SECONDS = 0.1;
 
 export interface AdvanceFixedStepClockInput {
   readonly accumulatorSeconds: number;

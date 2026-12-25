@@ -41,15 +41,15 @@ describe("advanceFixedStepClock", () => {
     expect(result.interpolationAlpha).toBeLessThan(1);
   });
 
-  it("caps catch-up work at three steps and reports discarded elapsed time", () => {
+  it("caps catch-up work at six steps and reports discarded elapsed time", () => {
     const result = advanceFixedStepClock({
       accumulatorSeconds: 0,
       elapsedSeconds: 0.2,
     });
 
-    expect(MAX_FRAME_DELTA_SECONDS).toBe(0.05);
-    expect(result.steps).toBe(3);
-    expect(result.droppedSeconds).toBeCloseTo(0.15);
+    expect(MAX_FRAME_DELTA_SECONDS).toBe(0.1);
+    expect(result.steps).toBe(6);
+    expect(result.droppedSeconds).toBeCloseTo(0.1);
     expect(result.accumulatorSeconds).toBeCloseTo(0);
   });
 
@@ -59,7 +59,7 @@ describe("advanceFixedStepClock", () => {
       elapsedSeconds: MAX_FRAME_DELTA_SECONDS,
     });
 
-    expect(result.steps).toBe(3);
+    expect(result.steps).toBe(6);
     expect(result.accumulatorSeconds).toBeCloseTo(FIXED_STEP_SECONDS * 0.9);
   });
 
