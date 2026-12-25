@@ -22,7 +22,8 @@ Dernière mise à jour : 25 décembre 2026.
 | Catalogue animal | Extrait | 14 espèces réparties dans quatre fichiers de biome, avec types et tests. |
 | Géométrie Core | Extraite | Distance horizontale XZ dans `src/core/math/horizontal-distance.ts`. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
-| Extraction du gameplay | En cours | Distance et camouflage sont isolés ; perception complète, déplacement et victoire restent dans le prototype. |
+| Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
+| Extraction du gameplay | En cours | Distance, camouflage et détection sont isolés ; déplacement, endurance, IA et victoire restent dans le prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -50,7 +51,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation du camouflage, extraire la perception complète en réutilisant `horizontalDistance` et `isHidden`. Caractériser séparément les trois canaux historiques : vue, mouvement et direction du vent, y compris les comparaisons strictes et le cas de distance nulle. Ne pas déplacer `move()` ou `update()` en bloc.
+Après validation de la perception, étudier l'extraction du déplacement et de l'endurance comme deux règles liées mais testables séparément. Relire précisément `move()` et caractériser ses seuils, son intégration temporelle et ses effets secondaires avant de choisir la frontière des modules. Ne pas déplacer `move()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
