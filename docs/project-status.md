@@ -24,6 +24,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Locomotion horizontale | Extraite, non intégrée | Calcul pur du déplacement hors dash dans `src/core/movement/calculate-movement.ts`, avec tests de caractérisation. |
 | Endurance continue | Extraite, non intégrée | Variation d'endurance selon course, déplacement ou immobilité dans `src/core/movement/calculate-stamina.ts`, avec tests de caractérisation. Le coût de dash raté reste séparé. |
 | Initialisation des actions | Extraite, non intégrée | Conditions communes, coût, cooldown et paramètres du dash prédateur / de l'esquive proie dans `src/core/movement/initialize-action.ts`. Le hasard et l'audio restent à l'appelant. |
+| Application d'une action | Extraite, non intégrée | `src/core/movement/apply-action-to-state.ts` applique endurance, cooldown, durée et vélocités à un nouvel état, en préservant les autres propriétés. |
 | Progression du dash | Extraite, non intégrée | Mise à jour de la position, de la durée et détection de fin dans `src/core/movement/advance-dash.ts`. Les pénalités restent à la charge de l'orchestration. |
 | Vol hors dash | Extrait, non intégré | Retour de l'altitude vers 14 à 6 unités/seconde maximum dans `src/core/movement/calculate-flight-altitude.ts`. L'orchestration choisit cette règle uniquement hors dash. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
@@ -56,7 +57,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation de l'initialisation des actions, caractériser séparément l'application de leurs résultats dans l'état de l'animal et les effets de fin de dash. Ne pas déplacer `move()` ou `update()` en bloc.
+Après validation de l'application des actions, caractériser les effets de fin de dash (pénalité du prédateur, faim, endurance et message) puis définir l'orchestration minimale entre initialisation, progression et état. Ne pas déplacer `move()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 

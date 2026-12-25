@@ -283,6 +283,12 @@ Le résultat contient les nouvelles valeurs d'endurance et de cooldown ainsi que
 
 Le module ne choisit pas le côté aléatoire, ne joue aucun son et ne modifie aucun état. L'appelant reste responsable de l'application du résultat et des effets audio du Client. Cette extraction est pure, testée et non intégrée au prototype.
 
+### Application du résultat à l'état de simulation
+
+Le module `src/core/movement/apply-action-to-state.ts` applique le résultat initialisé à un état d'animal : endurance, cooldown d'action, durée restante du dash et vélocités. Il retourne un nouvel objet et préserve toutes les autres propriétés de l'animal.
+
+La vélocité verticale est remplacée uniquement pour le dash du prédateur volant. Les branches terrestre et proie ne modifient pas `vy` dans le prototype ; la valeur déjà présente est donc conservée. Le module ne fait pas progresser le dash et n'applique ni son ni effet visuel. Il est pur, testé et non intégré au prototype.
+
 ## 6. Cri : cry()
 
 Règles rapportées :
