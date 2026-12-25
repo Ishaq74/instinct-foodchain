@@ -70,11 +70,11 @@ Le développeur a confirmé localement, après récupération du commit `b9a04b4
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents. Elle ne démontre pas à elle seule la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date. Depuis ce point de contrôle, le lot des modèles animaux spécifiques a été publié (factory des sept silhouettes historiques, intégration des quatre espèces de savane sélectionnables et tests dédiés) ; il reste à faire valider localement avec les commandes ci-dessus. La validation précédente ne démontre pas à elle seule la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
-1. Poursuivre la migration de la présentation de la savane : compléter l'animation de la végétation, migrer les modèles spécifiques aux espèces et les effets de perception restants.
+1. Vérifier visuellement les modèles d'espèces migrés et poursuivre les effets de présentation restants, notamment le flair directionnel et la confrontation.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
