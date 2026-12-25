@@ -79,7 +79,7 @@ export function createMatchAudio(
     noise = false,
   ): void {
     const audio = context;
-    if (audio === null || disposed) return;
+    if (audio === null || disposed || audio.state !== "running") return;
 
     const startTime = audio.currentTime;
     const gain = audio.createGain();
@@ -155,7 +155,7 @@ export function createMatchAudio(
     },
 
     update(deltaSeconds, frame): void {
-      if (context === null || disposed || deltaSeconds <= 0) return;
+      if (context === null || context.state !== "running" || disposed || deltaSeconds <= 0) return;
 
       const distance = Math.hypot(
         frame.player.x - frame.ai.x,
