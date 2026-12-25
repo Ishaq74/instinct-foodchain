@@ -74,7 +74,7 @@ Cette validation confirme les tests et parcours automatisés présents. Elle ne 
 
 ## 7. Prochaine séquence de migration
 
-1. Poursuivre la migration de la présentation de la savane : compléter l'animation de la végétation, migrer les particules et les modèles spécifiques aux espèces.
+1. Poursuivre la migration de la présentation de la savane : compléter l'animation de la végétation, migrer les modèles spécifiques aux espèces et les effets de perception restants.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
