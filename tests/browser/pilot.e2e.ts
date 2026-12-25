@@ -69,6 +69,22 @@ test("audio volume changes immediately and persists after reload", async ({ page
   expect(browserErrors).toEqual([]);
 });
 
+test("audio volume retains the prototype's 150 percent upper range", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("audio-volume").evaluate((element: HTMLInputElement) => {
+    element.value = "150";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#audio-volume-value")).toHaveText("150 %");
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("instinct.client.audio.volume"),
+  )).toBe("1.5");
+
+  await page.reload();
+  await expect(page.getByTestId("audio-volume")).toHaveValue("150");
+  await expect(page.locator("#audio-volume-value")).toHaveText("150 %");
+});
+
 test("camera sensitivity and AI difficulty persist after reload", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
