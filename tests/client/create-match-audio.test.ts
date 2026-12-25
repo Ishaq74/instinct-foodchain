@@ -102,7 +102,7 @@ describe("createMatchAudio", () => {
     });
 
     expect(fake.tones).toEqual([130]);
-    expect(fake.filters).toEqual([1800, 900]);
+    expect(fake.filters).toEqual([900, 1800]);
     expect(fake.noiseSources).toHaveLength(2);
   });
 
