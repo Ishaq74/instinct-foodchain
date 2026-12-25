@@ -10,10 +10,7 @@ interface AnimalModelShape {
   readonly kind: "quadruped" | "bird";
 }
 
-const MODEL_SHAPES: Readonly<Record<
-  "lioness" | "cheetah" | "gazelle" | "zebra" | "falcon" | "fox" | "rabbit",
-  AnimalModelShape
->> = {
+const MODEL_SHAPES: Readonly<Partial<Record<AnimalSpeciesId, AnimalModelShape>>> = {
   lioness: { color: 0xc99a52, height: 0.9, width: 0.42, length: 0.95, legLength: 0.85, kind: "quadruped" },
   cheetah: { color: 0xdfae4a, height: 0.85, width: 0.32, length: 0.85, legLength: 0.85, kind: "quadruped" },
   gazelle: { color: 0xb9763b, height: 0.95, width: 0.3, length: 0.7, legLength: 0.95, kind: "quadruped" },
@@ -39,7 +36,7 @@ export interface AnimalModel {
 }
 
 export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
-  const shape = MODEL_SHAPES[speciesId as keyof typeof MODEL_SHAPES];
+  const shape = MODEL_SHAPES[speciesId];
   if (shape === undefined) {
     throw new Error(`No 3D model is defined for "${speciesId}".`);
   }
