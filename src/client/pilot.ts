@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createMatchAudio } from "@/client/audio/create-match-audio";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
@@ -75,6 +76,7 @@ const clashIntroElement = requiredElement<HTMLElement>("clash-intro");
 const clashPlayerName = requiredElement<HTMLElement>("clash-player-name");
 const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 
+const matchAudio = createMatchAudio();
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -193,6 +195,7 @@ function startPilot(): void {
   touch.reset();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
+  matchAudio.resume();
   const setup = selectedSetup();
   const match = createPilotMatch(setup);
   if (flairTrail !== null) {
@@ -235,6 +238,7 @@ function startPilot(): void {
 function pausePilot(): void {
   if (applicationState.status !== "playing") return;
   applicationState = pauseMatch(applicationState);
+  matchAudio.suspend();
   keyboard.releaseAllHeldKeys();
   releaseTouchHeldControls();
   lastFrameTimestamp = null;
@@ -247,6 +251,7 @@ function pausePilot(): void {
 function resumePilot(): void {
   if (applicationState.status !== "paused") return;
   applicationState = resumeMatch(applicationState);
+  matchAudio.resume();
   lastFrameTimestamp = null;
   updatePanels();
 }
@@ -254,6 +259,7 @@ function resumePilot(): void {
 function returnToMenuScreen(): void {
   if (applicationState.status !== "finished") return;
   applicationState = returnToMenu(applicationState);
+  matchAudio.suspend();
   keyboard.releaseAllHeldKeys();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
@@ -353,15 +359,25 @@ function handleFrameEvents(
     AiControlledAnimal
   >[],
 ): void {
+  const match = currentMatch();
   for (const frame of frames) {
+    matchAudio.playAction(frame.playerAction);
+    matchAudio.playAction(frame.aiAction);
+
     if (frame.cryEmitted) {
       showMessage("Votre cri révèle votre position au prédateur.");
+      if (match !== null) matchAudio.playCry(match.playerDefinition.role);
     } else if (frame.manualFlairActivated) {
       showMessage("Votre flair est activé.");
+      matchAudio.playManualFlair();
     }
 
     if (frame.playerPredatorDashPenaltyApplied || frame.aiPredatorDashPenaltyApplied) {
       showMessage("Attaque manquée : le prédateur perd de l'énergie.");
+    }
+
+    if (frame.victory !== null && match !== null) {
+      matchAudio.playVictory(frame.victory.winner === match.playerDefinition.role);
     }
   }
 }
@@ -483,6 +499,15 @@ function animate(timestamp: number): void {
     lastFrameTimestamp = null;
     keyboard.consumeViewToggleRequest();
     touch.consumeViewToggleRequest();
+  }
+
+  if (applicationState.status === "playing") {
+    const activeMatch = applicationState.match;
+    matchAudio.update(atmosphereDelta, {
+      player: activeMatch.player,
+      ai: activeMatch.ai,
+      playerCanFly: activeMatch.playerDefinition.canFly,
+    });
   }
 
   renderMatch(atmosphereDelta, timestamp);
@@ -691,6 +716,7 @@ window.addEventListener("pagehide", () => {
   savannaMotes.geometry.dispose();
   savannaMotes.material.dispose();
   if (flairTrail !== null) disposeFlairTrail(flairTrail);
+  matchAudio.dispose();
   playerModel?.dispose();
   aiModel?.dispose();
   renderer.dispose();
