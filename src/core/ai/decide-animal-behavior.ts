@@ -99,13 +99,17 @@ export function decideAnimalBehavior(
     input.concealmentZones,
   );
 
-  const knownTarget = detected
+  const refreshedTarget = detected
     ? { x: opponent.x, z: opponent.z, age: 0 }
-    : animal.knownTarget === null
+    : animal.knownTarget;
+
+  // The prototype increments the age immediately after refreshing memory.
+  const knownTarget =
+    refreshedTarget === null
       ? null
       : {
-          ...animal.knownTarget,
-          age: animal.knownTarget.age + deltaSeconds,
+          ...refreshedTarget,
+          age: refreshedTarget.age + deltaSeconds,
         };
 
   // think() captures k before potentially clearing a.known. Keep this snapshot

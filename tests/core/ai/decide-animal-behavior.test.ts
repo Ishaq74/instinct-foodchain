@@ -47,6 +47,20 @@ const baseInput: BehaviorInput = {
 };
 
 describe("decideAnimalBehavior", () => {
+  it("ages a newly detected target during the same frame", () => {
+    const result = decideAnimalBehavior({
+      ...baseInput,
+      opponent: { ...opponent, x: 0.5 },
+      definition: { ...predator, visionRange: 10 },
+    });
+
+    expect(result.knownTarget).toEqual({
+      x: 0.5,
+      z: 0,
+      age: 0.1,
+    });
+  });
+
   it("uses the last known target position for a predator", () => {
     const result = decideAnimalBehavior({
       ...baseInput,
