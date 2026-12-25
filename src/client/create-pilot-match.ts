@@ -25,6 +25,7 @@ export interface PilotMatchSetup {
 const DEFAULT_SETUP: Required<PilotMatchSetup> = {
   playerSpeciesId: "gazelle",
   aiSpeciesId: "lioness",
+  difficulty: "normal",
 };
 
 /**
