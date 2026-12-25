@@ -353,3 +353,34 @@ G.min est une statistique de résultat, pas une condition de victoire.
 ## 11. Règle de migration
 
 Chaque test doit être associé à un comportement du prototype, pas à une conception nouvelle. Si un comportement semble étrange, le documenter comme comportement historique et décider séparément s'il doit être corrigé. Ne pas « améliorer » silencieusement les règles pendant une extraction.
+
+
+## 1.4 Statistiques d'espèces relevées dans le code
+
+Valeurs relues dans le catalogue du fichier index.html identifié dans cet audit. Les champs non redéfinis dans un objet d'espèce sont hérités de la définition de base de son biome. eye est conservé ici pour tracer la valeur historique, mais il est classé côté présentation/caméra et ne doit pas migrer automatiquement dans le Core.
+
+| Biome | Camp | Espèce | v marche | s sprint | dr drain | see vue | eye caméra | Vol |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| Savane | Prédateur | Lionne | 4 | 17 | 22 | 45 | 1,35 | Non |
+| Savane | Prédateur | Guépard | 4 | 21 | 34 | 45 (hérité) | 1,2 | Non |
+| Savane | Proie | Gazelle | 5 | 15 | 8 | 40 | 1,65 | Non |
+| Savane | Proie | Zèbre | 5 (hérité) | 14 | 6 | 46 | 1,65 (hérité) | Non |
+| Prairie | Prédateur | Faucon | 12 | 19 | 12 | 90 | 0,3 | Oui |
+| Prairie | Prédateur | Renard | 5 | 15 | 14 | 42 | 0,8 | Non |
+| Prairie | Proie | Lapin | 4 | 13 | 14 | 35 | 0,55 | Non |
+| Forêt | Prédateur | Loup | 5 | 15 | 9 | 48 | 1,3 | Non |
+| Forêt | Prédateur | Lynx | 4 | 18 | 24 | 50 | 1,1 | Non |
+| Forêt | Proie | Cerf | 5 | 14 | 8 | 42 | 2 | Non |
+| Forêt | Proie | Lièvre | 5 | 16 | 13 | 38 | 0,7 | Non |
+| Désert | Prédateur | Fennec | 5 | 14 | 11 | 55 | 0,65 | Non |
+| Désert | Prédateur | Aigle royal | 12 | 20 | 14 | 95 | 0,4 | Oui |
+| Désert | Proie | Gerboise | 5 | 15 | 12 | 36 | 0,45 | Non |
+
+Remarques de lecture :
+- La définition de base de la savane donne lionne v=4, s=17, dr=22, see=45, eye=1,35 ; gazelle v=5, s=15, dr=8, see=40, eye=1,65.
+- La définition de base de la prairie donne faucon v=12, s=19, dr=12, see=90, eye=0,3, fly=1 ; lapin v=4, s=13, dr=14, see=35, eye=0,55.
+- Le guépard redéfinit s, dr et eye, mais hérite des autres statistiques de la lionne.
+- Le zèbre redéfinit s, dr et see, mais hérite des autres statistiques de la gazelle.
+- Les espèces forêt/désert sont ajoutées par des objets dédiés dans le catalogue.
+- Les correspondances de modèle V et les palettes LOOK sont des données de présentation, pas des statistiques Core.
+- Les descriptions textuelles du catalogue restent des descriptions marketing/design ; elles ne prouvent pas qu'une capacité dédiée existe.
