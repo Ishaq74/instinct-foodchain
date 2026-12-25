@@ -113,8 +113,8 @@ describe("advanceMatchFixedSteps", () => {
 
   it("stops immediately when a tick ends the match", () => {
     const initial = createMatchState({
-      player: { ...animal, x: 0 },
-      ai: { ...animal, x: 1 },
+      player: { ...animal, x: 0, z: 0 },
+      ai: { ...animal, x: 0, z: 0 },
       playerDefinition: predator,
       aiDefinition: prey,
       refuge: { x: 50, z: 75 },
