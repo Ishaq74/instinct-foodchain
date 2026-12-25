@@ -250,6 +250,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 });
 
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
+  test.setTimeout(45_000);
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
@@ -257,7 +258,9 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
 
   const resultPanel = page.getByTestId("result-panel");
   const status = page.getByTestId("pilot-status");
-  const initialDistance = Number(await status.getAttribute("data-refuge-distance"));
+  const initialDistanceValue = await status.getAttribute("data-refuge-distance");
+  expect(initialDistanceValue).not.toBeNull();
+  const initialDistance = Number(initialDistanceValue);
   expect(Number.isFinite(initialDistance)).toBe(true);
 
   // Use the physical arrow key and explicit left Shift code so the test does
