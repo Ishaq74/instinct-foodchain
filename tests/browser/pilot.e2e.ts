@@ -63,6 +63,37 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
   expect(browserErrors).toEqual([]);
 });
 
+test("keyboard movement brings the gazelle closer to the refuge", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("start-button").click();
+
+  const status = page.getByTestId("pilot-status");
+  const initialText = await status.innerText();
+  const initialDistance = Number(initialText.match(/refuge : (\\d+) m/)?.[1]);
+
+  expect(Number.isFinite(initialDistance)).toBe(true);
+
+  await page.keyboard.down("w");
+  await page.keyboard.down("Shift");
+  try {
+    await expect.poll(
+      async () => {
+        const currentText = await status.innerText();
+        const distance = Number(currentText.match(/refuge : (\\d+) m/)?.[1]);
+        return Number.isFinite(distance) ? distance : initialDistance;
+      },
+      { timeout: 4_000 },
+    ).toBeLessThan(initialDistance);
+  } finally {
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("w");
+  }
+
+  expect(browserErrors).toEqual([]);
+});
+
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
