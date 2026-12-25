@@ -50,7 +50,10 @@ export function advanceAnimalFrame<T extends AnimalMovementState>(
 ): AnimalFrameResult<T> {
   const { animal, definition, action: actionRequest } = input;
   let action: ActionInitializationResult | null = null;
-  let animalAfterAction = animal;
+  // Widen simulation fields before mutation: T may describe literal or
+  // otherwise narrower property types, which no longer hold after an action.
+  let animalAfterAction: Omit<T, keyof AnimalMovementState> &
+    AnimalMovementState = animal;
 
   if (actionRequest?.kind === "predator-attack") {
     if (definition.role !== "predator") {
