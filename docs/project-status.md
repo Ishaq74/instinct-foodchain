@@ -48,7 +48,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 
 ## 5. Écarts connus avant parité prototype
 
-- Génération du scénario : positions, refuge, vent et zones de camouflage encore fixes dans le pilote.
+- Génération du scénario : `src/client/scenarios/savanna-pilot.ts` centralise les coordonnées de départ, le refuge, le vent et les zones de camouflage. Le scénario reste déterministe ; la génération aléatoire historique n'est pas encore migrée.
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : animaux rendus avec des meshes génériques.
 - Biomes : prairie, forêt et désert non reconstruits.
@@ -71,11 +71,11 @@ Cette confirmation concerne cet état du dépôt. Toute modification ultérieure
 
 ## 7. Prochaine séquence de migration
 
-1. Stabiliser le contrat de scénario et séparer configuration, données de biome, présentation et état Core.
+1. Faire évoluer le contrat de scénario vers des données de biome complètes, puis migrer un environnement visuel à la fois.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
 4. Migrer animations, effets, caméra, audio, options et préférences.
 5. Comparer les parcours complets prototype/pilote.
 6. Décider seulement après cette validation du futur point d'entrée principal et du devenir de `pilot.html`.
 
-Aucune dépendance ni aucun nouveau fichier applicatif n'est requis pour cette étape documentaire.
+Le contrat `PilotScenario` et les données de `savannaPilotScenario` sont définis dans `src/client/scenarios/savanna-pilot.ts`. Ils ne contiennent ni objets Three.js ni état Core mutable. `createPilotMatch()` construit l'état Core à partir de ces données ; le rendu réutilise uniquement les coordonnées de refuge et de zones utiles à sa scène. La configuration reste déterministe. Aucun nouveau paquet n'est ajouté.

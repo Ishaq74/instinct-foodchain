@@ -3,15 +3,10 @@ import { animalCatalog } from "@/core/data/animals";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import { createMatchState } from "@/core/game/create-match-state";
 import type { MatchState } from "@/core/game/create-match-state";
-
-export const PILOT_REFUGE = { x: 0, z: 75 } as const;
-
-export const PILOT_CONCEALMENT_ZONES = [
-  { x: -18, z: 8, radius: 8 },
-  { x: 17, z: 24, radius: 9 },
-  { x: -12, z: 43, radius: 10 },
-  { x: 20, z: 56, radius: 8 },
-] as const;
+import {
+  savannaPilotScenario,
+  type PilotScenario,
+} from "@/client/scenarios/savanna-pilot";
 
 export interface PilotMatchSetup {
   readonly playerSpeciesId?: AnimalSpeciesId;
@@ -24,12 +19,13 @@ const DEFAULT_SETUP: Required<PilotMatchSetup> = {
 };
 
 /**
- * Creates the deterministic savanna pilot scenario for the selected species.
- * The player remains the prey and the AI remains the predator until the
- * Client's HUD, controls and victory presentation support role reversal.
+ * Builds the Core match from species choices and a gameplay scenario.
+ * The current renderer supports savanna only; scenario data stays independent
+ * from both Core state construction and Three.js presentation.
  */
 export function createPilotMatch(
   setup: PilotMatchSetup = {},
+  scenario: PilotScenario = savannaPilotScenario,
 ): MatchState<AiControlledAnimal, AiControlledAnimal> {
   const playerDefinition = animalCatalog[setup.playerSpeciesId ?? DEFAULT_SETUP.playerSpeciesId];
   const aiDefinition = animalCatalog[setup.aiSpeciesId ?? DEFAULT_SETUP.aiSpeciesId];
@@ -40,18 +36,20 @@ export function createPilotMatch(
   if (aiDefinition.role !== "predator") {
     throw new Error("The pilot AI must select a predator species.");
   }
-  if (playerDefinition.biome !== "savanna" || aiDefinition.biome !== "savanna") {
-    throw new Error("The browser pilot currently supports savanna species only.");
+  if (scenario.biome !== "savanna") {
+    throw new Error("The browser pilot scene currently supports savanna scenarios only.");
   }
+  if (playerDefinition.biome !== scenario.biome || aiDefinition.biome !== scenario.biome) {
+    throw new Error(`The selected species must belong to the "${scenario.biome}" pilot scenario.`);
+  }
+
   const createAnimal = (
-    x: number,
-    z: number,
-    angle: number,
+    spawn: PilotScenario["playerSpawn"],
   ): AiControlledAnimal => ({
-    x,
+    x: spawn.x,
     y: 0,
-    z,
-    angle,
+    z: spawn.z,
+    angle: spawn.angle,
     speed: 0,
     stamina: 100,
     actionCooldownSeconds: 0,
@@ -65,12 +63,12 @@ export function createPilotMatch(
   });
 
   return createMatchState({
-    player: createAnimal(0, 0, 0),
-    ai: createAnimal(0, -25, Math.PI),
+    player: createAnimal(scenario.playerSpawn),
+    ai: createAnimal(scenario.aiSpawn),
     playerDefinition,
     aiDefinition,
-    refuge: PILOT_REFUGE,
-    windAngle: Math.PI / 2,
-    concealmentZones: PILOT_CONCEALMENT_ZONES,
+    refuge: scenario.refuge,
+    windAngle: scenario.windAngle,
+    concealmentZones: scenario.concealmentZones,
   });
 }

@@ -113,7 +113,7 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 ## 4. Écarts produit et Client encore ouverts
 
 1. **Sélection et configuration :** le menu permet de choisir la gazelle ou le zèbre comme proie, et la lionne ou le guépard comme prédateur IA. Le rôle du joueur reste proie et celui de l'IA reste prédateur. La sélection est limitée à la savane ; difficulté et options historiques ne sont pas encore migrées.
-2. **Scénario initial :** `createPilotMatch()` utilise des positions, un refuge, un vent et des zones de camouflage fixes. Le prototype choisit des positions et un refuge avec hasard. Le pilote reste un scénario de test, pas une reproduction des conditions de départ.
+2. **Scénario initial :** `src/client/scenarios/savanna-pilot.ts` définit désormais un contrat `PilotScenario` et les données déterministes de départ (positions, refuge, vent, zones). `createPilotMatch()` transforme ces données en état Core ; le rendu lit les coordonnées de refuge et les zones nécessaires à la scène. Le prototype choisit des positions et un refuge avec hasard : cette génération n'est pas encore migrée.
 3. **Espèces et représentation :** les quatre espèces de savane sont transmises à la simulation via leurs définitions Core, mais les deux animaux visibles utilisent encore des meshes génériques. Les modèles propres à chaque espèce ne sont pas migrés.
 4. **Biomes :** seul l'environnement de savane est présent dans le pilote. Prairie, forêt et désert ne sont pas reconstruits.
 5. **Animations et effets :** locomotion des membres, ailes, saut du lapin, particules, flair directionnel, secousse et effets de confrontation restent à migrer.
@@ -139,7 +139,7 @@ Ces tests prouvent les contrats des modules testés, pas la parité visuelle et 
 
 Ordre proposé, sans changement prématuré de point d'entrée :
 
-1. **Stabiliser le contrat de scénario** : extraire les paramètres variables du scénario de test pour reproduire progressivement les conditions de départ historiques, sans mélanger configuration Client, données de présentation et état Core.
+1. **Compléter les données de biome** : enrichir progressivement le contrat de scénario avec les données nécessaires aux environnements, sans placer d'objets Three.js dans les données gameplay ni d'état Core dans la présentation.
 2. **Étendre la sélection par biome et par camp** : le choix des quatre espèces de savane est déjà branché ; les autres espèces ne seront proposées qu'avec un environnement et une représentation jouables.
 3. **Migrer les biomes et les modèles** : un biome et ses espèces à la fois, avec comparaison visuelle.
 4. **Migrer les animations, effets, caméra et audio**.

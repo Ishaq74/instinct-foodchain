@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  createPilotMatch,
-  PILOT_CONCEALMENT_ZONES,
-  PILOT_REFUGE,
-} from "@/client/create-pilot-match";
+import { createPilotMatch } from "@/client/create-pilot-match";
+import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
@@ -33,7 +30,7 @@ describe("createPilotMatch", () => {
 
   it("rejects species from a biome not yet implemented by the pilot scene", () => {
     expect(() => createPilotMatch({ playerSpeciesId: "deer" })).toThrow(
-      "The browser pilot currently supports savanna species only.",
+      'The selected species must belong to the "savanna" pilot scenario.',
     );
   });
 
@@ -42,9 +39,29 @@ describe("createPilotMatch", () => {
 
     expect(match.player).toMatchObject({ x: 0, y: 0, z: 0, stamina: 100 });
     expect(match.ai).toMatchObject({ x: 0, y: 0, z: -25, stamina: 100 });
-    expect(match.refuge).toBe(PILOT_REFUGE);
-    expect(match.concealmentZones).toBe(PILOT_CONCEALMENT_ZONES);
+    expect(match.refuge).toBe(savannaPilotScenario.refuge);
+    expect(match.windAngle).toBe(savannaPilotScenario.windAngle);
+    expect(match.concealmentZones).toBe(savannaPilotScenario.concealmentZones);
     expect(match.concealmentZones).toHaveLength(4);
+  });
+
+  it("builds the Core state from the supplied scenario data", () => {
+    const scenario = {
+      ...savannaPilotScenario,
+      playerSpawn: { x: 12, z: 34, angle: 0.5 },
+      aiSpawn: { x: -8, z: -16, angle: 2 },
+      refuge: { x: 40, z: 60 },
+      windAngle: 0.25,
+      concealmentZones: [{ x: 3, z: 4, radius: 5 }],
+    };
+
+    const match = createPilotMatch({}, scenario);
+
+    expect(match.player).toMatchObject({ x: 12, z: 34, angle: 0.5 });
+    expect(match.ai).toMatchObject({ x: -8, z: -16, angle: 2 });
+    expect(match.refuge).toBe(scenario.refuge);
+    expect(match.windAngle).toBe(0.25);
+    expect(match.concealmentZones).toBe(scenario.concealmentZones);
   });
 
   it("starts with the standard Core match timers", () => {

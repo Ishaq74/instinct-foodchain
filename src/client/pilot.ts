@@ -19,11 +19,8 @@ import {
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
-import {
-  createPilotMatch,
-  PILOT_CONCEALMENT_ZONES,
-  PILOT_REFUGE,
-} from "@/client/create-pilot-match";
+import { createPilotMatch } from "@/client/create-pilot-match";
+import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -107,7 +104,7 @@ const grassMaterial = new THREE.MeshStandardMaterial({
   roughness: 1,
 });
 const grassGeometry = new THREE.ConeGeometry(0.11, 1.2, 4);
-const sceneZones = PILOT_CONCEALMENT_ZONES;
+const sceneZones = savannaPilotScenario.concealmentZones;
 
 for (const zone of sceneZones) {
   const patch = new THREE.Mesh(
@@ -138,7 +135,7 @@ const refugeRing = new THREE.Mesh(
   refugeMaterial,
 );
 refugeRing.rotation.x = Math.PI / 2;
-refugeRing.position.set(PILOT_REFUGE.x, 0.25, PILOT_REFUGE.z);
+refugeRing.position.set(savannaPilotScenario.refuge.x, 0.25, savannaPilotScenario.refuge.z);
 refuge.add(refugeRing);
 const refugeBeacon = new THREE.Mesh(
   new THREE.CylinderGeometry(0.08, 0.08, 9, 12),
@@ -149,7 +146,7 @@ const refugeBeacon = new THREE.Mesh(
     depthWrite: false,
   }),
 );
-refugeBeacon.position.set(PILOT_REFUGE.x, 4.5, PILOT_REFUGE.z);
+refugeBeacon.position.set(savannaPilotScenario.refuge.x, 4.5, savannaPilotScenario.refuge.z);
 refuge.add(refugeBeacon);
 scene.add(refuge);
 
