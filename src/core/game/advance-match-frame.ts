@@ -11,7 +11,8 @@ import { evaluateVictory } from "@/core/game/evaluate-victory";
 import type { VictoryResult } from "@/core/game/evaluate-victory";
 import type { ActionInitializationResult } from "@/core/movement/initialize-action";
 
-export type MatchAnimalFrameResult<T extends AiControlledAnimal> = T;
+export type MatchAnimalFrameResult<T extends AiControlledAnimal> =
+  Omit<T, keyof AiControlledAnimal> & AiControlledAnimal;
 
 export interface AdvanceMatchFrameInput<
   TPlayer extends AiControlledAnimal,
