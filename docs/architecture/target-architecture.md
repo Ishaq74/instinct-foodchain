@@ -493,7 +493,7 @@ Le raccordement Client retourne également la même référence d'état Applicat
 
 Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `MatchInputSnapshot`, sans dépendre du DOM :
 
-- les touches de déplacement et Maj restent actives jusqu'à leur relâchement ; le déplacement est exprimé dans les axes du monde à partir du lacet de caméra ;
+- les touches de déplacement et Maj restent actives jusqu'à leur relâchement ; W/A/S/D, Z/Q/S/D et les flèches sont acceptés pour couvrir les dispositions QWERTY et AZERTY ; le déplacement est exprimé dans les axes du monde à partir du lacet de caméra ;
 - E (cri), F (flair) et Espace (action) sont des commandes ponctuelles conservées jusqu'à confirmation de consommation par `advanceClientMatchFrame()` ;
 - une action Espace est construite une seule fois tant qu'une commande précédente reste en attente : sa direction ou son côté d'esquive ne change donc pas entre deux images sans tick ;
 - V est un changement de présentation et peut être consommé indépendamment d'un tick ;
