@@ -86,6 +86,17 @@ export function advanceClientMatchFrame<
     random,
   });
 
+  if (advanced.executedSteps === 0) {
+    return {
+      state,
+      accumulatorSeconds: clock.accumulatorSeconds,
+      clock,
+      executedSteps: 0,
+      oneShotConsumed: false,
+      frames: [],
+    };
+  }
+
   const victory = advanced.state.victory;
   const nextState: PlayingApplicationState<TPlayer, TAi> | FinishedApplicationState<TPlayer, TAi> =
     victory === null
