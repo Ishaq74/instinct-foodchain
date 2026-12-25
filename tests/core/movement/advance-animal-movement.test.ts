@@ -154,7 +154,7 @@ describe("advanceAnimalMovement", () => {
       animal: {
         ...animal,
         actionCooldownSeconds: 0.2,
-        cryCooldownSeconds: 0.1,
+        cryCooldownSeconds: 0.4,
         frozenRemainingSeconds: 0.2,
       },
       definition: groundPredator,
@@ -164,7 +164,7 @@ describe("advanceAnimalMovement", () => {
     });
 
     expect(result.animal.actionCooldownSeconds).toBe(0);
-    expect(result.animal.cryCooldownSeconds).toBe(0);
+    expect(result.animal.cryCooldownSeconds).toBeCloseTo(0.2);
     expect(result.animal.frozenRemainingSeconds).toBe(0);
     expect(result.animal.z).toBe(1);
   });
