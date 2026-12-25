@@ -260,7 +260,22 @@ L'ordre reproduit celui de `move()` : les timers diminuent d'abord ; la branche 
 
 L'initialisation d'une action reste une commande distincte, exécutée avant cette mise à jour : le prototype appelle `act()` avant `move()`. L'orchestrateur ne choisit pas le côté aléatoire d'une esquive, ne gère pas le cri, ne modifie pas la faim qui augmente avec le temps, et n'affiche aucun message. Il retourne un indicateur pour que le Client affiche « Attaque ratée. ».
 
-Cette première orchestration est pure et non intégrée au prototype. Elle ne constitue pas encore le pas complet de simulation de la partie : orchestration/exécution de l'IA, faim temporelle, chronomètre et conditions de victoire restent hors de son périmètre.
+Cette orchestration est pure et non intégrée au prototype. Elle ne constitue pas encore le pas complet de simulation de la partie : la faim temporelle et le chronomètre restent hors de son périmètre. Les conditions de victoire sont désormais isolées séparément.
+
+## 4.2 Évaluation des conditions de victoire extraite
+
+Le module `src/core/game/evaluate-victory.ts` reproduit les quatre conditions observées dans `update()`, dans leur ordre historique :
+
+1. capture du prédateur : distance horizontale strictement inférieure à 2 si le prédateur est en dash, sinon strictement inférieure à 1,1 ; différence verticale strictement inférieure à 1,8 ; la proie ne doit pas être en dash ;
+2. refuge : distance horizontale de la proie strictement inférieure à 3 ;
+3. temps restant inférieur ou égal à zéro ;
+4. faim du prédateur supérieure ou égale à 100.
+
+La première condition vraie retourne un résultat typé (`winner` et `reason`). Si aucune condition n'est satisfaite, la fonction retourne `null`.
+
+Le module ne fait progresser ni le chronomètre ni la faim, ne marque pas la partie comme terminée et ne déclenche aucune transition ou présentation. Ces responsabilités restent à l'appelant. Le calcul est pur et s'appuie sur la distance horizontale XZ déjà extraite.
+
+Les tests caractérisent les seuils stricts, la protection de la proie pendant son dash, la portée de capture augmentée pendant le dash du prédateur et les priorités lorsque plusieurs conditions sont vraies simultanément. Cette extraction est non intégrée au prototype.
 
 ## 5. Attaque et esquive : act()
 
