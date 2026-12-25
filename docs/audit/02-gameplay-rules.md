@@ -260,7 +260,7 @@ L'ordre reproduit celui de `move()` : les timers diminuent d'abord ; la branche 
 
 L'initialisation d'une action reste une commande distincte, exécutée avant cette mise à jour : le prototype appelle `act()` avant `move()`. L'orchestrateur ne choisit pas le côté aléatoire d'une esquive, ne gère pas le cri, ne modifie pas la faim qui augmente avec le temps, et n'affiche aucun message. Il retourne un indicateur pour que le Client affiche « Attaque ratée. ».
 
-Cette première orchestration est pure et non intégrée au prototype. Elle ne constitue pas encore le pas complet de simulation de la partie : IA, perception, faim temporelle, chronomètre et conditions de victoire restent hors de son périmètre.
+Cette première orchestration est pure et non intégrée au prototype. Elle ne constitue pas encore le pas complet de simulation de la partie : orchestration/exécution de l'IA, faim temporelle, chronomètre et conditions de victoire restent hors de son périmètre.
 
 ## 5. Attaque et esquive : act()
 
@@ -349,7 +349,7 @@ La touche F active aussi un signal/flair pour 3 secondes et joue un son, selon l
 
 L'IA appelle ensuite le déplacement. Elle mélange donc décision et exécution dans le prototype.
 
-Les probabilités exactes, l'ordre précis des conditions, le calcul du vecteur de fuite et les tirages doivent être capturés par tests avant extraction.
+Les seuils de tentative d'action sont maintenant explicités dans l'extraction de décision. L'ordre des tirages aléatoires doit rester contrôlé par l'appelant ; les tests doivent continuer à caractériser les conditions et l'ordre des décisions avant toute intégration complète.
 
 ### Première extraction des décisions de comportement
 

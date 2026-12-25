@@ -13,10 +13,7 @@ export interface BehaviorAnimal {
   readonly x: number;
   readonly y: number;
   readonly z: number;
-  readonly angle: number;
   readonly stamina: number;
-  readonly speed: number;
-  readonly dashRemainingSeconds: number;
   readonly knownTarget: KnownTargetPosition | null;
 }
 

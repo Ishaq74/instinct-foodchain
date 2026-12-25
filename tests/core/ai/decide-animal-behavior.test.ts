@@ -9,10 +9,7 @@ const animal: BehaviorAnimal = {
   x: 0,
   y: 0,
   z: 0,
-  angle: 0,
   stamina: 50,
-  speed: 0,
-  dashRemainingSeconds: 0,
   knownTarget: null,
 };
 
