@@ -246,6 +246,22 @@ Cette fonction est pure, testée et non intégrée au prototype.
 
 Dans le prototype, la fin d'un dash de prédateur déclenche une attaque ratée : faim +14 et endurance -18. La fin d'un dash de proie ne déclenche pas ces pénalités.
 
+## 4.1 Orchestration de déplacement extraite
+
+Le module `src/core/movement/advance-animal-movement.ts` coordonne maintenant, pour un animal et une frame :
+- la décrémentation du cooldown d'action et du temps de gel ;
+- le choix entre déplacement normal et progression d'un dash déjà actif ;
+- le retour en altitude des animaux volants hors dash ;
+- le plafonnement des coordonnées X/Z et le calcul de vitesse horizontale réelle ;
+- la pénalité de fin de dash prédateur ;
+- la variation continue d'endurance, appliquée après la pénalité.
+
+L'ordre reproduit celui de `move()` : les timers diminuent d'abord ; la branche dash ou locomotion est exécutée ; les limites et la vitesse sont calculées ; la pénalité éventuelle est appliquée ; la variation continue d'endurance intervient en dernier. La décision de course est calculée même pendant un dash, comme dans le prototype.
+
+L'initialisation d'une action reste une commande distincte, exécutée avant cette mise à jour : le prototype appelle `act()` avant `move()`. L'orchestrateur ne choisit pas le côté aléatoire d'une esquive, ne gère pas le cri, ne modifie pas la faim qui augmente avec le temps, et n'affiche aucun message. Il retourne un indicateur pour que le Client affiche « Attaque ratée. ».
+
+Cette première orchestration est pure et non intégrée au prototype. Elle ne constitue pas encore le pas complet de simulation de la partie : IA, perception, faim temporelle, chronomètre et conditions de victoire restent hors de son périmètre.
+
 ## 5. Attaque et esquive : act()
 
 Règles observées dans le prototype :

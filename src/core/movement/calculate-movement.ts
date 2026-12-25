@@ -1,24 +1,46 @@
-export interface MovementInput {
-  readonly x: number;
-  readonly z: number;
-  readonly angle: number;
+export interface MovementIntentInput {
   readonly stamina: number;
-  readonly normalSpeed: number;
-  readonly sprintSpeed: number;
   readonly moveX: number;
   readonly moveZ: number;
   readonly runRequested: boolean;
+}
+
+export interface MovementIntent {
+  readonly hasMovementInput: boolean;
+  readonly isRunning: boolean;
+}
+
+/**
+ * Resolves the prototype's run decision independently of displacement.
+ * This decision also applies while an animal is dashing.
+ */
+export function calculateMovementIntent(
+  input: MovementIntentInput,
+): MovementIntent {
+  const hasMovementInput = Math.hypot(input.moveX, input.moveZ) > 0;
+
+  return {
+    hasMovementInput,
+    isRunning:
+      input.runRequested && hasMovementInput && input.stamina > 1,
+  };
+}
+
+export interface MovementInput extends MovementIntentInput {
+  readonly x: number;
+  readonly z: number;
+  readonly angle: number;
+  readonly normalSpeed: number;
+  readonly sprintSpeed: number;
   readonly isFrozen: boolean;
   readonly deltaSeconds: number;
 }
 
-export interface MovementResult {
+export interface MovementResult extends MovementIntent {
   readonly x: number;
   readonly z: number;
   readonly angle: number;
   readonly speed: number;
-  readonly isRunning: boolean;
-  readonly hasMovementInput: boolean;
 }
 
 /**
@@ -37,14 +59,12 @@ export function calculateMovement(input: MovementInput): MovementResult {
     sprintSpeed,
     moveX,
     moveZ,
-    runRequested,
     isFrozen,
     deltaSeconds,
   } = input;
 
+  const { hasMovementInput, isRunning } = calculateMovementIntent(input);
   const inputLength = Math.hypot(moveX, moveZ);
-  const hasMovementInput = inputLength > 0;
-  const isRunning = runRequested && hasMovementInput && stamina > 1;
 
   let x = initialX;
   let z = initialZ;

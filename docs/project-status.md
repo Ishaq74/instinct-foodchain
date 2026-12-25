@@ -21,16 +21,17 @@ Dernière mise à jour : 25 décembre 2026.
 | Tests unitaires | En place | Vitest configuré ; catalogue animal et primitives Core testés. |
 | Catalogue animal | Extrait | 14 espèces réparties dans quatre fichiers de biome, avec types et tests. |
 | Géométrie Core | Extraite | Distance horizontale XZ dans `src/core/math/horizontal-distance.ts`. |
-| Locomotion horizontale | Extraite, non intégrée | Calcul pur du déplacement hors dash dans `src/core/movement/calculate-movement.ts`, avec tests de caractérisation. |
+| Locomotion horizontale | Extraite, non intégrée | Calcul pur du déplacement hors dash dans `src/core/movement/calculate-movement.ts`, avec décision de course réutilisable pendant un dash. |
 | Endurance continue | Extraite, non intégrée | Variation d'endurance selon course, déplacement ou immobilité dans `src/core/movement/calculate-stamina.ts`, avec tests de caractérisation. Le coût de dash raté reste séparé. |
 | Initialisation des actions | Extraite, non intégrée | Conditions communes, coût, cooldown et paramètres du dash prédateur / de l'esquive proie dans `src/core/movement/initialize-action.ts`. Le hasard et l'audio restent à l'appelant. |
 | Application d'une action | Extraite, non intégrée | `src/core/movement/apply-action-to-state.ts` applique endurance, cooldown, durée et vélocités à un nouvel état, en préservant les autres propriétés. |
 | Progression du dash | Extraite, non intégrée | Mise à jour de la position, de la durée et détection de fin dans `src/core/movement/advance-dash.ts`. Le résultat indique explicitement si la pénalité de fin de dash prédateur est requise. |
-| Pénalité de fin de dash | Extraite, non intégrée | `src/core/movement/apply-dash-end-penalty.ts` applique faim +14 et endurance -18 (plancher zéro). La variation continue d'endurance doit suivre ; le message reste côté Client. |
+| Pénalité de fin de dash | Extraite, non intégrée | `src/core/movement/apply-dash-end-penalty.ts` applique faim +14 et endurance -18 (plancher zéro). Elle est maintenant ordonnée avant la variation continue d'endurance dans l'orchestrateur. |
 | Vol hors dash | Extrait, non intégré | Retour de l'altitude vers 14 à 6 unités/seconde maximum dans `src/core/movement/calculate-flight-altitude.ts`. L'orchestration choisit cette règle uniquement hors dash. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
-| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash et pénalité de fin de dash sont isolés ; orchestration, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
+| Orchestration du déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-movement.ts` coordonne timers, locomotion ou dash, altitude, limites, pénalité et endurance continue pour un animal par frame. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash et orchestration du déplacement sont isolés ; orchestration, IA et victoire restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -58,7 +59,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation de la pénalité de fin de dash, définir l'orchestration minimale entre initialisation, application à l'état, progression du dash, pénalité et variation continue d'endurance. Le message reste côté Client. Ne pas déplacer `move()` ou `update()` en bloc.
+Après validation de l'orchestration du déplacement, caractériser l'intégration de l'action (initialisation avant mise à jour), puis extraire les règles restantes de partie : perception/IA, faim temporelle, chronomètre et victoire. Ne pas déplacer `think()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
