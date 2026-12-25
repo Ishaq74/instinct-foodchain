@@ -45,8 +45,8 @@ test("the selected savanna species are used by the active match", async ({ page 
   await page.getByTestId("ai-species").selectOption("cheetah");
   await page.getByTestId("start-button").click();
 
-  await expect(page.getByTestId("player-species-label")).toHaveText("Zebra — proie");
-  await expect(page.getByTestId("ai-species-label")).toContainText("Cheetah");
+  await expect(page.getByTestId("player-species-label")).toHaveText("Zèbre — proie");
+  await expect(page.getByTestId("ai-species-label")).toContainText("Guépard");
   expect(browserErrors).toEqual([]);
 });
 
@@ -272,13 +272,13 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   const resultDescription = await page.getByTestId("result-description").innerText();
 
   if (resultTitle === "Le prédateur a gagné") {
-    expect(resultDescription).toBe("Lioness a capturé Gazelle.");
+    expect(resultDescription).toBe("Lionne a capturé Gazelle.");
   } else {
     expect(resultTitle).toBe("La proie a gagné");
     expect([
       "Gazelle a rejoint le refuge.",
       "Gazelle a survécu jusqu'à la fin du temps.",
-      "Lioness a abandonné, épuisé par la faim.",
+      "Lionne a abandonné, à bout de forces.",
     ]).toContain(resultDescription);
   }
 

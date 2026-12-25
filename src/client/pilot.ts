@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { animalCatalog } from "@/core/data/animals";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
@@ -238,8 +237,15 @@ function currentMatch() {
   }
 }
 
+const FRENCH_SPECIES_NAMES: Partial<Record<AnimalSpeciesId, string>> = {
+  gazelle: "Gazelle",
+  zebra: "Zèbre",
+  lioness: "Lionne",
+  cheetah: "Guépard",
+};
+
 function speciesName(speciesId: AnimalSpeciesId): string {
-  return speciesId
+  return FRENCH_SPECIES_NAMES[speciesId] ?? speciesId
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
@@ -282,7 +288,7 @@ function updatePanels(): void {
       "prey-captured": `${aiName} a capturé ${playerName}.`,
       "prey-reached-refuge": `${playerName} a rejoint le refuge.`,
       "time-expired": `${playerName} a survécu jusqu'à la fin du temps.`,
-      "predator-starved": `${aiName} a abandonné, épuisé par la faim.`,
+      "predator-starved": `${aiName} a abandonné, à bout de forces.`,
     }[victory.reason];
   }
 }
@@ -301,7 +307,7 @@ function startPilot(): void {
   cameraYaw = 0;
   cameraPitch = -0.12;
   closeCamera = false;
-  showMessage(`Échappez au ${speciesName(match.aiDefinition.id)} et rejoignez le refuge lumineux.`);
+  showMessage("Échappez au prédateur et rejoignez le refuge lumineux.");
   updatePanels();
 }
 
