@@ -500,3 +500,28 @@ Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `Mat
 - `releaseAllHeldKeys()` permet au contrôleur navigateur de neutraliser les touches maintenues lors d'un blur ou d'une suspension, sans effacer les commandes ponctuelles déjà en attente.
 
 `createPlayerAction()` reproduit le contrat observé : le prédateur attaque dans la direction de visée fournie par la caméra ; la proie choisit un côté d'esquive avec une source aléatoire injectée. Le module ne lit pas lui-même les événements DOM, ne joue aucun son et ne modifie pas le Core. Les tests couvrent les axes, les touches maintenues, les commandes ponctuelles, leur persistance, la libération des touches et les deux rôles d'action.
+
+
+## Pilote navigateur isolé
+
+La page `pilot.html` est une entrée Vite distincte de l'ancien `index.html`. Elle sert à valider l'intégration Client sans remplacer le prototype historique.
+
+- `src/client/create-pilot-match.ts` compose un scénario déterministe gazelle (joueur) contre lionne (IA), à partir du catalogue Core et de `createMatchState()`. Les positions, le refuge, le vent et les zones de camouflage sont fournis explicitement.
+- `src/client/pilot.ts` crée la scène Three.js, collecte les événements clavier/souris, appelle `advanceClientMatchFrame()` depuis la boucle de rendu et affiche l'état renvoyé. Il n'implémente aucune règle de déplacement, de perception ou de victoire.
+- Le pas fixe reste à 60 Hz et le plafonnement de 50 ms est conservé. Les commandes ponctuelles ne sont acquittées que si l'adaptateur confirme qu'un tick les a consommées.
+- Échap ou le bouton Pause utilisent `pauseMatch()` / `resumeMatch()`. Quand l'onglet est masqué ou la fenêtre perd le focus, les touches maintenues sont libérées et l'horodatage est réinitialisé ; le temps passé hors écran n'est pas injecté dans la simulation.
+- V bascule entre deux distances de caméra. Le clic dans la scène demande le verrouillage du pointeur pour orienter la caméra à la souris.
+- La scène est volontairement une représentation de validation : terrain simple, silhouettes géométriques et zones d'herbe visibles. Les modèles animaux finaux, les biomes détaillés, les sons, les contrôles tactiles et l'interpolation ne font pas partie de ce pilote.
+
+### Vérification manuelle du pilote
+
+Lancer `pnpm dev`, ouvrir `/pilot.html`, puis vérifier :
+1. le bouton démarre un match et le HUD affiche endurance, faim et temps ;
+2. ZQSD / flèches déplacent la gazelle relativement à la caméra, Maj active le sprint ;
+3. Espace déclenche l'esquive, E le cri, F le flair et V change la distance de caméra ;
+4. Échap et le bouton Pause arrêtent le temps ; Reprendre ne provoque aucun saut de position ;
+5. masquer puis réafficher l'onglet ne provoque aucun rattrapage temporel ;
+6. la lionne poursuit la gazelle et la victoire affiche un résultat ;
+7. `index.html` continue de servir l'ancien prototype inchangé.
+
+La page pilote est également incluse dans le build multi-page Vite. Elle ne doit pas devenir l'entrée principale tant que ces vérifications manuelles n'ont pas été effectuées.
