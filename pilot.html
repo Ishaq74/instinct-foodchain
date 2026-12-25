@@ -32,30 +32,30 @@
     </style>
   </head>
   <body>
-    <main id="menu" class="panel">
+    <main id="menu" class="panel" data-test="pilot-menu">
       <section class="panel-card">
-        <h1>INSTINCT</h1>
+        <h1 data-test="pilot-title">INSTINCT</h1>
         <p>Prototype de boucle navigateur — gazelle contre lionne.</p>
         <p>Déplacement : ZQSD ou flèches · Sprint : Maj · Esquive : Espace · Cri : E · Flair : F · Vue : V · Pause : Échap</p>
-        <button id="start-button" type="button">Lancer le pilote</button>
+        <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
       </section>
     </main>
 
-    <section id="hud" hidden aria-live="polite">
+    <section id="hud" data-test="pilot-hud" hidden aria-live="polite">
       <strong>Gazelle — proie</strong>
       <div>Endurance</div><div class="meter"><span id="stamina"></span></div>
       <div>Faim de la lionne</div><div class="meter"><span id="hunger"></span></div>
-      <div id="status"></div>
+      <div id="status" data-test="pilot-status"></div>
     </section>
-    <button id="pause-button" type="button" hidden>Pause</button>
+    <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
     <div id="message" aria-live="polite"></div>
     <div id="help" hidden>ZQSD / flèches · Maj sprint · Espace esquive · E cri · F flair · V caméra · clic dans la scène puis souris pour regarder</div>
 
-    <section id="pause-panel" class="panel" hidden>
+    <section id="pause-panel" class="panel" data-test="pause-panel" hidden>
       <div class="panel-card">
         <h2>Pause</h2>
         <p>La simulation est suspendue. Le temps passé dans ce menu n'est pas comptabilisé.</p>
-        <button id="resume-button" type="button">Reprendre</button>
+        <button id="resume-button" data-test="resume-button" type="button">Reprendre</button>
       </div>
     </section>
 
