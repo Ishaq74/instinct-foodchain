@@ -64,3 +64,35 @@ Migrer ensuite par petites unités verticales : une règle comprise, isolée, te
 3. Lire architecture, décisions et plan de migration.
 4. Demander quels changements ont été faits depuis le dernier commit documenté.
 5. Ne pas supposer qu'une étape est terminée si le dépôt et les tests ne le prouvent pas.
+
+
+## 7. Environnement local rapporté dans la session
+
+Ces versions viennent des sorties de terminal communiquées pendant la préparation. Elles ne sont pas vérifiées par le dépôt GitHub et doivent être confirmées sur la machine avant d'installer le socle.
+
+| Outil | Version rapportée | État / remarque |
+|---|---:|---|
+| Git | 2.43.0 | Contrôlé dans le terminal. |
+| NVM for Windows | 1.1.11 | Contrôlé dans le terminal. |
+| Node.js installé via NVM | 26.15.1 | NVM a indiqué « Now using node v26.15.1 (64-bit) ». |
+| Node.js réellement résolu ensuite | 22.22.0 | node --version a affiché v22.22.0 immédiatement après le changement ; incohérence non résolue. |
+| npm | 11.6.4 | Version rapportée. |
+| pnpm | 10.28.0 | Version rapportée et gestionnaire retenu. |
+
+Avant de poursuivre, résoudre l'incohérence NVM/Node avec des vérifications de chemin et de version dans le même terminal. Ne pas supposer que Node 26 est effectivement celui utilisé par les commandes npm/pnpm.
+
+## 8. Stack technique de référence
+
+Le fichier stack.txt fourni au projet indique :
+- TypeScript comme langage principal ;
+- Three.js comme moteur 3D ;
+- Vite comme outil de build et serveur local ;
+- Node.js 26 LTS ;
+- pnpm ;
+- Vitest pour les tests unitaires ;
+- Playwright pour les tests navigateur ;
+- WebGLRenderer pour la première version structurée ;
+- WebGPU reporté ;
+- ESLint, Prettier et GitHub Actions dans la phase qualité.
+
+Le prototype utilise actuellement Three.js r128 chargé via CDN. La migration vers une version stable actuelle installée avec pnpm devra être traitée comme un changement à valider, notamment à cause des shaders personnalisés utilisant onBeforeCompile.
