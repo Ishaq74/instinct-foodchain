@@ -8,6 +8,7 @@ import {
   returnToMenu,
   startMatch,
 } from "@/application/match-lifecycle";
+import type { MenuApplicationState } from "@/application/match-lifecycle";
 import { isHidden } from "@/core/perception/is-hidden";
 import {
   advanceClientMatchFrame,
@@ -26,6 +27,11 @@ import {
   updateFlairTrail,
   type FlairTrail,
 } from "@/client/effects/create-flair-trail";
+import {
+  createClashIntro,
+  updateClashIntro,
+  type ClashIntro,
+} from "@/client/effects/create-clash-intro";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
 import {
   createSavannaAtmosphere,
@@ -66,6 +72,9 @@ const statusText = requiredElement<HTMLElement>("status");
 const touchControls = requiredElement<HTMLElement>("touch-controls");
 const touchJoystick = requiredElement<HTMLElement>("touch-joystick");
 const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
+const clashIntroElement = requiredElement<HTMLElement>("clash-intro");
+const clashPlayerName = requiredElement<HTMLElement>("clash-player-name");
+const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -94,6 +103,8 @@ let playerModel: AnimalModel | null = null;
 let aiModel: AnimalModel | null = null;
 
 let flairTrail: FlairTrail | null = null;
+let clashIntro: ClashIntro | null = null;
+let pendingMatch: ReturnType<typeof createPilotMatch> | null = null;
 
 const keyboard = new KeyboardMatchInput();
 const touch = new TouchMatchInput();
@@ -146,10 +157,11 @@ function showMessage(text: string): void {
 }
 
 function updatePanels(): void {
-  menu.hidden = applicationState.status !== "menu";
-  hud.hidden = applicationState.status === "menu";
+  const introActive = clashIntro !== null;
+  menu.hidden = applicationState.status !== "menu" || introActive;
+  hud.hidden = applicationState.status === "menu" || introActive;
   pauseButton.hidden = applicationState.status !== "playing";
-  help.hidden = applicationState.status === "menu";
+  help.hidden = applicationState.status === "menu" || introActive;
   pausePanel.hidden = applicationState.status !== "paused";
   resultPanel.hidden = applicationState.status !== "finished";
   touchControls.hidden = applicationState.status !== "playing";
@@ -177,11 +189,11 @@ function updatePanels(): void {
 }
 
 function startPilot(): void {
+  if (applicationState.status !== "menu" || clashIntro !== null) return;
   keyboard.releaseAllHeldKeys();
   touch.reset();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
-  const menuState: MenuApplicationState = { status: "menu" };
   const setup = selectedSetup();
   const match = createPilotMatch(setup);
   if (flairTrail !== null) {
@@ -201,13 +213,23 @@ function startPilot(): void {
   playerModel = createAnimalModel(match.playerDefinition.id);
   aiModel = createAnimalModel(match.aiDefinition.id);
   scene.add(playerModel.group, aiModel.group);
-  applicationState = startMatch(menuState, match);
+  pendingMatch = match;
+  clashPlayerName.textContent = speciesName(match.playerDefinition.id);
+  clashAiName.textContent = speciesName(match.aiDefinition.id);
+  clashIntro = createClashIntro(
+    performance.now(),
+    playerModel,
+    aiModel,
+    match.playerDefinition.canFly,
+    match.aiDefinition.canFly,
+  );
+  clashIntroElement.hidden = false;
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   cameraYaw = 0;
   cameraPitch = -0.12;
   closeCamera = false;
-  showMessage("Échappez au prédateur et rejoignez le refuge lumineux.");
+  showMessage("");
   updatePanels();
 }
 
@@ -403,6 +425,29 @@ function animate(timestamp: number): void {
     { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
     savannaPresentation,
   );
+
+  if (clashIntro !== null) {
+    const completed = updateClashIntro(
+      clashIntro,
+      timestamp,
+      camera,
+      window.innerWidth / window.innerHeight,
+    );
+    if (completed) {
+      if (pendingMatch === null) {
+        throw new Error("The pre-match introduction completed without a pending match.");
+      }
+      applicationState = startMatch({ status: "menu" }, pendingMatch);
+      pendingMatch = null;
+      clashIntro = null;
+      clashIntroElement.hidden = true;
+      lastFrameTimestamp = null;
+      showMessage("Échappez au prédateur et rejoignez le refuge lumineux.");
+      updatePanels();
+    }
+    renderer.render(scene, camera);
+    return;
+  }
 
   if (applicationState.status === "playing") {
     const elapsedSeconds =
