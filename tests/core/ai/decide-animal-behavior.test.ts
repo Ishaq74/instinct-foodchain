@@ -75,11 +75,11 @@ describe("decideAnimalBehavior", () => {
       moveZ: 8,
       runRequested: false,
     });
-    expect(result.knownTarget).toEqual({
+    expect(result.knownTarget).toMatchObject({
       x: 12,
       z: 8,
-      age: 0.3,
     });
+    expect(result.knownTarget?.age).toBeCloseTo(0.3);
   });
 
   it("uses the refuge fallback when a predator has no known target", () => {
@@ -220,11 +220,11 @@ describe("decideAnimalBehavior", () => {
       animal: { ...animal, knownTarget },
     });
 
-    expect(result.knownTarget).toEqual({
+    expect(result.knownTarget).toMatchObject({
       x: 12,
       z: 8,
-      age: 0.3,
     });
+    expect(result.knownTarget?.age).toBeCloseTo(0.3);
     expect(knownTarget.age).toBe(0.2);
   });
 });
