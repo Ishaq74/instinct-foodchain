@@ -18,8 +18,8 @@ export interface AdvanceMatchFrameInput<
   TPlayer extends AiControlledAnimal,
   TAi extends AiControlledAnimal,
 > {
-  readonly player: MatchAnimalFrameResult<TPlayer>;
-  readonly ai: MatchAnimalFrameResult<TAi>;
+  readonly player: TPlayer;
+  readonly ai: TAi;
   readonly playerDefinition: AnimalDefinition;
   readonly aiDefinition: AnimalDefinition;
   readonly playerMovement: AnimalMovementCommand;
@@ -40,8 +40,8 @@ export interface AdvanceMatchFrameResult<
   TPlayer extends AiControlledAnimal,
   TAi extends AiControlledAnimal,
 > {
-  readonly player: TPlayer;
-  readonly ai: TAi;
+  readonly player: MatchAnimalFrameResult<TPlayer>;
+  readonly ai: MatchAnimalFrameResult<TAi>;
   readonly remainingTime: number;
   readonly predatorHunger: number;
   readonly flairSeconds: number;
