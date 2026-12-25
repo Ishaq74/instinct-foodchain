@@ -95,4 +95,9 @@ L'audit de la boucle historique est documenté dans `docs/architecture/target-ar
 Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : la position initiale des animaux rend maintenant la capture déterministe malgré le déplacement IA effectué pendant le tick. Aucun comportement du jeu n'a été changé. La validation locale complète du correctif a été confirmée par le développeur avant le début du pilote Client.
 
 
-| Adaptateur de frame Client | Extrait, tests ajoutés, validation locale à faire | `src/client/advance-client-match-frame.ts` relie l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`. Il ne dépend pas du DOM ou de Three.js. |
+### Adaptateur de frame Client
+
+- État : extrait, tests ajoutés, validation locale à faire.
+- Fichier : `src/client/advance-client-match-frame.ts`.
+- Responsabilité : relier l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`.
+- Limite : aucune dépendance au DOM ou à Three.js ; la boucle navigateur et le rendu restent à construire.
