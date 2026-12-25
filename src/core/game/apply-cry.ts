@@ -29,8 +29,16 @@ export interface CryResult<
   TAnimal extends CryAnimal,
   TOpponent extends CryOpponent,
 > {
-  readonly animal: TAnimal;
-  readonly opponent: TOpponent;
+  readonly animal: Omit<TAnimal, "cryCooldownSeconds"> & {
+    readonly cryCooldownSeconds: number;
+  };
+  readonly opponent: Omit<
+    TOpponent,
+    "frozenRemainingSeconds" | "knownTarget"
+  > & {
+    readonly frozenRemainingSeconds: number;
+    readonly knownTarget: KnownTargetPosition | null;
+  };
   readonly flairSeconds: number;
   readonly emitted: boolean;
 }
