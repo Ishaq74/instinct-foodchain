@@ -1,0 +1,70 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { createSavannaDecor } from "@/client/biomes/create-savanna-decor";
+import { savannaPresentation } from "@/client/biomes/savanna-presentation";
+
+describe("createSavannaDecor", () => {
+  it("creates the historical savanna decoration as four instanced batches", () => {
+    const decor = createSavannaDecor(savannaPresentation, () => 0.5);
+
+    expect(decor.name).toBe("savanna-decor");
+    const expected = [
+      ["savanna-rock-instances", savannaPresentation.decor.rocks.count],
+      ["savanna-grass-tuft-instances", savannaPresentation.decor.grassTufts.count],
+      ["savanna-acacia-instances", savannaPresentation.decor.acacias.count],
+      ["savanna-distant-rock-instances", savannaPresentation.decor.distantRocks.count],
+    ] as const;
+
+    for (const [name, count] of expected) {
+      const mesh = decor.getObjectByName(name);
+      expect(mesh).toBeInstanceOf(THREE.InstancedMesh);
+      expect((mesh as THREE.InstancedMesh).count).toBe(count);
+      expect((mesh as THREE.InstancedMesh).frustumCulled).toBe(false);
+      expect((mesh as THREE.InstancedMesh).receiveShadow).toBe(true);
+    }
+
+    decor.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+        for (const material of materials) material.dispose();
+      }
+    });
+  });
+
+  it("groups grass blades into clumps using the injected random source", () => {
+    const decor = createSavannaDecor(savannaPresentation, () => 0.5);
+    const grass = decor.getObjectByName(
+      "savanna-grass-tuft-instances",
+    ) as THREE.InstancedMesh;
+    const first = new THREE.Matrix4();
+    const ninth = new THREE.Matrix4();
+    const nextClump = new THREE.Matrix4();
+    const firstPosition = new THREE.Vector3();
+    const ninthPosition = new THREE.Vector3();
+    const nextPosition = new THREE.Vector3();
+
+    grass.getMatrixAt(0, first);
+    grass.getMatrixAt(8, ninth);
+    grass.getMatrixAt(9, nextClump);
+    firstPosition.setFromMatrixPosition(first);
+    ninthPosition.setFromMatrixPosition(ninth);
+    nextPosition.setFromMatrixPosition(nextClump);
+
+    expect(firstPosition.x).toBe(ninthPosition.x);
+    expect(firstPosition.z).toBe(ninthPosition.z);
+    expect(nextPosition.toArray()).not.toEqual(firstPosition.toArray());
+
+    decor.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+        for (const material of materials) material.dispose();
+      }
+    });
+  });
+});

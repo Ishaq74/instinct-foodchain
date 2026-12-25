@@ -59,7 +59,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `start()` | `create-match-state.ts`, `create-pilot-match.ts`, `startMatch()` | Partiel | État Core et cycle de vie présents ; scénario de départ du pilote différent et configuration de sélection absente. |
 | `end()` | `match-lifecycle.ts`, `pilot.ts:updatePanels()` | Partiel | État terminal et écran de résultat présents ; statistiques, sons, journal et transition historique ne sont pas tous repris. |
 | `world()` | construction de scène dans `pilot.ts` | Absent comme équivalent complet | Le pilote a un décor minimal, pas les quatre mondes historiques. |
-| `decor()`, `instance()`, `scatter()` | Quelques géométries dans `pilot.ts` | Absent comme équivalent complet | Végétation, rochers, arbres et instancing historiques non migrés. |
+| `decor()`, `instance()`, `scatter()` | `create-savanna-decor.ts` | Partiel | Les rochers, touffes d'herbe, acacias et rochers lointains de la couche décorative finale sont migrés en quatre lots instanciés. Les autres couches de décor, le sol texturé, les variantes des autres biomes et les effets animés restent à migrer. |
 | `model()`, `bird()`, `loft()` | `createAnimalMesh()` | Absent comme équivalent complet | Le pilote utilise deux meshes génériques, pas les modèles spécifiques. |
 | `preview()` | Aucun équivalent complet | Absent | Pas de prévisualisation des espèces et biomes. |
 | sélection `arena/pick/foe` | Aucun équivalent complet | Absent | Le pilote impose gazelle contre lionne. |
@@ -114,7 +114,7 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 
 1. **Sélection et configuration :** le menu permet de choisir la gazelle ou le zèbre comme proie, et la lionne ou le guépard comme prédateur IA. Le rôle du joueur reste proie et celui de l'IA reste prédateur. La sélection est limitée à la savane ; difficulté et options historiques ne sont pas encore migrées.
 2. **Scénario initial :** `src/client/scenarios/savanna-pilot.ts` définit désormais un contrat `PilotScenario` et les données déterministes de départ (positions, refuge, vent, zones). `createPilotMatch()` transforme ces données en état Core ; le rendu lit les coordonnées de refuge et les zones nécessaires à la scène. Le prototype choisit des positions et un refuge avec hasard : cette génération n'est pas encore migrée.
-3. **Données visuelles :** `src/client/biomes/savanna-presentation.ts` regroupe les paramètres visuels de la savane. `src/client/biomes/create-savanna-environment.ts` construit le fond, le brouillard, l'éclairage, le sol, les zones de camouflage et le refuge. `pilot.ts` consomme désormais la scène construite ; les animaux, la caméra et la boucle de rendu restent dans ce fichier. Cela ne constitue pas encore une migration complète de `world()`, `decor()` ou `scatter()`.
+3. **Données visuelles :** `savanna-presentation.ts` regroupe les paramètres de présentation. `create-savanna-environment.ts` construit la scène, le sol, les zones de camouflage et le refuge ; `create-savanna-decor.ts` construit les rochers, touffes, acacias et rochers lointains en lots instanciés. La couche décorative finale de la savane est donc partiellement migrée. Le ciel shader, le sol texturé, les autres couches, les particules et les modèles restent à migrer.
 4. **Espèces et représentation :** les quatre espèces de savane sont transmises à la simulation via leurs définitions Core, mais les deux animaux visibles utilisent encore des meshes génériques. Les modèles propres à chaque espèce ne sont pas migrés.
 5. **Biomes :** seul l'environnement de savane est présent dans le pilote. Prairie, forêt et désert ne sont pas reconstruits.
 6. **Animations et effets :** locomotion des membres, ailes, saut du lapin, particules, flair directionnel, secousse et effets de confrontation restent à migrer.
@@ -140,7 +140,7 @@ Ces tests prouvent les contrats des modules testés, pas la parité visuelle et 
 
 Ordre proposé, sans changement prématuré de point d'entrée :
 
-1. **Compléter la migration de la savane** : extraire progressivement le décor historique et ses ressources dans le module de biome, en conservant les données de gameplay (`PilotScenario`) et les paramètres visuels (`SavannaPresentation`) séparés.
+1. **Compléter la migration de la savane** : migrer le ciel shader, la texture du sol, les particules et les autres éléments historiques, en conservant les données de gameplay (`PilotScenario`) et les paramètres visuels (`SavannaPresentation`) séparés.
 2. **Étendre la sélection par biome et par camp** : le choix des quatre espèces de savane est déjà branché ; les autres espèces ne seront proposées qu'avec un environnement et une représentation jouables.
 3. **Migrer les biomes et les modèles** : un biome et ses espèces à la fois, avec comparaison visuelle.
 4. **Migrer les animations, effets, caméra et audio**.

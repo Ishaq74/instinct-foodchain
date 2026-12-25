@@ -14,6 +14,12 @@ export interface SavannaPresentation {
     readonly grassColor: number; readonly grassRoughness: number; readonly grassBladeRadius: number;
     readonly grassBladeHeight: number; readonly grassBladeSegments: number; readonly bladesPerZone: number;
   };
+  readonly decor: {
+    readonly rocks: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly verticalScale: number; readonly spreadRadius: number; readonly innerRadius: number };
+    readonly grassTufts: { readonly count: number; readonly clumpSize: number; readonly color: number; readonly height: number; readonly lean: number; readonly width: number; readonly spreadRadius: number };
+    readonly acacias: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly spreadRadius: number };
+    readonly distantRocks: { readonly count: number; readonly color: number; readonly ringRadius: number; readonly ringJitter: number; readonly minimumHeight: number; readonly maximumHeight: number; readonly minimumScale: Readonly<{ x: number; y: number; z: number }>; readonly maximumScale: Readonly<{ x: number; y: number; z: number }> };
+  };
   readonly refuge: {
     readonly ringColor: number; readonly ringEmissiveColor: number; readonly ringRoughness: number;
     readonly ringRadius: number; readonly ringTube: number; readonly ringRadialSegments: number;
@@ -32,6 +38,16 @@ export const savannaPresentation = {
     patchColor: 0x9ba84c, patchRoughness: 1, patchOpacity: 0.5,
     grassColor: 0x9da94f, grassRoughness: 1, grassBladeRadius: 0.11,
     grassBladeHeight: 1.2, grassBladeSegments: 4, bladesPerZone: 18,
+  },
+  decor: {
+    rocks: { count: 500, color: 0x9a8660, minimumScale: 0.04, maximumScale: 0.22, verticalScale: 0.6, spreadRadius: 85, innerRadius: 9 },
+    grassTufts: { count: 900, clumpSize: 9, color: 0xd9bd6a, height: 0.8, lean: 0.6, width: 0.8, spreadRadius: 70 },
+    acacias: { count: 14, color: 0xa0623a, minimumScale: 0.5, maximumScale: 1.2, spreadRadius: 85 },
+    distantRocks: {
+      count: 18, color: 0x8c6a55, ringRadius: 75, ringJitter: 6,
+      minimumHeight: 0, maximumHeight: 4,
+      minimumScale: { x: 3, y: 2, z: 3 }, maximumScale: { x: 6, y: 5, z: 6 },
+    },
   },
   refuge: {
     ringColor: 0xe9d58a, ringEmissiveColor: 0x665020, ringRoughness: 0.55,

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna-presentation";
 import { savannaPilotScenario, type PilotScenario } from "@/client/scenarios/savanna-pilot";
+import { createSavannaDecor } from "@/client/biomes/create-savanna-decor";
 
 /**
  * Builds the Three.js scene for the current savanna pilot.
@@ -139,6 +140,7 @@ export function createSavannaEnvironment(
   );
   refuge.add(refugeBeacon);
   scene.add(refuge);
+  scene.add(createSavannaDecor(presentation));
 
   return scene;
 }
