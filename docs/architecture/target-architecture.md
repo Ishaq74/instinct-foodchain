@@ -429,7 +429,7 @@ Politique retenue pour le futur adaptateur Client : à l'entrée en pause ou lor
 
 L'interpolation n'est pas encore implémentée. Si elle est ajoutée, le Client devra conserver les deux derniers états de présentation et utiliser `interpolationAlpha`, sans modifier l'état autoritaire Core.
 
-Avant de créer le pilote, le contrat d'entrée devra séparer explicitement commandes maintenues et commandes ponctuelles. Cette distinction évite de répéter une attaque ou un cri lorsque plusieurs ticks sont exécutés pendant une seule image rendue.
+Le contrat d'entrée est maintenant implémenté dans `src/application/match-input.ts`. Le pilote Application peut donc préparer un snapshot distinct de commandes maintenues et ponctuelles avant de distribuer les ticks.
 
 
 ### Contrat des entrées pour les ticks fixes
@@ -444,3 +444,20 @@ Le module `src/application/match-input.ts` définit le contrat qui prépare les 
 Cette fonction est pure et ne consomme ni ne modifie le snapshot. C'est intentionnel : si l'horloge ne produit aucun tick, le Client doit conserver les commandes ponctuelles en attente et les présenter comme commandes du premier tick à la prochaine image. Après l'exécution d'au moins un tick, il devra retirer ces commandes de son tampon. La collecte des événements clavier/souris et la gestion du tampon restent côté Client.
 
 Le contrat ne crée pas de système d'événements générique et ne duplique pas les types du Core : il réutilise `AnimalMovementCommand` et `AnimalActionRequest`. Les changements de vue restent une commande de présentation Client et ne sont donc pas inclus dans les entrées de simulation.
+
+
+### Orchestration Application de plusieurs ticks fixes
+
+Le module `src/application/advance-match-fixed-steps.ts` relie maintenant le contrat d'entrée à l'avancement Core :
+
+- il reçoit le nombre entier de ticks calculé par l'horloge Application ;
+- il réutilise les commandes maintenues à chaque tick ;
+- il transmet les commandes ponctuelles au premier tick exécuté seulement ;
+- si zéro tick est disponible, il retourne sans modifier l'état et indique que les commandes ponctuelles ne sont pas consommées ;
+- il conserve chaque résultat de frame dans l'ordre, afin que le Client puisse traiter les événements de présentation produits par un tick antérieur ;
+- il arrête immédiatement la boucle lorsqu'une victoire est enregistrée ;
+- il utilise exactement `FIXED_STEP_SECONDS` et injecte la source aléatoire dans chaque avancement Core.
+
+Le résultat expose `executedSteps` et `oneShotConsumed`. Le Client garde donc son snapshot ponctuel tant qu'aucun tick ne l'a consommé, puis vide son tampon après le premier tick exécuté. Si la partie est déjà terminée, aucun tick ni aucune commande ne sont traités.
+
+Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le futur pilote Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
