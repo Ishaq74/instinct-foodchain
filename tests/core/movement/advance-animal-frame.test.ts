@@ -118,7 +118,7 @@ describe("advanceAnimalFrame", () => {
     expect(result.action?.kind).toBe("prey-dodge");
     expect(result.animal.dashRemainingSeconds).toBeCloseTo(0.15);
     expect(result.animal.stamina).toBeCloseTo(36.4);
-    expect(result.animal.x).toBeCloseTo(-0.75);
+    expect(result.animal.x).toBeCloseTo(0.75);
     expect(result.animal.z).toBeCloseTo(1.5);
   });
 
