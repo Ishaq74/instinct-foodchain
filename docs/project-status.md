@@ -30,6 +30,7 @@ Dernière mise à jour : 25 décembre 2026.
 | Vol hors dash | Extrait, non intégré | Retour de l'altitude vers 14 à 6 unités/seconde maximum dans `src/core/movement/calculate-flight-altitude.ts`. L'orchestration choisit cette règle uniquement hors dash. |
 | Camouflage Core | Extrait | Règle historique isolée dans `src/core/perception/is-hidden.ts`, avec seuils stricts et tests de limites. |
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
+| Cooldown du cri | Préservé dans l'orchestration | `cryCooldownSeconds` est décrémenté à chaque frame, comme le champ historique `cc` dans `move()`. |
 | Orchestration du déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-movement.ts` coordonne timers, locomotion ou dash, altitude, limites, pénalité et endurance continue pour un animal par frame. |
 | Décision de comportement | Extraite, non intégrée | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
