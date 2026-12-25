@@ -35,9 +35,9 @@ Dernière mise à jour : 25 décembre 2026.
 | Décision de comportement | Extraite, non intégrée | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
 | Orchestration d'une frame IA | Extraite, non intégrée | `src/core/ai/advance-animal-ai-frame.ts` consomme les occasions d'action avec une source aléatoire injectée, préserve l'ordre des tirages et délègue à `advanceAnimalFrame()`. |
 | Effets gameplay du cri | Extraits, non intégrés | `src/core/game/apply-cry.ts` applique le cooldown, le signal de flair, la mémoire adverse et le gel conditionnel de la lionne. Audio et message restent côté Client. |
-| Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
+| Timers de partie | Extraits, non intégrés | `src/core/game/advance-match-timers.ts` fait progresser le temps restant, la faim du prédateur et la durée du flair en conservant leurs bornes historiques. |\n| Résolution de victoire | Extraite, non intégrée | `src/core/game/evaluate-victory.ts` applique les quatre conditions et leur priorité historique, sans avancer le temps ni la faim et sans gérer la présentation. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
-| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire et effets gameplay du cri sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
+| Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash, orchestration du déplacement, décision de comportement, orchestration d'une frame IA, évaluation des conditions de victoire, effets gameplay du cri et progression des timers de partie sont isolés ; le branchement au prototype reste à faire. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
@@ -65,7 +65,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-La prochaine étape est de caractériser le signal manuel de flair (touche F) et son interaction avec la visibilité/perception, puis de préparer une frontière de commandes Core/Client sans déplacer `update()` en bloc.
+La prochaine étape est de concevoir la frontière de commandes Core/Client et l'ordre explicite d'une frame complète, sans déplacer `update()` en bloc. Le signal F, le cri, la progression des timers et l'indicateur olfactif ont maintenant des responsabilités documentées distinctement.
 
 ## 6. Environnement et validation locale
 
