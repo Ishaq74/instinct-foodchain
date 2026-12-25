@@ -255,26 +255,28 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await page.goto("/pilot.html");
   await startPilotMatch(page);
 
-  // Keep the gazelle moving through the real fixed-step simulation.
-  // Depending on the live predator AI, either side can reach its win condition.
-  await page.keyboard.down("w");
-  await page.keyboard.down("Shift");
   const resultPanel = page.getByTestId("result-panel");
   const status = page.getByTestId("pilot-status");
+  const initialDistance = Number(await status.getAttribute("data-refuge-distance"));
+  expect(Number.isFinite(initialDistance)).toBe(true);
+
+  // Use the physical arrow key and explicit left Shift code so the test does
+  // not depend on the host keyboard layout.
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ShiftLeft");
   try {
-    // Wait for either a predator capture or the exact refuge victory condition.
+    // Verify that the input actually moves the gazelle before waiting for a
+    // victory. This makes input regressions fail close to their cause.
     await expect.poll(
-      async () => {
-        if (await resultPanel.isVisible()) return true;
-        const distance = await status.getAttribute("data-refuge-distance");
-        return distance !== null && Number(distance) < 3;
-      },
-      { timeout: 30_000 },
-    ).toBe(true);
-    await expect(resultPanel).toBeVisible();
+      async () => Number(await status.getAttribute("data-refuge-distance")),
+      { timeout: 5_000 },
+    ).toBeLessThan(initialDistance);
+
+    // Either the predator captures the gazelle or it reaches the refuge.
+    await expect(resultPanel).toBeVisible({ timeout: 25_000 });
   } finally {
-    await page.keyboard.up("Shift");
-    await page.keyboard.up("w");
+    await page.keyboard.up("ShiftLeft");
+    await page.keyboard.up("ArrowUp");
   }
 
   const resultTitle = await page.getByTestId("result-title").innerText();
