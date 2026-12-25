@@ -47,6 +47,9 @@ Dernière mise à jour : 25 décembre 2026.
 | Qualité automatisée | À faire | ESLint, Prettier et GitHub Actions restent à configurer selon la phase qualité. |
 | Multijoueur | Futur | Aucun serveur autoritaire, matchmaking ou protocole réseau existant établi. |
 
+
+| Contrat des entrées Application | Extrait, testé, non branché | `src/application/match-input.ts` sépare déplacement maintenu et commandes ponctuelles ; le premier tick reçoit les commandes ponctuelles, les suivants ne reçoivent que le déplacement. Le Client devra conserver les commandes en attente lorsqu'aucun tick n'est exécuté. |
+
 ## 3. Contenu réellement audité
 
 Le prototype concentre dans index.html :
