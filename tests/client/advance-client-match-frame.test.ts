@@ -57,6 +57,9 @@ describe("advanceClientMatchFrame", () => {
     expect(result.executedSteps).toBe(2);
     expect(result.frames).toHaveLength(2);
     expect(result.state.status).toBe("playing");
+    if (result.state.status !== "playing") {
+      throw new Error("Expected a playing application state.");
+    }
     expect(result.state.match.remainingTime).toBeCloseTo(90 - 2 * FIXED_STEP_SECONDS);
     expect(result.accumulatorSeconds).toBeCloseTo(FIXED_STEP_SECONDS / 2);
     expect(result.oneShotConsumed).toBe(true);
