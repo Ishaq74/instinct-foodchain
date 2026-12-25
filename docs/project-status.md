@@ -72,9 +72,9 @@ Le README racine présente des matchs en ligne asymétriques, odorat, ouïe, ale
 
 Ces éléments sont la vision produit. L'audit statique ne confirme pas leur implémentation complète. L'odorat, l'ouïe, le matchmaking, la progression, les salons privés et plusieurs capacités annoncées ne sont pas démontrés dans le code examiné.
 
-## 5. Prochaine étape recommandée
+## 5. Pilote navigateur en cours de validation
 
-L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application sont maintenant définies et testées dans `src/application/match-lifecycle.ts`. L'horloge fixe, le contrat des entrées et l'orchestration de plusieurs ticks sont maintenant définis et testés. Le premier adaptateur de frame Client est extrait et testé ; la prochaine étape est l'adaptateur navigateur : collecte clavier, tampon des commandes ponctuelles, boucle de rendu Three.js, pause et visibilité de l'onglet.
+L'état initial et l'avancement d'un `MatchState` sont définis par `createMatchState()` et `advanceMatchState()`. Les transitions de cycle de vie Application, l'horloge fixe, le contrat des entrées et l'orchestration multi-ticks sont testés. Le pilote isolé `pilot.html` branche désormais le clavier, la souris, le cycle de vie, la simulation fixe et un rendu Three.js minimal. La prochaine étape est sa validation locale et manuelle dans un navigateur, pas le remplacement du prototype historique.
 
 ## 6. Environnement et validation locale
 
@@ -87,7 +87,7 @@ Les résultats doivent être consignés depuis le terminal de développement ; l
 
 ## 7. Contraintes d'intégration de la boucle fixe
 
-L'audit de la boucle historique est documenté dans `docs/architecture/target-architecture.md`. Le pilote devra utiliser `match-input.ts` et `advance-match-fixed-steps.ts` : les commandes maintenues s'appliquent à chaque tick, les ponctuelles une seule fois même si une image rendue déclenche plusieurs ticks. Le temps passé en pause ou onglet masqué ne sera pas rattrapé à la reprise. La boucle du navigateur, l'écoute de visibilité et l'interpolation restent à implémenter côté Client ; le Core demeure indépendant de l'horloge.
+L'audit de la boucle historique est documenté dans `docs/architecture/target-architecture.md`. Le pilote utilise `match-input.ts` et `advance-match-fixed-steps.ts` : les commandes maintenues s'appliquent à chaque tick, les ponctuelles une seule fois même si une image rendue déclenche plusieurs ticks. Le temps passé en pause ou onglet masqué n'est pas rattrapé à la reprise. L'interpolation reste à étudier côté Client ; le Core demeure indépendant de l'horloge.
 
 
 ### Ajustement de validation
@@ -97,13 +97,13 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 
 ### Adaptateur de frame Client
 
-- État : extrait, tests ajoutés, validation locale à faire.
+- État : intégré au pilote isolé ; tests unitaires existants, nouvelle validation locale à faire.
 - Fichier : `src/client/advance-client-match-frame.ts`.
 - Responsabilité : relier l'horloge fixe et l'orchestration multi-ticks au cycle de vie Application. Il ignore le temps en menu/pause/fin, conserve le reliquat et promeut la victoire en phase `finished`.
-- Limite : aucune dépendance au DOM ou à Three.js ; la boucle navigateur et le rendu restent à construire.
+- Limite : aucune dépendance au DOM ou à Three.js ; le pilote navigateur reste un adaptateur séparé.
 
 
-| Collecte clavier Client | Extraite, testée, non branchée au DOM | `src/client/keyboard-match-input.ts` traduit les codes de touches en commandes maintenues et ponctuelles. Les commandes ponctuelles restent en attente jusqu'à confirmation de consommation ; la vue peut changer indépendamment d'un tick. Le contrôleur d'événements navigateur et le rendu restent à construire. |
+| Collecte clavier Client | Branchée au pilote isolé ; nouvelle validation locale à faire | `src/client/keyboard-match-input.ts` traduit W/A/S/D, Z/Q/S/D et les flèches en commandes maintenues, et conserve les commandes ponctuelles jusqu'à confirmation de consommation. `src/client/pilot.ts` relaie les événements DOM et traite séparément le changement de caméra. |
 
 
 | Pilote navigateur isolé | Implémenté, validation navigateur en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
