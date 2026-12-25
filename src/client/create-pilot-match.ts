@@ -3,6 +3,15 @@ import { animalCatalog } from "@/core/data/animals";
 import { createMatchState } from "@/core/game/create-match-state";
 import type { MatchState } from "@/core/game/create-match-state";
 
+export const PILOT_REFUGE = { x: 0, z: 75 } as const;
+
+export const PILOT_CONCEALMENT_ZONES = [
+  { x: -18, z: 8, radius: 8 },
+  { x: 17, z: 24, radius: 9 },
+  { x: -12, z: 43, radius: 10 },
+  { x: 20, z: 56, radius: 8 },
+] as const;
+
 /**
  * Small, deterministic starting scenario for the isolated browser pilot.
  * It exercises the real prey/predator Core rules without importing the
@@ -35,13 +44,8 @@ export function createPilotMatch(): MatchState<AiControlledAnimal, AiControlledA
     ai: createAnimal(0, -25, Math.PI),
     playerDefinition: animalCatalog.gazelle,
     aiDefinition: animalCatalog.lioness,
-    refuge: { x: 0, z: 75 },
+    refuge: PILOT_REFUGE,
     windAngle: Math.PI / 2,
-    concealmentZones: [
-      { x: -18, z: 8, radius: 8 },
-      { x: 17, z: 24, radius: 9 },
-      { x: -12, z: 43, radius: 10 },
-      { x: 20, z: 56, radius: 8 },
-    ],
+    concealmentZones: PILOT_CONCEALMENT_ZONES,
   });
 }
