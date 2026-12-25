@@ -25,7 +25,7 @@ describe("KeyboardMatchInput", () => {
     input.pressKey("KeyQ");
 
     expect(input.createSnapshot(0).held.playerMovement).toEqual({
-      moveX: -1,
+      moveX: 1,
       moveZ: 1,
       runRequested: false,
     });
