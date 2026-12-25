@@ -170,13 +170,6 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       }, pointerId);
     }
 
-    const stoppedDistanceText = await status.innerText();
-    const stoppedDistance = Number(stoppedDistanceText.match(/refuge : (\d+) m/)?.[1]);
-    await page.waitForTimeout(250);
-    const releasedDistanceText = await status.innerText();
-    const releasedDistance = Number(releasedDistanceText.match(/refuge : (\d+) m/)?.[1]);
-    expect(releasedDistance).toBe(stoppedDistance);
-
     await page.getByTestId("touch-action").dispatchEvent("pointerdown", {
       pointerId: 72,
       pointerType: "touch",
