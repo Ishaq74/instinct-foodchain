@@ -44,7 +44,7 @@ export function evaluateVictory(
   if (
     horizontalDistance(predator, prey) < captureDistance &&
     Math.abs(predator.y - prey.y) < 1.8 &&
-    prey.dashRemainingSeconds <= 0
+    !(prey.dashRemainingSeconds > 0)
   ) {
     return { winner: "predator", reason: "prey-captured" };
   }
