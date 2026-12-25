@@ -34,6 +34,46 @@ describe("createSavannaDecor", () => {
     });
   });
 
+
+  it("binds the prototype wind motion to the instanced grass shader", () => {
+    const windTime = { value: 0 };
+    const decor = createSavannaDecor(
+      savannaPresentation,
+      () => 0.5,
+      windTime,
+    );
+    const grass = decor.getObjectByName(
+      "savanna-grass-tuft-instances",
+    ) as THREE.InstancedMesh;
+    const material = grass.material as THREE.MeshLambertMaterial;
+    const shader = {
+      uniforms: {},
+      vertexShader: "#include <begin_vertex>",
+      fragmentShader: "",
+    } as unknown as THREE.WebGLProgramParametersWithUniforms;
+
+    material.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+
+    expect(shader.uniforms["uWindTime"]).toBe(windTime);
+    expect(shader.vertexShader).toContain("uniform float uWindTime;");
+    expect(shader.vertexShader).toContain("instanceMatrix[3][0] * 0.3");
+    expect(shader.vertexShader).toContain("instanceMatrix[3][2] * 0.2");
+    expect(shader.vertexShader).toContain("* position.y * position.y");
+
+    windTime.value = 2.5;
+    expect(shader.uniforms["uWindTime"].value).toBe(2.5);
+
+    decor.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+        for (const item of materials) item.dispose();
+      }
+    });
+  });
+
   it("groups grass blades into clumps using the injected random source", () => {
     let seed = 0;
     const decor = createSavannaDecor(savannaPresentation, () => {
