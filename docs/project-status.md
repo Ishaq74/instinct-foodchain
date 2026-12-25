@@ -107,3 +107,5 @@ Le scénario qui vérifie l'arrêt des ticks après victoire a été corrigé : 
 
 
 | Pilote navigateur isolé | Implémenté, validation navigateur en attente | `pilot.html` et `src/client/pilot.ts` relient les entrées clavier/souris, le pas fixe, le cycle de vie Application et un rendu Three.js minimal. Scénario gazelle contre lionne créé dans `create-pilot-match.ts`. Le build inclut les deux pages. Tests unitaires de configuration du scénario ajoutés ; tests manuels navigateur à effectuer avant toute migration de `index.html`. |
+
+| Typage Three.js du Client | Correctif en cours | `@types/three` est une dépendance de développement alignée sur Three.js `0.188.0`. Elle fournit les déclarations TypeScript manquantes sans ajouter de code au bundle navigateur. Le lockfile pnpm doit être régénéré avec `pnpm install`. |
