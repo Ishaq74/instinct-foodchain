@@ -148,7 +148,9 @@ export function decideAnimalBehavior(
       distanceToOpponent < (definition.canFly ? 20 : 9)
     ) {
       const directionX = opponent.x - animal.x;
-      const directionY = -animal.y;
+      // Avoid propagating JavaScript's negative zero for an animal on the
+      // ground; direction components are consumed as ordinary vector values.
+      const directionY = animal.y === 0 ? 0 : -animal.y;
       const directionZ = opponent.z - animal.z;
       const length = Math.hypot(directionX, directionY, directionZ);
 
