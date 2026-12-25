@@ -245,6 +245,7 @@ function updatePanels(): void {
   pausePanel.hidden = applicationState.status !== "paused";
   resultPanel.hidden = applicationState.status !== "finished";
   touchControls.hidden = applicationState.status !== "playing";
+  if (applicationState.status !== "playing") releaseTouchHeldControls();
 
   if (applicationState.status === "finished") {
     const victory = applicationState.match.victory;
@@ -433,10 +434,9 @@ function animate(timestamp: number): void {
         : Math.max(0, (timestamp - lastFrameTimestamp) / 1000);
     lastFrameTimestamp = timestamp;
 
-    if (
-      keyboard.consumeViewToggleRequest() ||
-      touch.consumeViewToggleRequest()
-    ) {
+    const keyboardViewToggle = keyboard.consumeViewToggleRequest();
+    const touchViewToggle = touch.consumeViewToggleRequest();
+    if (keyboardViewToggle || touchViewToggle) {
       closeCamera = !closeCamera;
     }
 
@@ -495,6 +495,8 @@ function releaseTouchHeldControls(): void {
   touch.releaseHeldControls();
   joystickPointerId = null;
   sprintPointerId = null;
+  cameraTouchPointerId = null;
+  cameraTouchLastPosition = null;
   touchJoystickKnob.style.transform = "";
 }
 
