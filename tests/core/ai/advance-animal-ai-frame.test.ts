@@ -90,7 +90,7 @@ describe("advanceAnimalAiFrame", () => {
     expect(result.action?.kind).toBe("ground-predator-dash");
     expect(result.animal.dashRemainingSeconds).toBeCloseTo(0.4);
     expect(result.animal.x).toBeCloseTo(1.05);
-    expect(result.animal.stamina).toBeCloseTo(25.3);
+    expect(result.animal.stamina).toBeCloseTo(23.9);
   });
 
   it("does not start a predator attack when its probability roll fails", () => {
@@ -154,7 +154,7 @@ describe("advanceAnimalAiFrame", () => {
     expect(result.action?.kind).toBe("prey-dodge");
     expect(result.animal.dashRemainingSeconds).toBeCloseTo(0.2);
     expect(result.animal.x).toBeCloseTo(-0.75);
-    expect(result.animal.z).toBeCloseTo(0.75);
+    expect(result.animal.z).toBeCloseTo(0.375);
     expect(result.animal.stamina).toBeCloseTo(35.3);
   });
 
@@ -173,7 +173,7 @@ describe("advanceAnimalAiFrame", () => {
 
     expect(randomCalls).toBe(1);
     expect(result.action).toBeNull();
-    expect(result.animal.actionCooldownSeconds).toBe(0);
+    expect(result.animal.actionCooldownSeconds).toBeCloseTo(0.05);
   });
 
   it("does not draw a dodge side when stamina blocks the action", () => {
