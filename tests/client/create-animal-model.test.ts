@@ -1,0 +1,56 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { createAnimalModel } from "@/client/animals/create-animal-model";
+
+describe("createAnimalModel", () => {
+  it("creates distinct models for the four currently selectable savanna species", () => {
+    const models = ["lioness", "cheetah", "gazelle", "zebra"] as const;
+    const groups = models.map((species) => createAnimalModel(species));
+
+    expect(groups.map(({ group }) => group.name)).toEqual([
+      "animal-model-lioness",
+      "animal-model-cheetah",
+      "animal-model-gazelle",
+      "animal-model-zebra",
+    ]);
+    expect(groups[1].group.getObjectByName("animal-spot-1-0")).toBeInstanceOf(THREE.Mesh);
+    expect(groups[2].group.getObjectByName("animal-horn-1")).toBeInstanceOf(THREE.Mesh);
+    expect(groups[3].group.getObjectByName("animal-stripe-1-0")).toBeInstanceOf(THREE.Mesh);
+
+    for (const model of groups) model.dispose();
+  });
+
+  it("animates the four legs with speed and preserves the ground height", () => {
+    const model = createAnimalModel("gazelle");
+    const leg = model.group.getObjectByName("animal-leg-1--1");
+
+    expect(leg).toBeInstanceOf(THREE.Group);
+    model.updateAnimation(8, 0.25, false, 1.5);
+
+    expect((leg as THREE.Group).rotation.x).not.toBe(0);
+    expect(model.group.position.y).toBe(1.5);
+
+    model.dispose();
+  });
+
+  it("animates falcon wings and the rabbit's running bounce", () => {
+    const falcon = createAnimalModel("falcon");
+    const wing = falcon.group.getObjectByName("animal-wing-1");
+    expect(wing).toBeInstanceOf(THREE.Group);
+    falcon.updateAnimation(12, 0.1, true, 14);
+    expect((wing as THREE.Group).rotation.z).toBe(-0.7);
+    expect(falcon.group.position.y).toBe(14);
+    falcon.dispose();
+
+    const rabbit = createAnimalModel("rabbit");
+    rabbit.updateAnimation(4, 0.25, false, 0);
+    expect(rabbit.group.position.y).toBeGreaterThan(0);
+    rabbit.dispose();
+  });
+
+  it("rejects species without a historical presentation model", () => {
+    expect(() => createAnimalModel("wolf")).toThrow(
+      'No 3D model is defined for "wolf".',
+    );
+  });
+});
