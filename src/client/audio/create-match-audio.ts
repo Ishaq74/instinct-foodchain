@@ -120,7 +120,7 @@ export function createMatchAudio(
   return {
     setVolume(nextVolume): void {
       volume = Number.isFinite(nextVolume)
-        ? Math.min(1, Math.max(0, nextVolume))
+        ? Math.min(1.5, Math.max(0, nextVolume))
         : 1;
       if (context !== null && masterGain !== null) {
         masterGain.gain.setValueAtTime(volume, context.currentTime);
