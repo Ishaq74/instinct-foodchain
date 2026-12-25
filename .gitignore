@@ -32,3 +32,6 @@ pnpm-debug.log*
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Vitest
+.vitest/
