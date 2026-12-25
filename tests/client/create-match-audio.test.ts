@@ -5,13 +5,14 @@ function createFakeAudioContext() {
   const tones: number[] = [];
   const filters: number[] = [];
   const noiseSources: Array<{ start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }> = [];
-  const resume = vi.fn(async () => undefined);
-  const suspend = vi.fn(async () => undefined);
+  let state: AudioContextState = "suspended";
+  const resume = vi.fn(async () => { state = "running"; });
+  const suspend = vi.fn(async () => { state = "suspended"; });
   const close = vi.fn(async () => undefined);
   const context = {
     currentTime: 12,
     sampleRate: 8,
-    state: "suspended",
+    get state() { return state; },
     destination: {},
     createBuffer: vi.fn(() => ({
       getChannelData: () => new Float32Array(8),
