@@ -170,6 +170,42 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       }, pointerId);
     }
 
+    const stoppedDistanceText = await status.innerText();
+    const stoppedDistance = Number(stoppedDistanceText.match(/refuge : (\d+) m/)?.[1]);
+    await page.waitForTimeout(250);
+    const releasedDistanceText = await status.innerText();
+    const releasedDistance = Number(releasedDistanceText.match(/refuge : (\d+) m/)?.[1]);
+    expect(releasedDistance).toBe(stoppedDistance);
+
+    await page.getByTestId("touch-action").dispatchEvent("pointerdown", {
+      pointerId: 72,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect.poll(
+      async () => page.getByTestId("stamina-meter").evaluate((element) =>
+        (element as HTMLElement).style.width,
+      ),
+    ).toBe("85%");
+
+    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
+      pointerId: 73,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect(page.getByTestId("pilot-message")).toHaveText(
+      "Votre cri révèle votre position à la lionne.",
+    );
+
+    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
+      pointerId: 74,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect(page.getByTestId("pilot-message")).toHaveText(
+      "Votre flair est activé.",
+    );
+
     expect(browserErrors).toEqual([]);
   } finally {
     await context.close();
