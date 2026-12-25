@@ -117,8 +117,8 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 3. **Données visuelles :** `savanna-presentation.ts` regroupe les paramètres de présentation. `create-savanna-environment.ts` construit la scène, le sol, les zones de camouflage et le refuge ; `create-savanna-decor.ts` construit les rochers, touffes, acacias et rochers lointains en lots instanciés. La couche décorative finale de la savane est donc partiellement migrée. Le ciel shader et le sol texturé sont désormais migrés. Le balancement au vent des touffes instanciées et les poussières flottantes ambiantes sont migrés ; les autres couches de végétation animée et les modèles restent à migrer.
 4. **Espèces et représentation :** les quatre espèces de savane sont transmises à la simulation via leurs définitions Core, mais les deux animaux visibles utilisent encore des meshes génériques. Les modèles propres à chaque espèce ne sont pas migrés.
 5. **Biomes :** seul l'environnement de savane est présent dans le pilote. Prairie, forêt et désert ne sont pas reconstruits.
-6. **Animations et effets :** locomotion des membres, ailes, saut du lapin, poussières ambiantes et flair directionnel à 14 particules sont migrés côté Client. L'introduction cinématique de confrontation est migrée avec approche, pose d'impact et caméra ; les sons d'impact et les autres effets audio restent à migrer.
-7. **Audio :** aucun équivalent complet de `sound()` n'est présent.
+6. **Animations et effets :** locomotion des membres, ailes, saut du lapin, poussières ambiantes, flair directionnel à 14 particules et introduction cinématique de confrontation sont migrés côté Client. L'impact sonore historique est déclenché une fois au seuil de 1,8 s.
+7. **Audio :** les sons synthétiques connus du prototype sont reconstruits dans `create-match-audio.ts` avec Web Audio API. Les préférences et réglages de volume, leur persistance et l'écoute sur appareils réels restent à valider.
 8. **Options et persistance :** réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et sauvegarde ne sont pas migrés.
 9. **Capacités par espèce :** le prototype lui-même ne possède pas un système général de compétences. Les différences de gameplay confirmées sont principalement les statistiques, le vol et le gel associé au cri de la lionne. Les capacités annoncées dans les descriptions marketing ne doivent pas être considérées comme des règles historiques existantes.
 
@@ -143,8 +143,7 @@ Ordre proposé, sans changement prématuré de point d'entrée :
 1. **Compléter la migration de la savane** : migrer la végétation animée restante et les autres éléments historiques, en conservant les données de gameplay (`PilotScenario`) et les paramètres visuels (`SavannaPresentation`) séparés.
 2. **Étendre la sélection par biome et par camp** : le choix des quatre espèces de savane est déjà branché ; les autres espèces ne seront proposées qu'avec un environnement et une représentation jouables.
 3. **Migrer les biomes et les modèles** : un biome et ses espèces à la fois, avec comparaison visuelle.
-4. **Migrer les animations, effets, caméra et audio**.
-5. **Migrer options, préférences et localisation**.
+4. **Compléter le Client** : valider l'audio sur appareils réels, puis migrer les réglages de volume, les préférences et la localisation.
 6. **Comparer des parcours complets prototype/pilote** avant de toucher à `index.html` ou de supprimer `pilot.html`.
 
 ## 7. Décision
