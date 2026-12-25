@@ -89,7 +89,7 @@ describe("advanceAnimalMovement", () => {
       animal: {
         ...animal,
         stamina: 50,
-        dashRemainingSeconds: 0.5,
+        dashRemainingSeconds: 1,
       },
       definition: groundPredator,
       command: { moveX: 1, moveZ: 0, runRequested: true },
