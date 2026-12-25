@@ -106,7 +106,7 @@ L'IA reçoit bien la position et la vitesse du joueur après son déplacement, c
 
 ### 3.5 Hasard
 
-La logique de décision IA conserve l'ordre des tirages conditionnels à l'intérieur du Core. En revanche, l'ancienne page consommait aussi `R()` pour des effets audio/visuels à chaque frame. Ces tirages cosmétiques n'existent pas dans le pilote actuel. Avec une même graine globale, la séquence aléatoire des décisions IA divergera donc après les premiers effets cosmétiques supprimés. La distribution des décisions n'est pas nécessairement modifiée, mais une parité exacte de replay à graine identique n'est pas établie.
+La logique de décision IA conserve l'ordre des tirages conditionnels à l'intérieur du Core. En revanche, l'ancienne page consommait aussi `R()` pour des effets audio/visuels à chaque frame. Le Client possède maintenant un générateur de présentation privé pour l'audio ; ces tirages ne consomment donc pas la source aléatoire injectée au Core. Avec une même graine globale, la séquence aléatoire des décisions IA diverge toujours de l'ancien prototype, car les anciens tirages cosmétiques globaux ne sont pas réintroduits. La distribution des décisions n'est pas nécessairement modifiée, mais une parité exacte de replay à graine identique n'est pas établie.
 
 Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet effet de bord. Si le replay déterministe devient une exigence, séparer explicitement les flux aléatoires gameplay et présentation.
 
@@ -134,7 +134,7 @@ Les tests sont organisés par module Core, Application et Client. La couverture 
 - adaptateurs clavier et tactile ;
 - tests navigateur du pilote.
 
-Ces tests prouvent les contrats des modules testés, pas la parité visuelle et fonctionnelle complète avec `index.html`. Il manque encore des parcours comparatifs portant sur le catalogue, les quatre biomes, les menus/options, les animations, l'audio et les effets historiques.
+Ces tests prouvent les contrats des modules testés, pas la parité visuelle et fonctionnelle complète avec `index.html`. Il manque encore des parcours comparatifs portant sur le catalogue, les quatre biomes, les menus/options, les animations et les effets historiques ; l'audio doit aussi être écouté sur des appareils réels.
 
 ## 6. Priorités de continuation
 
