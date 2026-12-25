@@ -231,6 +231,25 @@ Le stack propose 60 ticks par seconde. C'est une cible à valider avec tests et 
 
 Le passage d'un dt variable à un pas fixe peut changer le comportement si l'intégration numérique, les cooldowns ou les tirages aléatoires sont mal transposés. Les tests de caractérisation doivent précéder ce changement.
 
+
+### Premier orchestrateur de frame réellement implémenté
+
+Le contrat conceptuel ci-dessus a maintenant un premier point d'entrée concret : `src/core/game/advance-match-frame.ts`. Il ne remplace pas encore le prototype et ne crée pas une boucle de jeu ; il compose les fonctions Core déjà extraites.
+
+Son ordre est explicite :
+1. appliquer le cri du joueur si demandé ;
+2. appliquer le signal manuel F ensuite, afin qu'il fixe le flair à 3 secondes même si le cri a aussi été demandé ;
+3. avancer le joueur (action éventuelle puis mouvement) ;
+4. calculer et avancer l'IA à partir de la position et de la vitesse actualisées du joueur ;
+5. avancer les timers de partie ;
+6. évaluer la victoire.
+
+L'entrée contient les deux états animaux, leurs définitions, la commande de déplacement du joueur, son action éventuelle, les commandes de cri/flair, le refuge, le vent, les zones de dissimulation, les timers, le delta et une fonction aléatoire. Le résultat contient les états actualisés, les timers, les actions initialisées, les signaux déclenchés, les pénalités de dash et le résultat de victoire.
+
+Le joueur peut incarner l'un ou l'autre camp ; l'orchestrateur vérifie que les définitions sont de rôles opposés. Les champs appartenant à l'appelant (par exemple des identifiants cosmétiques) sont préservés, tandis que les champs de simulation modifiables sont retournés avec leurs types numériques élargis.
+
+Cette fonction n'a pas de dépendance Client, DOM, Three.js ou horloge. Elle ne gère pas la création de partie, le statut running/paused/finished, la boucle à pas fixe, les entrées physiques, les sons ou le rendu. Ces responsabilités appartiennent respectivement à Application et Client. Elle est testée, mais reste non intégrée au prototype.
+
 ## 6. Arborescence progressive
 
 ~~~text
