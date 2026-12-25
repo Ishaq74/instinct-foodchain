@@ -32,7 +32,8 @@ Dernière mise à jour : 25 décembre 2026.
 | Perception Core | Extraite | Trois canaux historiques isolés dans `src/core/perception/can-detect.ts` : vue, mouvement et vent. |
 | Cooldown du cri | Préservé dans l'orchestration | `cryCooldownSeconds` est décrémenté à chaque frame, comme le champ historique `cc` dans `move()`. |
 | Orchestration du déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-movement.ts` coordonne timers, locomotion ou dash, altitude, limites, pénalité et endurance continue pour un animal par frame. |
-| Décision de comportement | Extraite, non intégrée | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
+| Décision de comportement | Extraite, non intégrée |
+| Orchestration d'une frame IA | Extraite, non intégrée | `src/core/ai/advance-animal-ai-frame.ts` consomme les occasions d'action avec une source aléatoire injectée, préserve l'ordre des tirages et délègue à `advanceAnimalFrame()`. | `src/core/ai/decide-animal-behavior.ts` calcule mémoire de cible, direction de poursuite/fuite et occasions d'action sans hasard ni exécution. |
 | Orchestration action + déplacement | Extraite, non intégrée | `src/core/movement/advance-animal-frame.ts` initialise et applique une action acceptée avant de faire avancer le mouvement dans la même frame. Les décisions IA restent hors périmètre. |
 | Extraction du gameplay | En cours | Distance, camouflage, détection, calcul de locomotion horizontale, variation continue d'endurance, retour d'altitude, initialisation des actions, application à l'état animal, progression du dash, pénalité de fin de dash et orchestration du déplacement sont isolés ; orchestration et exécution de l'IA, ainsi que les conditions de victoire, restent dans le prototype. La fonction de locomotion n'est pas encore branchée au prototype. |
 | Tests navigateur | À faire | Playwright est retenu, mais pas encore configuré. |
@@ -62,7 +63,7 @@ Ces éléments sont la vision produit. L'audit statique ne confirme pas leur imp
 
 ## 5. Prochaine étape recommandée
 
-Après validation de la décision de comportement, extraire séparément l'orchestration IA qui consomme les occasions d'action avec un hasard contrôlé puis transmet la commande à `advanceAnimalFrame()`. Ne pas déplacer `think()` ou `update()` en bloc.
+La prochaine étape est de caractériser les interactions IA avec le cycle complet (notamment combat, cri et conditions de victoire), puis de préparer son branchement côté Client sans déplacer `think()` ou `update()` en bloc.
 
 ## 6. Environnement et validation locale
 
