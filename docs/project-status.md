@@ -53,7 +53,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Catalogue de sélection : limité aux quatre espèces de savane et aux rôles proie/prédateur actuels.
 - Modèles : `create-animal-model.ts` reconstruit les silhouettes historiques de la lionne, du guépard, de la gazelle, du zèbre, du faucon, du renard et du lapin. Le pilote instancie les modèles de la gazelle, du zèbre, de la lionne ou du guépard selon la sélection ; la marche/course, les ailes du faucon et le bond du lapin sont animés côté Client.
 - Biomes : prairie, forêt et désert non reconstruits.
-- Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules de présentation ; les sons d'impact et les autres effets audio restent à migrer.
+- Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules Client. Les effets audio synthétiques historiques sont branchés via le service audio dédié.
 - Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Les réglages de volume, les préférences audio et une validation d'écoute sur appareils réels restent à faire.
 - Interface et options : difficulté, réglages graphiques, ambiance, volume, sensibilité, raccourcis, langue et préférences à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
@@ -77,7 +77,7 @@ Cette validation confirme les tests et parcours automatisés présents à cette 
 1. Valider localement le lot audio, puis écouter et vérifier les sons sur navigateur et appareil tactile ; les réglages de volume restent à migrer.
 2. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 3. Migrer les environnements et les modèles, un biome à la fois.
-4. Migrer animations, effets, caméra, audio, options et préférences.
+4. Migrer les options, préférences, réglages audio/volume et localisation.
 5. Comparer les parcours complets prototype/pilote.
 6. Décider seulement après cette validation du futur point d'entrée principal et du devenir de `pilot.html`.
 
