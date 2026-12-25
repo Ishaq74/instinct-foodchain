@@ -132,7 +132,8 @@ Les tests sont organisés par module Core, Application et Client. La couverture 
 - cri, timers, état de partie et priorité des victoires ;
 - horloge fixe, commandes ponctuelles, cycle de vie et multi-ticks ;
 - adaptateurs clavier et tactile ;
-- tests navigateur du pilote.
+- ambiance jour/crépuscule/nuit, teintes du ciel et du brouillard, intensités lumineuses et retour sans cumul ;
+- tests navigateur du pilote, dont la persistance des réglages graphiques et l’import des préférences historiques.
 
 Ces tests prouvent les contrats des modules testés, pas la parité visuelle et fonctionnelle complète avec `index.html`. Il manque encore des parcours comparatifs portant sur le catalogue, les quatre biomes, les menus/options, les animations et les effets historiques ; l'audio doit aussi être écouté sur des appareils réels.
 

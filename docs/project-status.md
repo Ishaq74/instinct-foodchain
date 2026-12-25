@@ -70,11 +70,11 @@ Le développeur a confirmé localement, après récupération du commit `acb586c
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots de sensibilité caméra, difficulté IA, import des anciennes préférences et réglages graphiques. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots précédents, notamment les corrections E2E du menu. Le lot de réglages graphiques introduit dans la présente version reste à valider localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
-1. Valider localement le volume, la sensibilité caméra, la difficulté et leur persistance ; écouter les sons sur navigateur et appareil tactile.
+1. Valider localement les réglages graphiques nouvellement migrés, puis écouter les sons sur navigateur et appareil tactile.
 2. Terminer les options graphiques avec une qualité adaptative réellement mesurée, puis migrer les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
 3. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 4. Migrer les environnements et les modèles, un biome à la fois.
