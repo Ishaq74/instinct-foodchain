@@ -134,7 +134,7 @@ function applyDifficulty(value: string): void {
   }
 }
 
-function readLegacyNumber(key: "vol" | "sens", fallback: number): number {
+function readLegacyNumber(key: "vol" | "sens" | "diff", fallback: number): number {
   try {
     const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
     const value = legacy[key];
