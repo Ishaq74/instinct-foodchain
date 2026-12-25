@@ -85,49 +85,6 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.set(0, 6, -10);
 
-function createAnimalMesh(color: number): THREE.Group {
-  const animal = new THREE.Group();
-  const coat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x30271e, roughness: 1 });
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 18, 14),
-    coat,
-  );
-  body.scale.set(0.58, 0.62, 0.95);
-  body.position.y = 0.95;
-  body.castShadow = true;
-  animal.add(body);
-
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 16, 12),
-    coat,
-  );
-  head.position.set(0, 1.35, 0.85);
-  head.castShadow = true;
-  animal.add(head);
-
-  const muzzle = new THREE.Mesh(
-    new THREE.SphereGeometry(0.15, 12, 10),
-    dark,
-  );
-  muzzle.position.set(0, 1.25, 1.12);
-  animal.add(muzzle);
-
-  for (const x of [-0.34, 0.34]) {
-    for (const z of [-0.55, 0.55]) {
-      const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.075, 0.09, 0.65, 8),
-        coat,
-      );
-      leg.position.set(x, 0.38, z);
-      leg.castShadow = true;
-      animal.add(leg);
-    }
-  }
-
-  return animal;
-}
-
 let playerModel: AnimalModel | null = null;
 let aiModel: AnimalModel | null = null;
 
