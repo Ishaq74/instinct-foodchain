@@ -39,6 +39,7 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
   await expect(page.getByTestId("pilot-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
+  await expect(page.getByTestId("start-button")).toBeInViewport();
   await expect(page.getByTestId("audio-volume")).toHaveValue("100");
   await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1");
   await expect(page.getByTestId("difficulty")).toHaveValue("normal");
