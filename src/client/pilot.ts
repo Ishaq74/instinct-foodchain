@@ -20,6 +20,7 @@ import {
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/create-pilot-match";
+import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
 import {
   createSavannaAtmosphere,
@@ -127,9 +128,8 @@ function createAnimalMesh(color: number): THREE.Group {
   return animal;
 }
 
-const playerMesh = createAnimalMesh(0xc58a45);
-const aiMesh = createAnimalMesh(0x987044);
-scene.add(playerMesh, aiMesh);
+let playerModel: AnimalModel | null = null;
+let aiModel: AnimalModel | null = null;
 
 const flairRing = new THREE.Mesh(
   new THREE.TorusGeometry(1.3, 0.055, 8, 32),
@@ -233,6 +233,17 @@ function startPilot(): void {
   const menuState: MenuApplicationState = { status: "menu" };
   const setup = selectedSetup();
   const match = createPilotMatch(setup);
+  if (playerModel !== null) {
+    scene.remove(playerModel.group);
+    playerModel.dispose();
+  }
+  if (aiModel !== null) {
+    scene.remove(aiModel.group);
+    aiModel.dispose();
+  }
+  playerModel = createAnimalModel(match.playerDefinition.id);
+  aiModel = createAnimalModel(match.aiDefinition.id);
+  scene.add(playerModel.group, aiModel.group);
   applicationState = startMatch(menuState, match);
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
@@ -303,14 +314,26 @@ function updateHud(): void {
     (hidden ? " · cachée dans les herbes" : "");
 }
 
-function renderMatch(): void {
+function renderMatch(elapsedSeconds: number): void {
   const match = currentMatch();
-  if (match === null) return;
+  if (match === null || playerModel === null || aiModel === null) return;
 
-  playerMesh.position.set(match.player.x, match.player.y, match.player.z);
-  playerMesh.rotation.y = match.player.angle;
-  aiMesh.position.set(match.ai.x, match.ai.y, match.ai.z);
-  aiMesh.rotation.y = match.ai.angle;
+  playerModel.group.position.set(match.player.x, match.player.y, match.player.z);
+  playerModel.group.rotation.y = match.player.angle;
+  playerModel.updateAnimation(
+    match.player.speed,
+    elapsedSeconds,
+    match.player.dashRemainingSeconds > 0,
+    match.player.y,
+  );
+  aiModel.group.position.set(match.ai.x, match.ai.y, match.ai.z);
+  aiModel.group.rotation.y = match.ai.angle;
+  aiModel.updateAnimation(
+    match.ai.speed,
+    elapsedSeconds,
+    match.ai.dashRemainingSeconds > 0,
+    match.ai.y,
+  );
 
   flairRing.position.set(match.player.x, 0.12, match.player.z);
   flairRing.visible = match.flairSeconds > 0;
@@ -449,7 +472,7 @@ function animate(timestamp: number): void {
     touch.consumeViewToggleRequest();
   }
 
-  renderMatch();
+  renderMatch(timestamp / 1000);
   renderer.render(scene, camera);
 }
 
@@ -654,6 +677,8 @@ window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
   savannaMotes.geometry.dispose();
   savannaMotes.material.dispose();
+  playerModel?.dispose();
+  aiModel?.dispose();
   renderer.dispose();
 });
 
