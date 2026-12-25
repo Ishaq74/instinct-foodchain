@@ -71,3 +71,11 @@ Les commandes locales doivent être exécutées après récupération du dernier
 - `pnpm build`
 
 Les résultats doivent être consignés depuis le terminal de développement ; le dépôt GitHub seul ne prouve pas qu'ils ont été exécutés localement.
+
+## 7. Correctifs en attente de validation locale
+
+À la suite de la première validation de l'extraction IA :
+- `advance-animal-frame.ts` élargit explicitement le type de l'état intermédiaire après application d'une action. Les champs de simulation peuvent changer de valeur ; ils ne peuvent donc pas rester contraints par les types littéraux ou plus étroits d'un sous-type générique `T`.
+- `decide-animal-behavior.ts` normalise la composante verticale à `0` lorsque l'animal est au sol, au lieu de produire JavaScript `-0`. Le test de caractérisation existant compare déjà cette direction exacte.
+
+Ces corrections sont publiées, mais ne sont pas considérées comme validées tant que TypeScript, Vitest et le build n'ont pas été relancés localement.
