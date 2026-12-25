@@ -21,6 +21,8 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import { savannaPresentation } from "@/client/biomes/savanna-presentation";
+import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -61,7 +63,12 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.prepend(renderer.domElement);
 
-const scene = createSavannaEnvironment();
+const savannaWindTime = { value: 0 };
+const scene = createSavannaEnvironment(
+  savannaPilotScenario,
+  savannaPresentation,
+  savannaWindTime,
+);
 
 const camera = new THREE.PerspectiveCamera(
   68,
@@ -381,6 +388,7 @@ function createInputSnapshot() {
 }
 
 function animate(timestamp: number): void {
+  savannaWindTime.value = timestamp / 600;
   if (document.visibilityState === "hidden") return;
 
   if (applicationState.status === "playing") {
