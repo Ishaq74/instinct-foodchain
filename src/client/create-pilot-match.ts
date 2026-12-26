@@ -3,10 +3,8 @@ import { animalCatalog } from "@/core/data/animals";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import { createMatchState } from "@/core/game/create-match-state";
 import type { MatchState } from "@/core/game/create-match-state";
-import {
-  savannaPilotScenario,
-  type PilotScenario,
-} from "@/client/biomes/savanna/savanna-pilot";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import type { PilotScenario } from "@/client/biomes/pilot-scenario";
 
 export type PilotDifficulty = "easy" | "normal" | "hard";
 
