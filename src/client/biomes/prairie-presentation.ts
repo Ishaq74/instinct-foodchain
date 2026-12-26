@@ -56,6 +56,7 @@ export interface PrairiePresentation {
     readonly ringRadius: number;
   };
   readonly atmosphere: BiomeAtmosphereConfig;
+  readonly wind: { readonly amplitude: number };
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -96,6 +97,7 @@ export const prairiePresentation = {
   },
   rocks: { count: 500, color: 0x9a8660, spreadRadius: 85, innerRadius: 9 },
   hills: { count: 26, color: 0x52705c, ringRadius: 118 },
+  wind: { amplitude: 0.13 },
   atmosphere: {
     count: 220,
     color: 0xfff0b5,
