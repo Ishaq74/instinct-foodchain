@@ -554,6 +554,12 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "عالية"
   ],
   [
+    "Auto",
+    "Auto",
+    "Automática",
+    "تلقائي"
+  ],
+  [
     "Sensibilité",
     "Sensitivity",
     "Sensibilidad",
