@@ -659,7 +659,7 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "Retour à la pause",
     "Back to pause",
     "Volver a la pausa",
-    "Volver a la pausa"
+    "العودة إلى الإيقاف المؤقت"
   ],
   [
     "La simulation est suspendue.",
