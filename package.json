@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:changed": "vitest run --changed",
+    "test:related": "vitest related --run"
   },
   "keywords": [],
   "author": "",
