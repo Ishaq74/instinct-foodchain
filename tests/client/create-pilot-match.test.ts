@@ -4,26 +4,28 @@ import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
 import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
-import { randomizePilotScenarioSpawns } from "@/client/scenarios/pilot-scenario";
+import { randomizePilotScenario } from "@/client/scenarios/pilot-scenario";
 
-describe("randomizePilotScenarioSpawns", () => {
-  it("uses two independent historical spawn offsets without mutating the scenario", () => {
-    const randomValues = [0, 0.75];
+describe("randomizePilotScenario", () => {
+  it("uses independent historical animal and refuge offsets without mutating the scenario", () => {
+    const randomValues = [0, 0.75, 0.25];
     const random = () => randomValues.shift() ?? 0;
-    const randomized = randomizePilotScenarioSpawns(savannaPilotScenario, random);
+    const randomized = randomizePilotScenario(savannaPilotScenario, random);
 
     expect(randomized.playerSpawn).toEqual({ x: -15, z: 0, angle: 0 });
     expect(randomized.aiSpawn).toEqual({ x: 7.5, z: -25, angle: Math.PI });
-    expect(randomized.refuge).toBe(savannaPilotScenario.refuge);
+    expect(randomized.refuge).toEqual({ x: -15, z: 75 });
+    expect(randomized.refuge).not.toBe(savannaPilotScenario.refuge);
     expect(randomized.concealmentZones).toBe(savannaPilotScenario.concealmentZones);
     expect(savannaPilotScenario.playerSpawn.x).toBe(0);
     expect(savannaPilotScenario.aiSpawn.x).toBe(0);
+    expect(savannaPilotScenario.refuge.x).toBe(0);
   });
 
   it("rejects random values outside the Math.random contract", () => {
-    expect(() => randomizePilotScenarioSpawns(savannaPilotScenario, () => 1))
+    expect(() => randomizePilotScenario(savannaPilotScenario, () => 1))
       .toThrow("The scenario random source must return a value in [0, 1).");
-    expect(() => randomizePilotScenarioSpawns(savannaPilotScenario, () => Number.NaN))
+    expect(() => randomizePilotScenario(savannaPilotScenario, () => Number.NaN))
       .toThrow("The scenario random source must return a value in [0, 1).");
   });
 });
