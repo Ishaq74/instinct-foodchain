@@ -1717,7 +1717,7 @@ function animate(timestamp: number): void {
     const wasPlaying = applicationState.status === "playing";
     applicationState = result.state;
     const matchFinished = wasPlaying && applicationState.status === "finished";
-    if (matchFinished) {
+    if (matchFinished && applicationState.status === "finished") {
       recordJournalEntry(
         `Fin : ${translateText(
           applicationState.match.victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné",
