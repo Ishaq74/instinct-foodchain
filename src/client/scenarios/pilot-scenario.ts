@@ -14,3 +14,26 @@ export interface PilotScenario {
   readonly windAngle: number;
   readonly concealmentZones: readonly ConcealmentZone[];
 }
+
+/**
+ * Reproduces the prototype's independent horizontal spawn offsets.
+ * The refuge and biome-specific presentation data remain unchanged.
+ */
+export function randomizePilotScenarioSpawns(
+  scenario: PilotScenario,
+  random: () => number = Math.random,
+): PilotScenario {
+  const randomSpawnX = (): number => {
+    const value = random();
+    if (!Number.isFinite(value) || value < 0 || value >= 1) {
+      throw new RangeError("The scenario random source must return a value in [0, 1).");
+    }
+    return -15 + value * 30;
+  };
+
+  return {
+    ...scenario,
+    playerSpawn: { ...scenario.playerSpawn, x: randomSpawnX() },
+    aiSpawn: { ...scenario.aiSpawn, x: randomSpawnX() },
+  };
+}
