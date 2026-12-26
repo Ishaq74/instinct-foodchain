@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it } from "vitest";
+import { savannaPresentation } from "@/client/biomes/savanna-presentation";
+import { prairiePresentation } from "@/client/biomes/prairie-presentation";
+import { forestPresentation } from "@/client/biomes/forest-presentation";
+import { desertPresentation } from "@/client/biomes/desert-presentation";
 import {
   createBiomeAtmosphere,
   updateBiomeAtmosphere,
@@ -41,6 +45,16 @@ describe("createBiomeAtmosphere", () => {
       expect(particles.material.depthWrite).toBe(false);
     },
   );
+
+  it.each([
+    ["savanna", savannaPresentation.atmosphere],
+    ["prairie", prairiePresentation.atmosphere],
+    ["forest", forestPresentation.atmosphere],
+    ["desert", desertPresentation.atmosphere],
+  ] as const)("uses the %s presentation particle count", (biome, atmosphere) => {
+    particles = createBiomeAtmosphere(biome, atmosphere);
+    expect(particles.geometry.getAttribute("position").count).toBe(atmosphere.count);
+  });
 
   it("uses a stable visual random stream without touching gameplay randomness", () => {
     const first = createBiomeAtmosphere("forest", config);
