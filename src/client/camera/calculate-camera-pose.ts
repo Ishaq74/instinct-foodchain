@@ -42,7 +42,7 @@ export function calculateCameraPose(input: CameraPoseInput): CameraPose {
   if (firstPerson) {
     const position = {
       x: player.x + viewX * firstPersonForwardOffset,
-      y: player.y + eyeHeight + verticalOffset,
+      y: player.y + eyeHeight + verticalOffset + viewY * firstPersonForwardOffset,
       z: player.z + viewZ * firstPersonForwardOffset,
     };
 
