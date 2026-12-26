@@ -854,6 +854,12 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Traquez la proie et empêchez-la d'atteindre le refuge.","Hunt the prey and stop it reaching the refuge.","Persigue a la presa e impide que llegue al refugio.","طارد الفريسة وامنعها من الوصول إلى الملجأ."],
   ["Votre cri révèle votre position à votre adversaire.","Your call reveals your position to your opponent.","Tu grito revela tu posición a tu rival.","صيحتك تكشف موقعك لخصمك."],
   ["Choisissez votre camp, un biome et les espèces du match.","Choose your side, a biome and the match species.","Elige tu bando, un bioma y las especies del encuentro.","اختر طرفك والمنطقة الحيوية وأنواع الحيوانات في المباراة."],
+  ["Instinct : danger","Instinct: danger","Instinto: peligro","الغريزة: خطر"],
+  ["Flair : odeur nette","Scent: clear signal","Olfato: rastro claro","الشم: رائحة واضحة"],
+  ["Flair : odeur faible, direction incertaine","Scent: faint, direction uncertain","Olfato: rastro débil, dirección incierta","الشم: رائحة ضعيفة والاتجاه غير مؤكد"],
+  [", tout près",", very close",", muy cerca","، قريب جدًا"],
+  [", proche",", nearby",", cerca","، قريب"],
+  [", loin",", far away",", lejos","، بعيد"],
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
