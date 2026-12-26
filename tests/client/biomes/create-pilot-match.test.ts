@@ -89,7 +89,7 @@ describe("createPilotMatch", () => {
     expect(match.aiDefinition.id).toBe("falcon");
     expect(match.playerDefinition.biome).toBe("prairie");
     expect(match.aiDefinition.biome).toBe("prairie");
-    expect(match.player).toMatchObject({ x: 0, z: 0 });
+    expect(match.player).toMatchObject({ x: 0, z: 0, angle: 0 });
     expect(match.ai).toMatchObject({ x: 0, z: -45, angle: 0 });
     expect(match.refuge).toBe(prairiePilotScenario.refuge);
   });
@@ -104,7 +104,7 @@ describe("createPilotMatch", () => {
     expect(match.aiDefinition.id).toBe("wolf");
     expect(match.playerDefinition.biome).toBe("forest");
     expect(match.aiDefinition.biome).toBe("forest");
-    expect(match.player).toMatchObject({ x: 0, z: 0 });
+    expect(match.player).toMatchObject({ x: 0, z: 0, angle: 0 });
     expect(match.ai).toMatchObject({ x: 0, z: -25, angle: 0 });
     expect(match.refuge).toBe(forestPilotScenario.refuge);
   });
@@ -119,8 +119,8 @@ describe("createPilotMatch", () => {
     expect(match.aiDefinition.id).toBe("fennec");
     expect(match.playerDefinition.biome).toBe("desert");
     expect(match.aiDefinition.biome).toBe("desert");
-    expect(match.player).toMatchObject({ x: 0, z: 0 });
-    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.player).toMatchObject({ x: 0, z: 0, angle: 0 });
+    expect(match.ai).toMatchObject({ x: 0, z: -25, angle: 0 });
     expect(match.refuge).toBe(desertPilotScenario.refuge);
 
     const eagleMatch = createPilotMatch(
