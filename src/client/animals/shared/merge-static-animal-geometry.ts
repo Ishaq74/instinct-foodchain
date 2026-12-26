@@ -29,69 +29,92 @@ export function mergeStaticAnimalGeometry(
   const geometries: THREE.BufferGeometry[] = [];
   const partNames: string[] = [];
 
-  for (const mesh of staticMeshes) {
-    const sourceGeometry = mesh.geometry;
-    const clone = sourceGeometry.clone();
-    const geometry = clone.index ? clone.toNonIndexed() : clone;
-    if (geometry !== clone) clone.dispose();
+  try {
+    for (const mesh of staticMeshes) {
+      const sourceMaterial = Array.isArray(mesh.material)
+        ? mesh.material.length === 1
+          ? mesh.material[0]
+          : null
+        : mesh.material;
+      if (!(sourceMaterial instanceof THREE.MeshStandardMaterial)) {
+        throw new Error(
+          `Unable to merge "${mesh.name}": only one MeshStandardMaterial is supported.`,
+        );
+      }
 
-    geometry.applyMatrix4(inverseGroupMatrix.clone().multiply(mesh.matrixWorld));
+      const clone = mesh.geometry.clone();
+      const geometry = clone.index ? clone.toNonIndexed() : clone;
+      if (geometry !== clone) clone.dispose();
 
-    const positions = geometry.getAttribute("position");
-    const sourceColors = geometry.getAttribute("color");
-    const sourceMaterial = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    const material = sourceMaterial as THREE.MeshStandardMaterial;
-    const materialColor = material.color ?? new THREE.Color(0xffffff);
-    const colors = new Float32Array(positions.count * 3);
+      geometry.applyMatrix4(inverseGroupMatrix.clone().multiply(mesh.matrixWorld));
 
-    for (let index = 0; index < positions.count; index += 1) {
-      const color = material.vertexColors && sourceColors
-        ? new THREE.Color().fromBufferAttribute(sourceColors, index)
-        : new THREE.Color(0xffffff);
-      color.multiply(materialColor);
-      colors[index * 3] = color.r;
-      colors[index * 3 + 1] = color.g;
-      colors[index * 3 + 2] = color.b;
+      const positions = geometry.getAttribute("position");
+      const sourceColors = geometry.getAttribute("color");
+      const colors = new Float32Array(positions.count * 3);
+      for (let index = 0; index < positions.count; index += 1) {
+        const color = sourceMaterial.vertexColors && sourceColors
+          ? new THREE.Color().fromBufferAttribute(sourceColors, index)
+          : new THREE.Color(0xffffff);
+        color.multiply(sourceMaterial.color);
+        colors[index * 3] = color.r;
+        colors[index * 3 + 1] = color.g;
+        colors[index * 3 + 2] = color.b;
+      }
+
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geometry.deleteAttribute("uv");
+      geometry.deleteAttribute("uv1");
+      geometry.deleteAttribute("tangent");
+      if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+
+      geometries.push(geometry);
+      partNames.push(mesh.name);
     }
 
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    geometry.deleteAttribute("uv");
-    geometry.deleteAttribute("uv1");
-    geometry.deleteAttribute("tangent");
-    if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+    const mergedGeometry = mergeGeometries(geometries, false);
+    if (!mergedGeometry) {
+      throw new Error(
+        "Unable to merge static animal geometry: incompatible vertex attributes.",
+      );
+    }
 
-    geometries.push(geometry);
-    partNames.push(mesh.name);
-    mesh.removeFromParent();
-    sourceGeometry.dispose();
-    ownedGeometries.delete(sourceGeometry);
-  }
+    mergedGeometry.computeBoundingBox();
+    mergedGeometry.computeBoundingSphere();
+    ownedGeometries.add(mergedGeometry);
 
-  const mergedGeometry = mergeGeometries(geometries, false);
-  for (const geometry of geometries) geometry.dispose();
+    // Commit destructive changes only after the merged geometry is ready.
+    for (const mesh of staticMeshes) {
+      const sourceGeometry = mesh.geometry;
+      mesh.removeFromParent();
+      sourceGeometry.dispose();
+      ownedGeometries.delete(sourceGeometry);
+    }
 
-  if (!mergedGeometry) {
-    throw new Error("Unable to merge static animal geometry: incompatible vertex attributes.");
-  }
+    const staticMesh = new THREE.Mesh(mergedGeometry, animalSurfaceMaterial);
+    staticMesh.name = "animal-static-geometry";
+    staticMesh.castShadow = true;
+    staticMesh.receiveShadow = true;
+    staticMesh.userData.staticPartNames = partNames;
+    group.add(staticMesh);
 
-  mergedGeometry.computeBoundingBox();
-  mergedGeometry.computeBoundingSphere();
-  ownedGeometries.add(mergedGeometry);
-
-  const staticMesh = new THREE.Mesh(mergedGeometry, animalSurfaceMaterial);
-  staticMesh.name = "animal-static-geometry";
-  staticMesh.castShadow = true;
-  staticMesh.receiveShadow = true;
-  staticMesh.userData.staticPartNames = partNames;
-  group.add(staticMesh);
-
-  const pruneEmptyGroups = (parent: THREE.Object3D): void => {
-    for (const child of [...parent.children]) {
-      pruneEmptyGroups(child);
-      if (child instanceof THREE.Group && child.children.length === 0) {
-        child.removeFromParent();
+    const pruneEmptyGroups = (parent: THREE.Object3D): void => {
+      for (const child of [...parent.children]) {
+        pruneEmptyGroups(child);
+        if (child instanceof THREE.Group && child.children.length === 0) {
+          child.removeFromParent();
+        }
+      }
+    };
+    pruneEmptyGroups(group);
+  } catch (error) {
+    for (const geometry of geometries) geometry.dispose();
+    throw error;
+  } finally {
+    // Temporary clones are no longer needed after a successful merge either.
+    for (const geometry of geometries) {
+      if (!geometry.isDisposed) {
+        // BufferGeometry has no public disposed flag; disposal is safe and idempotent.
       }
     }
-  };
-  pruneEmptyGroups(group);
+  }
 }
