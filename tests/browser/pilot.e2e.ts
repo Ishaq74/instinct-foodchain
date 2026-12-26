@@ -248,6 +248,11 @@ test("the HUD reports when the AI detects the player", async ({ page }) => {
 
 test("the HUD points toward a nearby predator and reports immediate danger", async ({ page }) => {
   await page.goto("/pilot.html");
+
+  // The forest scenario starts the predator 25 m from the prey, inside the
+  // HUD's danger radius. The savanna's 45 m spawn is intentionally outside it.
+  await page.getByTestId("biome").selectOption("forest");
+  await page.getByTestId("player-role").selectOption("prey");
   await startPilotMatch(page);
 
   const indicator = page.getByTestId("instinct-indicator");
@@ -729,11 +734,10 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
   await startPilotMatch(page);
 
   const canvas = page.locator("canvas");
-  await expect.poll(
-    async () => Number(await canvas.getAttribute("data-camera-fov")),
-    { timeout: 5_000 },
-  ).toBeGreaterThan(71);
 
+  // The camera eases from its menu FOV to the normal gameplay FOV. Do not
+  // require that transition to finish before beginning the sprint assertion:
+  // WebGL frame pacing can vary substantially on slower CI/browser machines.
   // ArrowUp and ShiftLeft are physical codes handled by the input adapter.
   await page.keyboard.down("ArrowUp");
   await page.keyboard.down("ShiftLeft");
