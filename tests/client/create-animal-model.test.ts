@@ -89,9 +89,9 @@ describe("createAnimalModel", () => {
     for (const model of [fennec, eagle, jerboa]) model.dispose();
   });
 
-  it("rejects species without a presentation model", () => {
-    expect(() => createAnimalModel("fennec")).toThrow(
-      'No 3D model is defined for "fennec".',
+  it("rejects an unknown species without a presentation model", () => {
+    expect(() => createAnimalModel("unknown" as "fennec")).toThrow(
+      'No 3D model is defined for "unknown".',
     );
   });
 });
