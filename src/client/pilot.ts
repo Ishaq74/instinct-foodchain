@@ -34,6 +34,9 @@ import {
 } from "@/client/effects/create-clash-intro";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
 import { createPrairieEnvironment } from "@/client/biomes/create-prairie-environment";
+import { createForestEnvironment } from "@/client/biomes/create-forest-environment";
+import { forestPresentation } from "@/client/biomes/forest-presentation";
+import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
 import { prairiePresentation } from "@/client/biomes/prairie-presentation";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import type { PilotScenario } from "@/client/scenarios/pilot-scenario";
@@ -124,11 +127,12 @@ const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
 const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
-type PilotBiome = "savanna" | "prairie";
+type PilotBiome = "savanna" | "prairie" | "forest";
 
 function readStoredBiome(): PilotBiome {
   try {
-    return localStorage.getItem(BIOME_STORAGE_KEY) === "prairie" ? "prairie" : "savanna";
+    const stored = localStorage.getItem(BIOME_STORAGE_KEY);
+    return stored === "prairie" || stored === "forest" ? stored : "savanna";
   } catch {
     return "savanna";
   }
@@ -452,6 +456,12 @@ let savannaMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | nul
 let scene: THREE.Scene;
 
 function createBiomeScene(biome: PilotBiome): THREE.Scene {
+  if (biome === "forest") {
+    currentScenario = forestPilotScenario;
+    savannaMotes = null;
+    return createForestEnvironment(forestPilotScenario, forestPresentation);
+  }
+
   if (biome === "prairie") {
     currentScenario = prairiePilotScenario;
     savannaMotes = null;
@@ -564,6 +574,10 @@ const FRENCH_SPECIES_NAMES: Partial<Record<AnimalSpeciesId, string>> = {
   cheetah: "Guépard",
   rabbit: "Lapin",
   falcon: "Faucon",
+  wolf: "Loup",
+  lynx: "Lynx",
+  deer: "Cerf",
+  hare: "Lièvre",
 };
 
 function speciesName(speciesId: AnimalSpeciesId): string {
@@ -653,10 +667,14 @@ function updateSpeciesOptionsForBiome(): void {
   const selectedAiSpecies = aiSpeciesSelect.value as AnimalSpeciesId;
   const playerSpecies = currentBiome === "prairie"
     ? ["rabbit"] as const
-    : ["gazelle", "zebra"] as const;
+    : currentBiome === "forest"
+      ? ["deer", "hare"] as const
+      : ["gazelle", "zebra"] as const;
   const predatorSpecies = currentBiome === "prairie"
     ? ["falcon"] as const
-    : ["lioness", "cheetah"] as const;
+    : currentBiome === "forest"
+      ? ["wolf", "lynx"] as const
+      : ["lioness", "cheetah"] as const;
 
   replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
   replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
