@@ -492,12 +492,13 @@ function updatePanels(): void {
     const aiName = speciesName(applicationState.match.aiDefinition.id);
     resultTitle.textContent =
       translateText(victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné", language);
-    resultDescription.textContent = {
+    const description = {
       "prey-captured": `${aiName} a capturé ${playerName}.`,
       "prey-reached-refuge": `${playerName} a rejoint le refuge.`,
       "time-expired": `${playerName} a survécu jusqu'à la fin du temps.`,
       "predator-starved": `${aiName} a abandonné, à bout de forces.`,
-    }[victory.reason].replace(/[^\n]+/g, (value) => translateText(value, language));
+    }[victory.reason];
+    resultDescription.textContent = translateText(description, language);
   }
 }
 
