@@ -154,7 +154,6 @@ const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 const resultStats = requiredElement<HTMLElement>("result-stats");
 
 const matchAudio = createMatchAudio();
-const RESULT_PRESENTATION_DURATION_MILLISECONDS = 2_000;
 const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
 const CAMERA_SENSITIVITY_STORAGE_KEY = "instinct.client.camera.sensitivity";
 const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
@@ -1012,7 +1011,6 @@ updateSelectionLabels();
 
 let currentMessageText = "";
 let messageRemainingSeconds = 0;
-let resultTransitionTimeout: number | null = null;
 
 function renderCurrentMessage(): void {
   message.textContent = translateText(currentMessageText, language);
@@ -1211,14 +1209,9 @@ function resumePilot(): void {
 
 function returnToMenuScreen(): void {
   if (applicationState.status !== "finished") return;
-  if (resultTransitionTimeout !== null) {
-    window.clearTimeout(resultTransitionTimeout);
-    resultTransitionTimeout = null;
-  }
-  lastResultSummary.textContent = `${resultTitle.textContent} · ${resultStats.textContent}`;
+  lastResultSummary.textContent = `${resultTitle.textContent} · ${resultDescription.textContent} · ${resultStats.textContent}`;
   lastResultSummary.hidden = false;
   applicationState = returnToMenu(applicationState);
-  matchAudio.suspend();
   keyboard.releaseAllHeldKeys();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
@@ -1723,17 +1716,14 @@ function animate(timestamp: number): void {
 
     const wasPlaying = applicationState.status === "playing";
     applicationState = result.state;
-    if (wasPlaying && applicationState.status === "finished") {
+    const matchFinished = wasPlaying && applicationState.status === "finished";
+    if (matchFinished) {
       recordJournalEntry(
         `Fin : ${translateText(
           applicationState.match.victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné",
           language,
         )} (${applicationState.match.victory.reason})`,
       );
-      resultTransitionTimeout = window.setTimeout(() => {
-        resultTransitionTimeout = null;
-        returnToMenuScreen();
-      }, RESULT_PRESENTATION_DURATION_MILLISECONDS);
     }
     accumulatorSeconds = result.accumulatorSeconds;
     const trackedMatch = currentMatch();
@@ -1765,7 +1755,12 @@ function animate(timestamp: number): void {
     }
 
     handleFrameEvents(result.frames);
-    updatePanels();
+    if (matchFinished) {
+      updatePanels();
+      returnToMenuScreen();
+    } else {
+      updatePanels();
+    }
   } else {
     lastFrameTimestamp = null;
     keyboard.consumeViewToggleRequest();
@@ -2052,10 +2047,6 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
-  if (resultTransitionTimeout !== null) {
-    window.clearTimeout(resultTransitionTimeout);
-    resultTransitionTimeout = null;
-  }
   renderer.setAnimationLoop(null);
   if (biomeAtmosphere !== null) {
     biomeAtmosphere.geometry.dispose();
