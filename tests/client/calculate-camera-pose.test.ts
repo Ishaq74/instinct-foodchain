@@ -58,6 +58,24 @@ describe("calculateCameraPose", () => {
     expect(pose.target.z).toBeCloseTo(5.4);
   });
 
+  it("moves the third-person camera vertically along the pitched view vector", () => {
+    const pitch = Math.PI / 6;
+    const pose = calculateCameraPose({
+      player: { x: 0, y: 0, z: 0 },
+      eyeHeight: 1,
+      forwardX: 0,
+      forwardZ: 1,
+      pitch,
+      firstPerson: false,
+      firstPersonForwardOffset: 1.1,
+      isFlying: false,
+      verticalOffset: 0,
+    });
+
+    expect(pose.position.y).toBeCloseTo(1 + 1.2 - Math.sin(pitch) * 6);
+    expect(pose.position.z).toBeCloseTo(-Math.cos(pitch) * 6);
+  });
+
   it("applies pitch to camera placement and look direction", () => {
     const pose = calculateCameraPose({
       player: { x: 0, y: 0, z: 0 },
