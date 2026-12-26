@@ -23,6 +23,14 @@ describe("pilot localization", () => {
     expect(translateText("Aigle royal", "ar")).toBe("العقاب الذهبي");
   });
 
+  it("translates player role selection and opponent instructions", () => {
+    expect(translateText("Votre camp", "en")).toBe("Your side");
+    expect(translateText("Votre prédateur", "es")).toBe("Tu depredador");
+    expect(translateText("Proie contrôlée par l'IA", "ar")).toBe("فريسة يتحكم بها الذكاء الاصطناعي");
+    expect(translateText("Traquez la proie et empêchez-la d'atteindre le refuge.", "en"))
+      .toBe("Hunt the prey and stop it reaching the refuge.");
+  });
+
   it("translates composed match messages without changing species names", () => {
     expect(translateText("Gazelle a rejoint le refuge.", "en")).toBe("Gazelle reached the refuge.");
   });
