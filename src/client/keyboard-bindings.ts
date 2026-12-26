@@ -1,8 +1,19 @@
 export type KeyboardActionId =
-  | "forward" | "backward" | "left" | "right" | "run"
-  | "action" | "flair" | "cry" | "view";
+  | "forward"
+  | "backward"
+  | "left"
+  | "right"
+  | "run"
+  | "action"
+  | "flair"
+  | "cry"
+  | "view";
 
-export interface KeyboardBinding { code: string; label: string }
+export interface KeyboardBinding {
+  code: string;
+  label: string;
+}
+
 export type KeyboardBindings = Record<KeyboardActionId, KeyboardBinding>;
 
 export interface KeyboardMovementKeys {
@@ -31,68 +42,135 @@ export const KEYBOARD_ACTIONS: readonly {
 ];
 
 export function createDefaultKeyboardBindings(): KeyboardBindings {
-  return Object.fromEntries(KEYBOARD_ACTIONS.map(({id,defaultBinding})=>[id,{...defaultBinding}])) as KeyboardBindings;
+  return {
+    forward: { code: "KeyW", label: "Z" },
+    backward: { code: "KeyS", label: "S" },
+    left: { code: "KeyA", label: "Q" },
+    right: { code: "KeyD", label: "D" },
+    run: { code: "ShiftLeft", label: "Maj" },
+    action: { code: "Space", label: "Espace" },
+    flair: { code: "KeyF", label: "F" },
+    cry: { code: "KeyE", label: "E" },
+    view: { code: "KeyV", label: "V" },
+  };
 }
 
+/** Validates persisted values and repairs duplicate or missing key assignments. */
 export function normalizeKeyboardBindings(value: unknown): KeyboardBindings {
-  const defaults=createDefaultKeyboardBindings();
-  if(value===null||typeof value!=="object") return defaults;
-  const source=value as Record<string,unknown>;
+  const defaults = createDefaultKeyboardBindings();
+  if (value === null || typeof value !== "object") return defaults;
+
+  const source = value as Record<string, unknown>;
+  const normalized = {} as KeyboardBindings;
   const usedCodes = new Set<string>();
-  for(const action of KEYBOARD_ACTIONS){
-    const candidate=source[action.id];
-    if(candidate===null||typeof candidate!=="object") continue;
-    const binding=candidate as Record<string,unknown>;
-    if(typeof binding.code==="string"&&binding.code.length>0&&typeof binding.label==="string"&&binding.label.length>0&&!usedCodes.has(binding.code)){
-      defaults[action.id]={code:binding.code,label:binding.label};
+
+  for (const action of KEYBOARD_ACTIONS) {
+    const candidate = source[action.id];
+    const binding =
+      candidate !== null && typeof candidate === "object"
+        ? candidate as Record<string, unknown>
+        : null;
+
+    if (
+      binding !== null &&
+      typeof binding.code === "string" &&
+      binding.code.length > 0 &&
+      typeof binding.label === "string" &&
+      binding.label.length > 0 &&
+      !usedCodes.has(binding.code)
+    ) {
+      normalized[action.id] = { code: binding.code, label: binding.label };
       usedCodes.add(binding.code);
+      continue;
     }
+
+    const fallback = KEYBOARD_ACTIONS.find(
+      (entry) => !usedCodes.has(entry.defaultBinding.code),
+    );
+    const fallbackBinding = fallback?.defaultBinding ?? action.defaultBinding;
+    normalized[action.id] = { ...fallbackBinding };
+    usedCodes.add(fallbackBinding.code);
   }
-  return defaults;
+
+  return normalized;
 }
 
 /** Reassigns a key and swaps the previous binding when another action used it. */
-export function rebindKeyboardAction(bindings: KeyboardBindings, actionId: KeyboardActionId, code: string, label: string): KeyboardBindings {
-  if(!code.trim()||!label.trim()) return bindings;
-  const next=Object.fromEntries(KEYBOARD_ACTIONS.map(({id})=>[id,{...bindings[id]}])) as KeyboardBindings;
-  const previous=next[actionId];
-  const conflict=KEYBOARD_ACTIONS.find(({id})=>id!==actionId&&next[id].code===code);
-  if(conflict) next[conflict.id]=previous;
-  next[actionId]={code,label};
+export function rebindKeyboardAction(
+  bindings: KeyboardBindings,
+  actionId: KeyboardActionId,
+  code: string,
+  label: string,
+): KeyboardBindings {
+  if (!code.trim() || !label.trim()) return bindings;
+
+  const next = Object.fromEntries(
+    KEYBOARD_ACTIONS.map(({ id }) => [id, { ...bindings[id] }]),
+  ) as KeyboardBindings;
+  const previous = next[actionId];
+  const conflict = KEYBOARD_ACTIONS.find(
+    ({ id }) => id !== actionId && next[id].code === code,
+  );
+
+  if (conflict) next[conflict.id] = previous;
+  next[actionId] = { code, label };
   return next;
 }
 
 /** Converts a physical event.code into the stable logical code expected by Client input. */
-export function resolveKeyboardCode(physicalCode: string, bindings: KeyboardBindings): string {
-  const assignedAction = KEYBOARD_ACTIONS.find(({id}) => bindings[id].code === physicalCode);
+export function resolveKeyboardCode(
+  physicalCode: string,
+  bindings: KeyboardBindings,
+): string {
+  const assignedAction = KEYBOARD_ACTIONS.find(
+    ({ id }) => bindings[id].code === physicalCode,
+  );
   if (assignedAction) return assignedAction.inputCode;
-  const isFormerDefaultBinding = KEYBOARD_ACTIONS.some(({inputCode}) => inputCode === physicalCode);
+
+  const isFormerDefaultBinding = KEYBOARD_ACTIONS.some(
+    ({ inputCode }) => inputCode === physicalCode,
+  );
   return isFormerDefaultBinding ? "" : physicalCode;
 }
 
-export function createKeyboardMovementKeys(_bindings: KeyboardBindings): KeyboardMovementKeys {
-  const inputCode=(id:KeyboardActionId)=>KEYBOARD_ACTIONS.find((action)=>action.id===id)!.inputCode;
+/** Keeps arrow keys and right Shift as aliases, independently of configurable keys. */
+export function createKeyboardMovementKeys(): KeyboardMovementKeys {
   return {
-    forward:[inputCode("forward"), "ArrowUp"], backward:[inputCode("backward"), "ArrowDown"],
-    left:[inputCode("left"), "ArrowLeft"], right:[inputCode("right"), "ArrowRight"],
-    run:[inputCode("run"), "ShiftRight"],
+    forward: ["KeyW", "ArrowUp"],
+    backward: ["KeyS", "ArrowDown"],
+    left: ["KeyA", "ArrowLeft"],
+    right: ["KeyD", "ArrowRight"],
+    run: ["ShiftLeft", "ShiftRight"],
   };
 }
 
 /** Imports the prototype's { bind, lab } object without coupling it to new storage. */
 export function readLegacyKeyboardBindings(value: unknown): KeyboardBindings {
-  if(value===null||typeof value!=="object") return createDefaultKeyboardBindings();
-  const legacy=value as Record<string,unknown>;
-  const oldBindings=legacy.bind;
-  const oldLabels=legacy.lab;
-  if(oldBindings===null||typeof oldBindings!=="object") return createDefaultKeyboardBindings();
-  const merged:Record<string,unknown>={};
-  for(const action of KEYBOARD_ACTIONS){
-    const code=(oldBindings as Record<string,unknown>)[action.inputCode];
-    if(typeof code==="string"&&code.length>0){
-      const label=oldLabels!==null&&typeof oldLabels==="object"?(oldLabels as Record<string,unknown>)[action.inputCode]:undefined;
-      merged[action.id]={code,label:typeof label==="string"&&label.length>0?label:code};
-    }
+  if (value === null || typeof value !== "object") {
+    return createDefaultKeyboardBindings();
   }
-  return normalizeKeyboardBindings(merged);
+
+  const legacy = value as Record<string, unknown>;
+  const oldBindings = legacy.bind;
+  const oldLabels = legacy.lab;
+  if (oldBindings === null || typeof oldBindings !== "object") {
+    return createDefaultKeyboardBindings();
+  }
+
+  const imported: Record<string, unknown> = {};
+  for (const action of KEYBOARD_ACTIONS) {
+    const code = (oldBindings as Record<string, unknown>)[action.inputCode];
+    if (typeof code !== "string" || code.length === 0) continue;
+
+    const label =
+      oldLabels !== null && typeof oldLabels === "object"
+        ? (oldLabels as Record<string, unknown>)[action.inputCode]
+        : undefined;
+    imported[action.id] = {
+      code,
+      label: typeof label === "string" && label.length > 0 ? label : code,
+    };
+  }
+
+  return normalizeKeyboardBindings(imported);
 }
