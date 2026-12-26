@@ -13,7 +13,7 @@ describe("randomizePilotScenario", () => {
     const randomized = randomizePilotScenario(savannaPilotScenario, random);
 
     expect(randomized.playerSpawn).toEqual({ x: -15, z: 0, angle: 0 });
-    expect(randomized.aiSpawn).toEqual({ x: 7.5, z: -45, angle: Math.PI });
+    expect(randomized.aiSpawn).toEqual({ x: 7.5, z: -45, angle: 0 });
     expect(randomized.refuge).toEqual({ x: -15, z: 75 });
     expect(randomized.refuge).not.toBe(savannaPilotScenario.refuge);
     expect(randomized.concealmentZones).toHaveLength(30);
@@ -90,7 +90,7 @@ describe("createPilotMatch", () => {
     expect(match.playerDefinition.biome).toBe("prairie");
     expect(match.aiDefinition.biome).toBe("prairie");
     expect(match.player).toMatchObject({ x: 0, z: 0 });
-    expect(match.ai).toMatchObject({ x: 0, z: -45 });
+    expect(match.ai).toMatchObject({ x: 0, z: -45, angle: 0 });
     expect(match.refuge).toBe(prairiePilotScenario.refuge);
   });
 
@@ -105,7 +105,7 @@ describe("createPilotMatch", () => {
     expect(match.playerDefinition.biome).toBe("forest");
     expect(match.aiDefinition.biome).toBe("forest");
     expect(match.player).toMatchObject({ x: 0, z: 0 });
-    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.ai).toMatchObject({ x: 0, z: -25, angle: 0 });
     expect(match.refuge).toBe(forestPilotScenario.refuge);
   });
 
@@ -166,8 +166,8 @@ describe("createPilotMatch", () => {
     expect(match.playerDefinition.role).toBe("predator");
     expect(match.aiDefinition.id).toBe("gazelle");
     expect(match.aiDefinition.role).toBe("prey");
-    expect(match.player).toMatchObject({ x: 0, z: -45 });
-    expect(match.ai).toMatchObject({ x: 0, z: 0 });
+    expect(match.player).toMatchObject({ x: 0, z: -45, angle: 0 });
+    expect(match.ai).toMatchObject({ x: 0, z: 0, angle: 0 });
   });
 
   it("rejects two species with the same role", () => {
@@ -186,8 +186,8 @@ describe("createPilotMatch", () => {
   it("places the animals and refuge in a playable starting layout", () => {
     const match = createPilotMatch();
 
-    expect(match.player).toMatchObject({ x: 0, y: 0, z: 0, stamina: 100 });
-    expect(match.ai).toMatchObject({ x: 0, y: 0, z: -45, stamina: 100 });
+    expect(match.player).toMatchObject({ x: 0, y: 0, z: 0, angle: 0, stamina: 100 });
+    expect(match.ai).toMatchObject({ x: 0, y: 0, z: -45, angle: 0, stamina: 100 });
     expect(match.refuge).toBe(savannaPilotScenario.refuge);
     expect(match.windAngle).toBe(savannaPilotScenario.windAngle);
     expect(match.concealmentZones).toBe(savannaPilotScenario.concealmentZones);
