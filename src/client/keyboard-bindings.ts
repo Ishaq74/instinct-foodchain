@@ -42,17 +42,11 @@ export const KEYBOARD_ACTIONS: readonly {
 ];
 
 export function createDefaultKeyboardBindings(): KeyboardBindings {
-  return {
-    forward: { code: "KeyW", label: "Z" },
-    backward: { code: "KeyS", label: "S" },
-    left: { code: "KeyA", label: "Q" },
-    right: { code: "KeyD", label: "D" },
-    run: { code: "ShiftLeft", label: "Maj" },
-    action: { code: "Space", label: "Espace" },
-    flair: { code: "KeyF", label: "F" },
-    cry: { code: "KeyE", label: "E" },
-    view: { code: "KeyV", label: "V" },
-  };
+  const bindings = {} as KeyboardBindings;
+  for (const action of KEYBOARD_ACTIONS) {
+    bindings[action.id] = { ...action.defaultBinding };
+  }
+  return bindings;
 }
 
 /** Validates persisted values and repairs duplicate or missing key assignments. */
