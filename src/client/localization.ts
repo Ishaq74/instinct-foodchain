@@ -822,6 +822,12 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Désactivées","Disabled","Desactivadas","معطّلة"],
   ["Échap pause","Escape: pause","Escape: pausa","Escape: إيقاف مؤقت"],
   ["Instinct — Pilote navigateur","Instinct — Browser pilot","Instinct — Piloto de navegador","Instinct — تجربة المتصفح"],
+  ["Choisissez un biome et ses espèces avant de lancer une partie.","Choose a biome and its species before starting a match.","Elige un bioma y sus especies antes de empezar una partida.","اختر منطقة حيوية وأنواعها قبل بدء المباراة."],
+  ["Biome","Biome","Bioma","المنطقة الحيوية"],
+  ["Savane","Savanna","Sabana","السافانا"],
+  ["Prairie","Prairie","Pradera","المرج"],
+  ["Lapin","Rabbit","Conejo","أرنب"],
+  ["Faucon","Falcon","Halcón","صقر"],
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
