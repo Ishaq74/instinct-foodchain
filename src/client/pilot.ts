@@ -45,6 +45,7 @@ import {
   createDefaultKeyboardBindings,
   createKeyboardMovementKeys,
   KEYBOARD_ACTIONS,
+  normalizeKeyboardBindings,
   readLegacyKeyboardBindings,
   rebindKeyboardAction,
   resolveKeyboardCode,
@@ -124,9 +125,7 @@ function saveLanguage(): void {
 
 function saveKeyboardBindings(): void {
   try {
-    localStorage.setItem(KEYBOARD_BINDINGS_STORAGE_KEY, JSON.stringify(
-      Object.fromEntries(KEYBOARD_ACTIONS.map(({id}) => [id, keyboardBindings[id].code])),
-    ));
+    localStorage.setItem(KEYBOARD_BINDINGS_STORAGE_KEY, JSON.stringify(keyboardBindings));
   } catch { /* Session-only when storage is unavailable. */ }
 }
 
@@ -170,6 +169,7 @@ function updateKeyboardHelp(): void {
 function applyLanguage(): void {
   languageSelect.value = language;
   applyDocumentLanguage(document.body, language);
+  showMessage(currentMessageText);
   renderKeyboardBindings();
   updateKeyboardHelp();
   updatePanels();
@@ -405,7 +405,7 @@ function readStoredLanguage(): PilotLanguage {
 function readStoredKeyboardBindings(): KeyboardBindings {
   try {
     const stored = localStorage.getItem(KEYBOARD_BINDINGS_STORAGE_KEY);
-    if (stored !== null) return readLegacyKeyboardBindings({ bind: JSON.parse(stored) });
+    if (stored !== null) return normalizeKeyboardBindings(JSON.parse(stored));
   } catch {
     // Fall through to the prototype preference object.
   }
@@ -462,7 +462,10 @@ function selectedSetup() {
   };
 }
 
+let currentMessageText = "";
+
 function showMessage(text: string): void {
+  currentMessageText = text;
   message.textContent = translateText(text, language);
 }
 
