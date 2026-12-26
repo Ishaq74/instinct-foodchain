@@ -782,10 +782,10 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "أدوات التحكم"
   ],
   [
-    "Réinitialiser les touches",
-    "Reset controls",
-    "Restablecer controles",
-    "إعادة ضبط عناصر التحكم"
+    "Réinitialiser les préférences",
+    "Reset preferences",
+    "Restablecer preferencias",
+    "إعادة ضبط التفضيلات"
   ],
   [
     "Annuler",
