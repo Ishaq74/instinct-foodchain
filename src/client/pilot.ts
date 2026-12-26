@@ -621,7 +621,7 @@ let lastFrameTimestamp: number | null = null;
 let lastAtmosphereTimestamp: number | null = null;
 let cameraYaw = 0;
 let cameraPitch = -0.12;
-let closeCamera = false;
+let firstPersonView = false;
 let minimumAnimalDistance = Number.POSITIVE_INFINITY;
 
 function currentMatch() {
@@ -992,7 +992,7 @@ function startPilot(): void {
   lastFrameTimestamp = null;
   cameraYaw = 0;
   cameraPitch = -0.12;
-  closeCamera = false;
+  firstPersonView = false;
   showMessage("");
   updatePanels();
 }
@@ -1091,6 +1091,9 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
 
   playerModel.group.position.set(match.player.x, match.player.y, match.player.z);
   playerModel.group.rotation.y = match.player.angle;
+  playerModel.group.visible = !firstPersonView;
+  renderer.domElement.dataset.cameraView = firstPersonView ? "first-person" : "third-person";
+  renderer.domElement.dataset.playerModelVisible = String(playerModel.group.visible);
   if (applicationState.status === "playing") {
     playerModel.updateAnimation(
       match.player.speed,
@@ -1120,20 +1123,33 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
 
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
-  const distance = closeCamera ? 3.2 : 9;
-  const target = new THREE.Vector3(
-    match.player.x + forwardX * 2.2,
-    match.player.y + 1.1 + Math.sin(cameraPitch) * 3,
-    match.player.z + forwardZ * 2.2,
-  );
-  const cameraPosition = new THREE.Vector3(
-    match.player.x - forwardX * distance,
-    match.player.y + (closeCamera ? 2.2 : 5.2),
-    match.player.z - forwardZ * distance,
-  );
-
-  camera.position.lerp(cameraPosition, 0.18);
-  camera.lookAt(target);
+  if (firstPersonView) {
+    const cameraPosition = new THREE.Vector3(
+      match.player.x + forwardX * 0.65,
+      match.player.y + 1.1,
+      match.player.z + forwardZ * 0.65,
+    );
+    const viewDirection = new THREE.Vector3(
+      forwardX * Math.cos(cameraPitch),
+      Math.sin(cameraPitch),
+      forwardZ * Math.cos(cameraPitch),
+    );
+    camera.position.copy(cameraPosition);
+    camera.lookAt(cameraPosition.clone().add(viewDirection));
+  } else {
+    const target = new THREE.Vector3(
+      match.player.x + forwardX * 2.2,
+      match.player.y + 1.1 + Math.sin(cameraPitch) * 3,
+      match.player.z + forwardZ * 2.2,
+    );
+    const cameraPosition = new THREE.Vector3(
+      match.player.x - forwardX * 9,
+      match.player.y + 5.2,
+      match.player.z - forwardZ * 9,
+    );
+    camera.position.lerp(cameraPosition, 0.18);
+    camera.lookAt(target);
+  }
   updateHud();
 }
 
@@ -1303,7 +1319,7 @@ function animate(timestamp: number): void {
     const keyboardViewToggle = keyboard.consumeViewToggleRequest();
     const touchViewToggle = touch.consumeViewToggleRequest();
     if (keyboardViewToggle || touchViewToggle) {
-      closeCamera = !closeCamera;
+      firstPersonView = !firstPersonView;
     }
 
     const result = advanceClientMatchFrame({
@@ -1487,7 +1503,7 @@ window.addEventListener("pointermove", (event: PointerEvent) => {
     const deltaX = event.clientX - cameraTouchLastPosition.x;
     const deltaY = event.clientY - cameraTouchLastPosition.y;
     cameraYaw -= deltaX * 0.0025 * cameraSensitivity;
-    cameraPitch = Math.max(-0.8, Math.min(0.45, cameraPitch - deltaY * 0.002 * cameraSensitivity));
+    cameraPitch = Math.max(-1.2, Math.min(0.6, cameraPitch - deltaY * 0.002 * cameraSensitivity));
     cameraTouchLastPosition = { x: event.clientX, y: event.clientY };
   }
 });
@@ -1615,8 +1631,8 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 
   cameraYaw -= event.movementX * 0.0025 * cameraSensitivity;
   cameraPitch = Math.max(
-    -0.8,
-    Math.min(0.45, cameraPitch - event.movementY * 0.002 * cameraSensitivity),
+    -1.2,
+    Math.min(0.6, cameraPitch - event.movementY * 0.002 * cameraSensitivity),
   );
 });
 
