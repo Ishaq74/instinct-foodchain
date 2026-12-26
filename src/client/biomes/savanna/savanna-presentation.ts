@@ -38,8 +38,8 @@ export interface SavannaPresentation {
   };
   readonly decor: {
     readonly rocks: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly verticalScale: number; readonly spreadRadius: number; readonly innerRadius: number };
-    readonly grassTufts: { readonly count: number; readonly clumpSize: number; readonly color: number; readonly height: number; readonly lean: number; readonly width: number; readonly spreadRadius: number };
-    readonly acacias: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly spreadRadius: number };
+    readonly grassTufts: { readonly count: number; readonly tallBladeCount: number; readonly color: number; readonly tallScale: number; readonly shortScale: number; readonly lean: number; readonly width: number; readonly spreadRadius: number };
+    readonly trees: { readonly count: number; readonly trunkColor: number; readonly canopyColor: number; readonly canopyHeightScale: number };
     readonly distantRocks: { readonly count: number; readonly color: number; readonly ringRadius: number; readonly ringJitter: number; readonly minimumHeight: number; readonly maximumHeight: number; readonly minimumScale: Readonly<{ x: number; y: number; z: number }>; readonly maximumScale: Readonly<{ x: number; y: number; z: number }> };
   };
   readonly atmosphere: BiomeAtmosphereConfig;
@@ -76,8 +76,8 @@ export const savannaPresentation = {
   },
   decor: {
     rocks: { count: 500, color: 0x9a8660, minimumScale: 0.04, maximumScale: 0.22, verticalScale: 0.6, spreadRadius: 85, innerRadius: 9 },
-    grassTufts: { count: 900, clumpSize: 9, color: 0xd9bd6a, height: 0.8, lean: 0.6, width: 0.8, spreadRadius: 70 },
-    acacias: { count: 14, color: 0xa0623a, minimumScale: 0.5, maximumScale: 1.2, spreadRadius: 85 },
+    grassTufts: { count: 9000, tallBladeCount: 6500, color: 0xc4a64a, tallScale: 1.15, shortScale: 0.2875, lean: 0.2, width: 1, spreadRadius: 90 },
+    trees: { count: 45, trunkColor: 0x5a3d24, canopyColor: 0x6d7a2e, canopyHeightScale: 0.6 },
     distantRocks: {
       count: 18, color: 0x8c6a55, ringRadius: 75, ringJitter: 6,
       minimumHeight: 0, maximumHeight: 4,
