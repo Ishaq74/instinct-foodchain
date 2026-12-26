@@ -792,7 +792,7 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "Dodge",
     "Esquivar",
     "مراوغة"
-  ]
+  ],
   ["Choisissez les espèces de la savane avant de lancer une partie.","Choose the savanna species before starting a match.","Elige las especies de la sabana antes de empezar una partida.","اختر أنواع السافانا قبل بدء المباراة."],
   ["La simulation est suspendue. Le temps passé dans ce menu n'est pas comptabilisé.","The simulation is paused. Time spent in this menu does not count.","La simulación está en pausa. El tiempo en este menú no cuenta.","المحاكاة متوقفة مؤقتًا. الوقت في هذه القائمة لا يُحتسب."],
   ["Présentation de confrontation","Match introduction","Presentación del enfrentamiento","مقدمة المواجهة"],
@@ -812,12 +812,11 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Maj","Shift","Mayús","Shift"],
   ["Espace","Space","Espacio","مسافة"],
   ["Échelle de rendu : ","Render scale: ","Escala de renderizado: ","مقياس العرض: "],
-];
-
   ["Activées","Enabled","Activadas","مفعّلة"],
   ["Désactivées","Disabled","Desactivadas","معطّلة"],
   ["Échap pause","Escape: pause","Escape: pausa","Escape: إيقاف مؤقت"],
   ["Instinct — Pilote navigateur","Instinct — Browser pilot","Instinct — Piloto de navegador","Instinct — تجربة المتصفح"],
+];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
 const translationKeys = [...translationMap.keys()].sort((left,right)=>right.length-left.length);
