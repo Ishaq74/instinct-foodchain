@@ -278,3 +278,8 @@ L'audit direct de `index.html` a confirmé que le prototype place le modèle jou
 Le pilote reprend ces paramètres sans toucher au cadrage des matchs. Les modèles ne reçoivent plus d'échelle artificielle ; leur échelle anatomique reste celle de leur définition. L'animation de match conserve son amplitude d'ailes par défaut (`0.45`) ; l'API du modèle accepte une amplitude optionnelle afin que le menu utilise `0.4` et son rythme propre.
 
 Les tests unitaires vérifient que l'amplitude spécifique de l'aperçu ne modifie pas l'animation de match. L'E2E vérifie les positions des deux modèles, le champ de vision, l'évolution de l'angle de caméra et la hauteur du modèle volant. La comparaison visuelle par captures reste à faire : ces tests valident les paramètres et le comportement, pas une équivalence pixel à pixel.
+
+
+## Altitude initiale des animaux volants
+
+Le prototype initialise à 14 unités tout animal dont la définition porte `fly`, qu'il soit contrôlé par le joueur ou par l'IA ; les animaux terrestres commencent à 0. `createPilotMatch()` applique maintenant cette altitude à partir de `AnimalDefinition.canFly` lors de la construction de chaque état. Le Core conserve ensuite sa règle existante de retour progressif vers 14 lorsqu'aucun dash n'est actif. Les tests unitaires couvrent les deux rôles et les tests navigateur vérifient l'altitude initiale du joueur et de l'IA dans la prairie.
