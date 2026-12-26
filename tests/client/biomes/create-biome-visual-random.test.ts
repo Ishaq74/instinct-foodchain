@@ -36,6 +36,12 @@ describe("createBiomeVisualRandom", () => {
   });
 
   it("does not consume gameplay Math.random while building any biome", () => {
+    // Three.js uses Math.random only to generate Object3D UUIDs. Stub that
+    // implementation so this assertion measures application randomness.
+    let uuid = 0;
+    const uuidSpy = vi.spyOn(THREE.MathUtils, "generateUUID").mockImplementation(() =>
+      `00000000-0000-4000-8000-${String(uuid++).padStart(12, "0")}`,
+    );
     const randomSpy = vi.spyOn(Math, "random");
     const scenes: THREE.Scene[] = [];
 
@@ -49,6 +55,7 @@ describe("createBiomeVisualRandom", () => {
       expect(randomSpy).not.toHaveBeenCalled();
     } finally {
       randomSpy.mockRestore();
+      uuidSpy.mockRestore();
       for (const scene of scenes) {
         scene.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
