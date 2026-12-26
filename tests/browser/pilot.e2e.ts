@@ -26,10 +26,19 @@ async function centerPilotSpawnRandomness(page: Page): Promise<void> {
     const cryptoObject = window.crypto as unknown as {
       getRandomValues: (array: Uint32Array) => Uint32Array;
     };
+    let randomCallCount = 0;
     Object.defineProperty(cryptoObject, "getRandomValues", {
       configurable: true,
       value: (array: Uint32Array) => {
-        array[0] = 0x80000000;
+        const callIndex = randomCallCount++;
+        let value = 0.5;
+        if (callIndex >= 3) {
+          const zoneIndex = Math.floor((callIndex - 3) / 3);
+          const coordinateIndex = (callIndex - 3) % 3;
+          if (coordinateIndex === 0) value = (zoneIndex + 0.5) / 30;
+          if (coordinateIndex === 1) value = ((zoneIndex * 11 + 3) % 30 + 0.5) / 30;
+        }
+        array[0] = Math.floor(value * 0x1_0000_0000);
         return array;
       },
     });
@@ -44,6 +53,9 @@ async function startPilotMatch(page: Page): Promise<void> {
   // finish between Playwright assertions. Assert the stable playing state.
   await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
+  const biome = await page.getByTestId("biome").inputValue();
+  const expectedZones = biome === "savanna" || biome === "prairie" ? "30" : "4";
+  await expect(page.locator("canvas")).toHaveAttribute("data-concealment-zones", expectedZones);
   await expect(page.locator("canvas")).toHaveAttribute("data-refuge-x", "0");
 }
 
