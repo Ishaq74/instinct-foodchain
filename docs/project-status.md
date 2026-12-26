@@ -18,7 +18,7 @@ Dernière mise à jour : 26 décembre 2026.
 
 Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps()`, `advanceMatchState()` et `advanceMatchFrame()`, puis les systèmes de déplacement, d'IA, de timers et de victoire. Les extractions décrites comme « non intégrées au prototype » dans l'audit gameplay ne sont pas branchées à l'ancien `index.html), mais elles sont utilisées par le nouveau pilote.
 
-## 3. Fonctionnalités du pilote validées
+## 3. Fonctionnalités du pilote en place
 
 | Domaine | État actuel |
 |---|---|
@@ -62,15 +62,13 @@ Les fonctions annoncées dans le README sont une vision produit, pas une preuve 
 
 ## 6. Validation
 
-Le développeur a confirmé localement, après récupération du commit `acb586cd57a8b7095224ecd8318d4aa2fe4663e6` (25 décembre 2026), les résultats suivants :
+Le développeur a confirmé localement que le commit `0f1ebc95a5ce51ecce79e52c3ee8e734465c2c1f` et les lots précédents étaient entièrement verts :
 - `pnpm exec tsc --noEmit` : aucune erreur TypeScript ;
-- `pnpm test` : 36 fichiers et 248 tests réussis ;
-- `pnpm test:e2e` : 7 scénarios sur 7 réussis, dont la fin de partie, le retour au menu et le démarrage d'une nouvelle partie ;
-- `pnpm build` : réussi.
+- `pnpm test` : 38 fichiers et 258 tests réussis ;
+- `pnpm test:e2e` : 12 scénarios sur 12 réussis, dont la fin de partie, le retour au menu et le démarrage d'une nouvelle partie ;
+- `pnpm build` : réussi, avec un avertissement de chunk Three.js supérieur au seuil de 500 kB.
 
-Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
-
-Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots précédents, notamment les réglages graphiques et les corrections E2E du menu. Le contrôleur de résolution adaptative ajouté après cette validation reste à vérifier localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Le contrôleur de résolution adaptative et ses nouveaux tests ont été ajoutés après cette validation. Ils ne sont donc pas encore couverts par un résultat local confirmé. Les vérifications automatisées ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
