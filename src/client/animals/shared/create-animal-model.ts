@@ -6,6 +6,15 @@ import { mergeStaticAnimalGeometry } from "./merge-static-animal-geometry";
 import { createLoftGeometry } from "./geometry/create-loft-geometry";
 import type { AnimalModel } from "./animal-model";
 import type { QuadrupedShape } from "./animal-shape";
+import type { AnimalHeadDetailsBuilder } from "./animal-head-details-context";
+import { createLionessHeadDetails } from "../lioness/create-head-details";
+import { createCheetahHeadDetails } from "../cheetah/create-head-details";
+import { createGazelleHeadDetails } from "../gazelle/create-head-details";
+import { createDeerHeadDetails } from "../deer/create-head-details";
+import { createFoxHeadDetails } from "../fox/create-head-details";
+import { createWolfHeadDetails } from "../wolf/create-head-details";
+import { createLynxHeadDetails } from "../lynx/create-head-details";
+import { createFennecHeadDetails } from "../fennec/create-head-details";
 import { falconPresentation } from "../falcon/model";
 import { goldenEaglePresentation } from "../golden-eagle/model";
 
@@ -132,6 +141,28 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
       getAnimalDetailMaterial(0xe0a81e));
     beak.position.set(0, 0.08, 0.74);
     beak.rotation.x = 1.9;
+    const headDetailsBuilders: Partial<Record<AnimalSpeciesId, AnimalHeadDetailsBuilder>> = {
+      lioness: createLionessHeadDetails,
+      cheetah: createCheetahHeadDetails,
+      gazelle: createGazelleHeadDetails,
+      deer: createDeerHeadDetails,
+      fox: createFoxHeadDetails,
+      wolf: createWolfHeadDetails,
+      lynx: createLynxHeadDetails,
+      fennec: createFennecHeadDetails,
+    };
+    headDetailsBuilders[speciesId]?.(head, {
+      shape,
+      dark,
+      pale,
+      coat,
+      addCylinder,
+      addMesh,
+      addSphere,
+      getDetailMaterial: (color) => getAnimalDetailMaterial(color),
+      createLoftGeometry,
+    });
+
     mergeStaticAnimalGeometry(head, [], geometries);
     headPivots.push(head);
 
@@ -252,126 +283,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
         shape.headRadius * 0.42, shape.headRadius * 0.17,
         shape.headRadius * 0.05, shape.headRadius * 0.19);
 
-      if (speciesId === "lioness" || speciesId === "cheetah" ||
-          speciesId === "lynx" || speciesId === "fox" || speciesId === "fennec") {
-        for (let whisker = -1; whisker <= 1; whisker += 1) {
-          const line = addCylinder(
-            head,
-            `animal-whisker-${side}-${whisker}`,
-            pale,
-            0.002,
-            0.003,
-            shape.headRadius * 1.3,
-            side * shape.headRadius * 0.85,
-            -shape.headRadius * 0.3 + whisker * shape.headRadius * 0.09,
-            shape.headRadius * 0.7 + shape.muzzleZ * 0.8,
-          );
-          line.rotation.z = side * (1.57 + whisker * 0.2);
-          line.rotation.y = side * 0.35;
-        }
-      }
 
-      if (speciesId === "cheetah") {
-        const tearMark = addCylinder(
-          head,
-          `animal-cheetah-tear-${side}`,
-          dark,
-          0.002,
-          0.003,
-          shape.headRadius * 0.6,
-          side * shape.headRadius * 0.45,
-          -shape.headRadius * 0.12,
-          shape.headRadius * 0.82,
-        );
-        tearMark.rotation.z = side * 0.45;
-      }
-
-      if (speciesId === "wolf" || speciesId === "lynx" || speciesId === "fox") {
-        const fur = getAnimalDetailMaterial(new THREE.Color(shape.coat).multiplyScalar(1.12));
-            for (let tuftIndex = 0; tuftIndex < 4; tuftIndex += 1) {
-          const tuft = addMesh(
-            head,
-            `animal-cheek-tuft-${side}-${tuftIndex}`,
-            new THREE.ConeGeometry(shape.headRadius * 0.17, shape.headRadius * 0.75, 5),
-            fur,
-          );
-          tuft.position.set(
-            side * shape.headRadius * 0.75,
-            -shape.headRadius * 0.25 - tuftIndex * shape.headRadius * 0.14,
-            -shape.headRadius * 0.1 - tuftIndex * shape.headRadius * 0.1,
-          );
-          tuft.rotation.z = side * (1.9 + tuftIndex * 0.2);
-          tuft.rotation.y = side * 0.5;
-        }
-      }
-
-      const ear = new THREE.Group();
-      ear.name = `animal-ear-pivot-${side}`;
-      ear.position.set(side * shape.headRadius * 0.55, shape.headRadius * 0.65, -shape.headRadius * 0.15);
-      ear.rotation.z = -side * 0.3;
-      head.add(ear);
-      const outerEar = addMesh(ear, `animal-ear-${side}`,
-        new THREE.ConeGeometry(shape.earWidth, shape.earHeight, 8), coat);
-      outerEar.position.y = shape.earHeight * 0.42;
-      outerEar.scale.z = 0.45;
-      const inner = addMesh(ear, `animal-ear-inner-${side}`,
-        new THREE.ConeGeometry(shape.earWidth * 0.6, shape.earHeight * 0.7, 8), innerEar);
-      inner.position.set(0, shape.earHeight * 0.36, shape.earWidth * 0.2);
-      inner.scale.z = 0.3;
-
-      if (speciesId === "gazelle") {
-        const hornGeometry = createLoftGeometry(
-          [[0, 0, 0.03], [0.25, 0.05, 0.022], [0.45, 0, 0.012], [0.52, -0.02, 0.002]],
-          () => new THREE.Color("#2b2016"),
-        );
-        const horn = addMesh(head, `animal-horn-${side}`, hornGeometry, coat);
-        horn.position.set(side * shape.headRadius * 0.3, shape.headRadius * 0.7, 0);
-        horn.rotation.x = -1.85;
-      }
-
-      if (speciesId === "deer") {
-        for (const [index, [y, z, rotation, length]] of [
-          [0, [0.28, -0.06, 0.35, 0.55]],
-          [1, [0.55, -0.1, 0.9, 0.35]],
-          [2, [0.45, 0.06, -0.1, 0.28]],
-          [3, [0.65, -0.14, -0.2, 0.3]],
-        ] as const) {
-          const antler = addCylinder(
-            head,
-            index === 0 ? `animal-antler-${side}` : `animal-antler-${side}-branch-${index}`,
-            pale,
-            0.01,
-            0.028,
-            length,
-            side * (shape.headRadius * 0.3 + y * 0.38),
-            shape.headRadius + y,
-            z,
-          );
-          antler.rotation.z = -side * rotation;
-          if (index === 0) {
-            const tine = addCylinder(
-              head,
-              `animal-antler-tine-${side}`,
-              pale,
-              0.012,
-              0.025,
-              0.28,
-              side * (shape.headRadius * 0.3 + y * 0.38 + 0.08),
-              shape.headRadius + y + 0.13,
-              z,
-            );
-            tine.rotation.z = -side * 0.7;
-          }
-        }
-      }
-
-      if (speciesId === "lynx") {
-        const tuft = addMesh(head, `animal-ear-tuft-${side}`,
-          new THREE.ConeGeometry(0.045, 0.2, 6), dark);
-        tuft.position.set(side * shape.headRadius * 0.55, shape.headRadius * 0.65 + 0.2,
-          -shape.headRadius * 0.15);
-        tuft.rotation.z = -side * 0.2;
-      }
     }
 
     mergeStaticAnimalGeometry(head, [], geometries);
