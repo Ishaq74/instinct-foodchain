@@ -109,6 +109,36 @@ describe("createAnimalModel", () => {
     model.dispose();
   });
 
+  it("keeps an independently rotatable head pivot for every playable species", () => {
+    const species = [
+      "lioness",
+      "cheetah",
+      "gazelle",
+      "zebra",
+      "falcon",
+      "fox",
+      "rabbit",
+      "wolf",
+      "lynx",
+      "deer",
+      "hare",
+      "fennec",
+      "golden-eagle",
+      "jerboa",
+    ] as const;
+
+    for (const speciesId of species) {
+      const model = createAnimalModel(speciesId);
+      const head = model.group.getObjectByName("animal-head");
+
+      expect(head, speciesId).toBeInstanceOf(THREE.Group);
+      (head as THREE.Group).rotation.x = 0.2;
+      expect((head as THREE.Group).rotation.x, speciesId).toBe(0.2);
+
+      model.dispose();
+    }
+  });
+
   it("merges head details while preserving an independently animated head pivot", () => {
     const model = createAnimalModel("wolf");
     const head = model.group.getObjectByName("animal-head");
