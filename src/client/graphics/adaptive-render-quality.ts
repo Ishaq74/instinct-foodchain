@@ -55,14 +55,20 @@ export function createAdaptiveRenderQualityController(): AdaptiveRenderQualityCo
         slowWindows += 1;
         fastWindows = 0;
         if (slowWindows >= SLOW_WINDOWS_BEFORE_REDUCTION) {
-          currentScale = Math.max(MINIMUM_SCALE, currentScale - SCALE_STEP);
+          currentScale = Math.max(
+            MINIMUM_SCALE,
+            Math.round((currentScale - SCALE_STEP) * 100) / 100,
+          );
           slowWindows = 0;
         }
       } else if (averageFrameMilliseconds < FAST_FRAME_THRESHOLD_MS) {
         fastWindows += 1;
         slowWindows = 0;
         if (fastWindows >= FAST_WINDOWS_BEFORE_RECOVERY) {
-          currentScale = Math.min(MAXIMUM_SCALE, currentScale + SCALE_STEP);
+          currentScale = Math.min(
+            MAXIMUM_SCALE,
+            Math.round((currentScale + SCALE_STEP) * 100) / 100,
+          );
           fastWindows = 0;
         }
       } else {
