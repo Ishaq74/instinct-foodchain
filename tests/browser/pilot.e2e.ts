@@ -145,13 +145,19 @@ test("menu stacks cleanly on a narrow viewport without horizontal overflow", asy
   await expect(page.getByTestId("start-button")).toBeInViewport();
 });
 
-test("clash intro keeps the VS centred on a narrow viewport", async ({ page }) => {
+test("clash intro keeps the VS centred with long species names on a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pilot.html");
+  await page.getByTestId("biome-choice-desert").click();
+  await page.getByTestId("role-choice-predator").click();
+  await page.getByTestId("player-animal-choice-golden-eagle").click();
+  await page.getByTestId("ai-animal-choice-jerboa").click();
   await page.getByTestId("start-button").click();
 
   const intro = page.getByTestId("clash-intro");
   await expect(intro).toBeVisible();
+  await expect(page.locator("#clash-player-name")).toHaveText("Aigle royal");
+  await expect(page.locator("#clash-ai-name")).toHaveText("Gerboise");
   const offset = await intro.evaluate((element) => {
     const versus = element.querySelector("b")!.getBoundingClientRect();
     const bounds = element.getBoundingClientRect();
