@@ -54,9 +54,10 @@ export function createPilotMatch(
 
   const createAnimal = (
     spawn: PilotScenario["playerSpawn"],
+    canFly: boolean,
   ): AiControlledAnimal => ({
     x: spawn.x,
-    y: 0,
+    y: canFly ? 14 : 0,
     z: spawn.z,
     angle: spawn.angle,
     speed: 0,
@@ -79,8 +80,8 @@ export function createPilotMatch(
     : scenario.playerSpawn;
 
   return createMatchState({
-    player: createAnimal(playerSpawn),
-    ai: createAnimal(aiSpawn),
+    player: createAnimal(playerSpawn, playerDefinition.canFly),
+    ai: createAnimal(aiSpawn, aiDefinition.canFly),
     playerDefinition,
     aiDefinition,
     refuge: scenario.refuge,
