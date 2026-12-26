@@ -1,3 +1,5 @@
+import type { BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
+
 /**
  * Presentation-only values for the prairie. Gameplay rules and Three.js
  * objects are deliberately kept out of this configuration.
@@ -53,6 +55,7 @@ export interface PrairiePresentation {
     readonly color: number;
     readonly ringRadius: number;
   };
+  readonly atmosphere: BiomeAtmosphereConfig;
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -93,5 +96,15 @@ export const prairiePresentation = {
   },
   rocks: { count: 500, color: 0x9a8660, spreadRadius: 85, innerRadius: 9 },
   hills: { count: 26, color: 0x52705c, ringRadius: 118 },
+  atmosphere: {
+    count: 220,
+    color: 0xfff0b5,
+    size: 0.045,
+    opacity: 0.38,
+    horizontalRange: 20,
+    height: 6,
+    driftSpeed: 0.32,
+    fallSpeed: 0.035,
+  },
   refuge: { ringColor: 0xe9f0b0, beaconColor: 0xf4ffd0 },
 } as const satisfies PrairiePresentation;
