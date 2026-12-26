@@ -522,10 +522,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
   if (biome === "desert") {
     currentScenario = desertPilotScenario;
-    const atmosphereConfig: BiomeAtmosphereConfig = {
-      count: 180, color: 0xe9c58f, size: 0.1, opacity: 0.28,
-      horizontalRange: 24, height: 7, driftSpeed: 1.15, fallSpeed: 0.025,
-    };
+    const atmosphereConfig = desertPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const desertScene = createDesertEnvironment(desertPilotScenario, desertPresentation);
@@ -536,10 +533,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
   if (biome === "forest") {
     currentScenario = forestPilotScenario;
-    const atmosphereConfig: BiomeAtmosphereConfig = {
-      count: 140, color: 0xd5e5bd, size: 0.055, opacity: 0.32,
-      horizontalRange: 18, height: 9, driftSpeed: 0.12, fallSpeed: 0.16,
-    };
+    const atmosphereConfig = forestPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const forestScene = createForestEnvironment(forestPilotScenario, forestPresentation);
@@ -550,10 +544,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
   if (biome === "prairie") {
     currentScenario = prairiePilotScenario;
-    const atmosphereConfig: BiomeAtmosphereConfig = {
-      count: 220, color: 0xfff0b5, size: 0.045, opacity: 0.38,
-      horizontalRange: 20, height: 6, driftSpeed: 0.32, fallSpeed: 0.035,
-    };
+    const atmosphereConfig = prairiePresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const prairieScene = createPrairieEnvironment(prairiePilotScenario, prairiePresentation);
