@@ -142,11 +142,10 @@ describe("createClashIntro", () => {
   it("reports completion after the historical 3.8-second sequence", () => {
     const player = createAnimalModel("gazelle");
     const ai = createAnimalModel("lioness");
-    intro = createClashIntro(500, player, ai, false, false);
-    const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
-
     const playerScale = player.group.scale.clone();
     const aiScale = ai.group.scale.clone();
+    intro = createClashIntro(500, player, ai, false, false);
+    const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
     expect(updateClashIntro(intro, 4299, camera, 16 / 9)).toBe(false);
     expect(updateClashIntro(intro, 4300, camera, 16 / 9)).toBe(true);
