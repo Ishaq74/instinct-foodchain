@@ -41,10 +41,11 @@ describe("createClashIntro", () => {
     expect(player.group.position.x).toBeCloseTo(-1.3);
     expect(ai.group.position.x).toBeCloseTo(1.3);
     expect(player.group.position.y).toBeCloseTo(0.4792);
-    const staticGeometry = player.group.getObjectByName("animal-static-geometry") as THREE.Mesh | undefined;
-    expect(staticGeometry).toBeDefined();
-    expect(staticGeometry?.userData.staticPartNames).toContain("animal-head-shape");
-    expect(player.group.getObjectByName("animal-head")).toBeUndefined();
+    const head = player.group.getObjectByName("animal-head") as THREE.Group | undefined;
+    const headGeometry = head?.getObjectByName("animal-static-geometry") as THREE.Mesh | undefined;
+    expect(head).toBeDefined();
+    expect(headGeometry?.userData.staticPartNames).toContain("animal-head-shape");
+    expect(head?.rotation.x).toBeCloseTo(-0.3 + Math.sin(54.03) * 0.08);
   });
 
   it("keeps flying species elevated during the approach", () => {
