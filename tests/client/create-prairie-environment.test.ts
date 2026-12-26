@@ -21,7 +21,7 @@ describe("createPrairieEnvironment", () => {
     expect(scene.getObjectByName("prairie-concealment")?.children).toHaveLength(4);
 
     const grass = scene.getObjectByName("prairie-grass-instances") as THREE.InstancedMesh;
-    expect(grass.material.customProgramCacheKey()).toContain(
+    expect((grass.material as THREE.Material).customProgramCacheKey()).toContain(
       `instinct-biome-wind:${prairiePresentation.wind.amplitude}`,
     );
 
