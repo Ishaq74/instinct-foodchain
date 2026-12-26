@@ -44,15 +44,18 @@ describe("createAnimalModel", () => {
     const fox = createAnimalModel("fox");
     const falcon = createAnimalModel("falcon");
     const eagle = createAnimalModel("golden-eagle");
+    const wolf = createAnimalModel("wolf");
 
     expect(cheetah.group.getObjectByName("animal-spot-1-0")).toBeInstanceOf(THREE.Mesh);
+    expect(cheetah.group.getObjectByName("animal-cheetah-tear-1")).toBeInstanceOf(THREE.Mesh);
+    expect(wolf.group.getObjectByName("animal-cheek-tuft-1-0")).toBeInstanceOf(THREE.Mesh);
     expect(zebra.group.getObjectByName("animal-stripe-1-0")).toBeInstanceOf(THREE.Mesh);
     expect(gazelle.group.getObjectByName("animal-horn-1")).toBeInstanceOf(THREE.Mesh);
     expect(fox.group.getObjectByName("animal-tail")).toBeInstanceOf(THREE.Mesh);
     expect(falcon.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(eagle.group.scale.x).toBe(1.4);
 
-    for (const model of [cheetah, zebra, gazelle, fox, falcon, eagle]) model.dispose();
+    for (const model of [cheetah, zebra, gazelle, fox, falcon, eagle, wolf]) model.dispose();
   });
   it("creates distinct models for the four currently selectable savanna species", () => {
     const models = ["lioness", "cheetah", "gazelle", "zebra"] as const;
