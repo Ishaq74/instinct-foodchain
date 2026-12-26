@@ -1121,6 +1121,11 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
     match.flairSeconds > 0,
   );
 
+  const targetFieldOfView = match.player.speed > 12 ? 92 : 72;
+  camera.fov += (targetFieldOfView - camera.fov) * deltaSeconds * 4;
+  camera.updateProjectionMatrix();
+  renderer.domElement.dataset.cameraFov = camera.fov.toFixed(2);
+
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
   if (firstPersonView) {
