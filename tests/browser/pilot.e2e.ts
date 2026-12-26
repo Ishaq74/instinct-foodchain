@@ -305,7 +305,7 @@ test("developer diagnostics report the live animal mesh and vertex budget", asyn
 
   const metrics = page.getByTestId("developer-metrics");
   await expect(metrics).toContainText(/rendus [0-9]+ · triangles [0-9]+/, { timeout: 5_000 });
-  await expect(metrics).toContainText(/animaux 12 meshes · [1-9][0-9]* sommets/, { timeout: 5_000 });
+  await expect(metrics).toContainText(/maillages 12 · sommets [1-9][0-9]*/, { timeout: 5_000 });
   await expect(metrics).toContainText(/géométries [0-9]+ · textures [0-9]+ · shaders [0-9]+/);
 });
 
