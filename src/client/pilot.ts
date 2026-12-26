@@ -49,10 +49,6 @@ import {
   randomizePilotScenario,
   type PilotScenario,
 } from "@/client/scenarios/pilot-scenario";
-import {
-  createSavannaAtmosphere,
-  updateSavannaAtmosphere,
-} from "@/client/biomes/create-savanna-atmosphere";
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/apply-savanna-ambience";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
@@ -514,15 +510,15 @@ document.body.prepend(renderer.domElement);
 const savannaWindTime = { value: 0 };
 let currentBiome: PilotBiome = readStoredBiome();
 let currentScenario: PilotScenario = savannaPilotScenario;
-let savannaMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
-let biomeMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
+let biomeAtmosphere: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
 let biomeAtmosphereConfig: BiomeAtmosphereConfig | null = null;
+let atmosphereParticleCount = 0;
 let scene: THREE.Scene;
 
 function createBiomeScene(biome: PilotBiome): THREE.Scene {
-  savannaMotes = null;
-  biomeMotes = null;
+  biomeAtmosphere = null;
   biomeAtmosphereConfig = null;
+  atmosphereParticleCount = 0;
 
   if (biome === "desert") {
     currentScenario = desertPilotScenario;
@@ -531,9 +527,10 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
       horizontalRange: 24, height: 7, driftSpeed: 1.15, fallSpeed: 0.025,
     };
     biomeAtmosphereConfig = atmosphereConfig;
+    atmosphereParticleCount = atmosphereConfig.count;
     const desertScene = createDesertEnvironment(desertPilotScenario, desertPresentation);
-    biomeMotes = createBiomeAtmosphere("desert", atmosphereConfig);
-    desertScene.add(biomeMotes);
+    biomeAtmosphere = createBiomeAtmosphere("desert", atmosphereConfig);
+    desertScene.add(biomeAtmosphere);
     return desertScene;
   }
 
@@ -544,9 +541,10 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
       horizontalRange: 18, height: 9, driftSpeed: 0.12, fallSpeed: 0.16,
     };
     biomeAtmosphereConfig = atmosphereConfig;
+    atmosphereParticleCount = atmosphereConfig.count;
     const forestScene = createForestEnvironment(forestPilotScenario, forestPresentation);
-    biomeMotes = createBiomeAtmosphere("forest", atmosphereConfig);
-    forestScene.add(biomeMotes);
+    biomeAtmosphere = createBiomeAtmosphere("forest", atmosphereConfig);
+    forestScene.add(biomeAtmosphere);
     return forestScene;
   }
 
@@ -557,30 +555,41 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
       horizontalRange: 20, height: 6, driftSpeed: 0.32, fallSpeed: 0.035,
     };
     biomeAtmosphereConfig = atmosphereConfig;
+    atmosphereParticleCount = atmosphereConfig.count;
     const prairieScene = createPrairieEnvironment(prairiePilotScenario, prairiePresentation);
-    biomeMotes = createBiomeAtmosphere("prairie", atmosphereConfig);
-    prairieScene.add(biomeMotes);
+    biomeAtmosphere = createBiomeAtmosphere("prairie", atmosphereConfig);
+    prairieScene.add(biomeAtmosphere);
     return prairieScene;
   }
 
   currentScenario = savannaPilotScenario;
+  const savannaAtmosphere = savannaPresentation.atmosphere;
+  const atmosphereConfig: BiomeAtmosphereConfig = {
+    count: savannaAtmosphere.moteCount,
+    color: savannaAtmosphere.moteColor,
+    size: savannaAtmosphere.moteSize,
+    opacity: savannaAtmosphere.moteOpacity,
+    horizontalRange: savannaAtmosphere.moteHorizontalRange,
+    height: savannaAtmosphere.moteHeight,
+    driftSpeed: savannaAtmosphere.moteDriftSpeed,
+    fallSpeed: savannaAtmosphere.moteFallSpeed,
+    fallVariation: 0.15,
+  };
+  biomeAtmosphereConfig = atmosphereConfig;
+  atmosphereParticleCount = atmosphereConfig.count;
   const savannaScene = createSavannaEnvironment(
     savannaPilotScenario,
     savannaPresentation,
     savannaWindTime,
   );
-  savannaMotes = createSavannaAtmosphere(savannaPresentation);
-  savannaScene.add(savannaMotes);
+  biomeAtmosphere = createBiomeAtmosphere("savanna", atmosphereConfig);
+  savannaScene.add(biomeAtmosphere);
   return savannaScene;
 }
 
 scene = createBiomeScene(currentBiome);
 renderer.domElement.dataset.biome = currentBiome;
-renderer.domElement.dataset.atmosphereParticles = String(
-  biomeMotes?.geometry.getAttribute("position").count ??
-  savannaMotes?.geometry.getAttribute("position").count ??
-  0,
-);
+renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
 renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
 ambienceSelect.disabled = currentBiome !== "savanna";
 applyRenderQualityMode(readStoredRenderQuality());
@@ -754,11 +763,7 @@ function selectBiome(biome: PilotBiome): void {
   currentBiome = biome;
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
-  renderer.domElement.dataset.atmosphereParticles = String(
-    biomeMotes?.geometry.getAttribute("position").count ??
-    savannaMotes?.geometry.getAttribute("position").count ??
-    0,
-  );
+  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
   renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
   disposeScene(previousScene);
   camera.position.set(0, 4.2, -11);
@@ -1376,18 +1381,9 @@ function animate(timestamp: number): void {
       : Math.min(0.05, Math.max(0, (timestamp - lastAtmosphereTimestamp) / 1000));
   lastAtmosphereTimestamp = timestamp;
   const match = currentMatch();
-  if (savannaMotes !== null) {
-    updateSavannaAtmosphere(
-      savannaMotes,
-      atmosphereDelta,
-      timestamp,
-      { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
-      savannaPresentation,
-    );
-  }
-  if (biomeMotes !== null && biomeAtmosphereConfig !== null) {
+  if (biomeAtmosphere !== null && biomeAtmosphereConfig !== null) {
     updateBiomeAtmosphere(
-      biomeMotes,
+      biomeAtmosphere,
       biomeAtmosphereConfig,
       atmosphereDelta,
       timestamp,
