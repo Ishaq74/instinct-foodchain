@@ -1124,10 +1124,15 @@ function updateSelectionLabels(): void {
     aiRole === "prey" ? "Proie contrôlée par l'IA" : "Prédateur contrôlé par l'IA",
     language,
   );
-  requiredElement<HTMLButtonElement>("role-choice-prey").setAttribute("aria-pressed", String(playerRole === "prey"));
-  requiredElement<HTMLButtonElement>("role-choice-predator").setAttribute("aria-pressed", String(playerRole === "predator"));
+  const preyRoleButton = requiredElement<HTMLButtonElement>("role-choice-prey");
+  const predatorRoleButton = requiredElement<HTMLButtonElement>("role-choice-predator");
+  preyRoleButton.textContent = `🐾 ${translateText("Proie", language)}`;
+  predatorRoleButton.textContent = `🦁 ${translateText("Prédateur", language)}`;
+  preyRoleButton.setAttribute("aria-pressed", String(playerRole === "prey"));
+  predatorRoleButton.setAttribute("aria-pressed", String(playerRole === "predator"));
+  requiredElement<HTMLElement>("role-switch").setAttribute("aria-label", translateText("Choisir votre camp", language));
   switchCampButton.textContent = `⇄ ${translateText("Changer de camp", language)}`;
-    playerSpeciesLabel.textContent =
+  playerSpeciesLabel.textContent =
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
     `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
