@@ -214,6 +214,7 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
 
 test("menu compares both animals and lets the player switch sides", async ({ page }) => {
   await page.goto("/pilot.html");
+  await expect(page.locator("canvas")).toHaveAttribute("data-preview-active", "true");
 
   const menuComposition = await page.getByTestId("pilot-menu").evaluate((element) => {
     const style = getComputedStyle(element);
