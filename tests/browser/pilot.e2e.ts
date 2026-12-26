@@ -82,6 +82,42 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-preview-active", "false");
 });
 
+test("the selected animal card follows species, biome, role and language changes", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  const card = page.getByTestId("selected-animal-card");
+  await expect(card).toHaveAttribute("data-species", "gazelle");
+  await expect(page.getByTestId("selected-animal-name")).toHaveText("Gazelle");
+  await expect(page.getByTestId("selected-animal-description")).toHaveText("Endurante, esquive en zigzag");
+  await expect(page.getByTestId("animal-stat-speed")).toHaveAttribute("data-rating", "4");
+  await expect(page.getByTestId("animal-stat-stamina")).toHaveAttribute("data-rating", "5");
+  await expect(page.getByTestId("animal-stat-perception")).toHaveAttribute("data-rating", "2");
+
+  await page.getByTestId("player-species").selectOption("zebra");
+  await expect(card).toHaveAttribute("data-species", "zebra");
+  await expect(page.getByTestId("animal-stat-stamina")).toHaveAttribute("data-rating", "5");
+  await expect(page.getByTestId("animal-stat-perception")).toHaveAttribute("data-rating", "3");
+
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(card).toHaveAttribute("data-species", "lioness");
+  await expect(page.getByTestId("animal-stat-speed")).toHaveAttribute("data-rating", "4");
+  await expect(page.getByTestId("animal-stat-stamina")).toHaveAttribute("data-rating", "2");
+
+  await page.getByTestId("player-species").selectOption("cheetah");
+  await expect(card).toHaveAttribute("data-species", "cheetah");
+  await expect(page.getByTestId("animal-stat-speed")).toHaveAttribute("data-rating", "5");
+  await expect(page.getByTestId("animal-stat-stamina")).toHaveAttribute("data-rating", "1");
+
+  await page.getByTestId("biome").selectOption("prairie");
+  await expect(card).toHaveAttribute("data-species", "falcon");
+  await expect(page.getByTestId("selected-animal-description")).toHaveText("Vol, vue perçante, piqué");
+  await expect(page.getByTestId("animal-stat-perception")).toHaveAttribute("data-rating", "5");
+
+  await page.getByTestId("language").selectOption("en");
+  await expect(page.getByTestId("selected-animal-description")).toHaveText("Flight, sharp sight, dive");
+  await expect(page.locator("#selected-animal-card .animal-stat-row")).toContainText(["Speed", "Stamina", "Senses"]);
+});
+
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
   await page.goto("/pilot.html");
 
