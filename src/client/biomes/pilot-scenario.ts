@@ -13,7 +13,7 @@ export interface PilotScenario {
   readonly refuge: Readonly<{ x: number; z: number }>;
   readonly windAngle: number;
   readonly concealmentZones: readonly ConcealmentZone[];
-  /** Generate the prototype's 30 random cover patches for this biome on match setup. */
+  /** Use the prototype's randomized wind and 30 cover patches on match setup. */
   readonly randomizeHistoricalWorld?: boolean;
 }
 
