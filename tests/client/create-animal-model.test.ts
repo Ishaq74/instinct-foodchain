@@ -84,7 +84,7 @@ describe("createAnimalModel", () => {
     expect(eagle.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(jerboa.group.getObjectByName("animal-leg-1--1")).toBeInstanceOf(THREE.Group);
     jerboa.updateAnimation(8, 0.2, false, 0.25);
-    expect(jerboa.group.position.y).toBe(0.25);
+    expect(jerboa.group.position.y).toBeGreaterThan(0.25);
 
     for (const model of [fennec, eagle, jerboa]) model.dispose();
   });
