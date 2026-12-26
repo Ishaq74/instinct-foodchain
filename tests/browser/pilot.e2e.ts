@@ -231,6 +231,33 @@ test("the HUD reports when the AI detects the player", async ({ page }) => {
   await expect(status).toContainText("vous êtes repéré");
 });
 
+test("the HUD points toward a nearby predator and reports immediate danger", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const indicator = page.getByTestId("instinct-indicator");
+  const arrow = page.getByTestId("instinct-arrow");
+  await expect(indicator).toHaveAttribute("data-active", "true");
+  await expect(indicator).toHaveAttribute("data-alert", "true");
+  await expect(indicator).toContainText("Instinct : danger");
+  await expect(indicator).toContainText(", proche");
+  await expect(arrow).toBeVisible();
+  await expect(arrow).toHaveAttribute("data-confidence", "clear");
+});
+
+test("the HUD shows a directional scent cue after the player uses flair", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("player-role").selectOption("predator");
+  await startPilotMatch(page);
+  await page.keyboard.press("f");
+
+  const indicator = page.getByTestId("instinct-indicator");
+  await expect(indicator).toHaveAttribute("data-active", "true");
+  await expect(indicator).toHaveAttribute("data-alert", "false");
+  await expect(indicator).toContainText("Flair : odeur");
+  await expect(page.getByTestId("instinct-arrow")).toBeVisible();
+});
+
 test("keyboard bindings can be changed, persisted and used in a match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
