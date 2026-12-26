@@ -4,7 +4,7 @@
 
 - Dépôt : `ishaq74/instinct-foodchain`
 - Branche examinée : `main`
-- Commit de référence du code : `9a86158a2297b13865073f876e725396d9f23f48`
+- Commit de référence du code : `f33676299e38e8c7c430b86058663d0ce04ab8fc`
 - Prototype : `index.html`, blob SHA `08bebf2faf2556c2c24867fced77dbd74273d8ff`
 - Nouveau point d'entrée : `pilot.html` → `src/client/pilot.ts`
 - Nature : audit statique des sources et tests présents à ce commit. Avant le lot « renard / hauteur des yeux / discrétion », le développeur avait rapporté TypeScript, tests unitaires, E2E et build verts sur `ae32fb7fcd2313fe78177ede23897bea32c00c00`. Les commits `b8f459b` à `211f76c` ajoutent le lot décrit en section 0.2 ; **ce lot n'a pas encore été exécuté localement**. Ne pas confondre la validation du parent avec la validation de ce nouveau code.
