@@ -78,7 +78,7 @@ async function startPilotMatch(page: Page): Promise<void> {
   await expect(page.locator("canvas")).toHaveAttribute("data-refuge-x", "0");
 }
 
-test("clash intro presents both selected animals with the prototype visual treatment", async ({ page }) => {
+test("clash intro presents both selected animals with the prototype visual treatment and a centred VS", async ({ page }) => {
   await page.goto("/pilot.html");
   await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
@@ -87,21 +87,31 @@ test("clash intro presents both selected animals with the prototype visual treat
   await expect(intro).toBeVisible();
   await expect(page.locator("#clash-player-name")).toHaveText("Gazelle");
   await expect(page.locator("#clash-ai-name")).toHaveText("Lionne");
+  await expect(page.locator("#clash-player-role")).toHaveText("PROIE");
+  await expect(page.locator("#clash-ai-role")).toHaveText("PRÉDATEUR");
+
   const presentation = await intro.evaluate((element) => {
     const style = getComputedStyle(element);
+    const versus = element.querySelector("b")!;
+    const versusBounds = versus.getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
     return {
-      alignItems: style.alignItems,
-      fontStyle: style.fontStyle,
-      fontFamily: style.fontFamily,
+      display: style.display,
+      gridTemplateColumns: style.gridTemplateColumns,
+      fontStyle: getComputedStyle(element.querySelector("#clash-player-name")!).fontStyle,
+      fontFamily: getComputedStyle(element.querySelector("#clash-player-name")!).fontFamily,
       textShadow: style.textShadow,
       backgroundImage: style.backgroundImage,
       playerAnimation: getComputedStyle(element.querySelector("#clash-player-name")!).animationName,
       aiAnimation: getComputedStyle(element.querySelector("#clash-ai-name")!).animationName,
-      versusAnimation: getComputedStyle(element.querySelector("b")!).animationName,
+      versusAnimation: getComputedStyle(versus).animationName,
+      centerOffset: Math.abs(versusBounds.left + versusBounds.width / 2 - (bounds.left + bounds.width / 2)),
     };
   });
 
-  expect(["flex-end", "flow-end"]).toContain(presentation.alignItems);
+  expect(presentation.display).toBe("grid");
+  expect(presentation.gridTemplateColumns.split(" ").length).toBeGreaterThan(2);
+  expect(presentation.centerOffset).toBeLessThan(2);
   expect(presentation.fontStyle).toBe("italic");
   expect(presentation.fontFamily).toContain("Impact");
   expect(presentation.textShadow).not.toBe("none");
@@ -112,6 +122,43 @@ test("clash intro presents both selected animals with the prototype visual treat
 
   await expect(intro).toBeHidden({ timeout: 10_000 });
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
+});
+
+test("menu stacks cleanly on a narrow viewport without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pilot.html");
+
+  const layout = await page.getByTestId("pilot-menu").evaluate((element) => {
+    const player = element.querySelector(".player-panel")!.getBoundingClientRect();
+    const ai = element.querySelector(".ai-panel")!.getBoundingClientRect();
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+      playerTop: player.top,
+      aiTop: ai.top,
+    };
+  });
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.aiTop).toBeGreaterThan(layout.playerTop);
+  await page.getByTestId("start-button").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("start-button")).toBeInViewport();
+});
+
+test("clash intro keeps the VS centred on a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pilot.html");
+  await page.getByTestId("start-button").click();
+
+  const intro = page.getByTestId("clash-intro");
+  await expect(intro).toBeVisible();
+  const offset = await intro.evaluate((element) => {
+    const versus = element.querySelector("b")!.getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
+    return Math.abs(versus.left + versus.width / 2 - (bounds.left + bounds.width / 2));
+  });
+  expect(offset).toBeLessThan(2);
+  await expect(intro).toBeHidden({ timeout: 10_000 });
 });
 
 test("messages expire after three seconds of active play and remain visible while paused", async ({ page }) => {
@@ -161,6 +208,27 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
 
 test("menu compares both animals and lets the player switch sides", async ({ page }) => {
   await page.goto("/pilot.html");
+
+  const menuComposition = await page.getByTestId("pilot-menu").evaluate((element) => {
+    const style = getComputedStyle(element);
+    const shell = element.querySelector(".menu-shell")!.getBoundingClientRect();
+    const player = element.querySelector(".player-panel")!.getBoundingClientRect();
+    const ai = element.querySelector(".ai-panel")!.getBoundingClientRect();
+    return {
+      backgroundImage: style.backgroundImage,
+      shellWidth: shell.width,
+      viewportWidth: window.innerWidth,
+      playerTop: player.top,
+      aiTop: ai.top,
+      playerBorderRadius: getComputedStyle(element.querySelector(".player-panel")!).borderRadius,
+      playerShadow: getComputedStyle(element.querySelector(".player-panel")!).boxShadow,
+    };
+  });
+  expect(menuComposition.backgroundImage).toContain("linear-gradient");
+  expect(menuComposition.shellWidth).toBeGreaterThan(menuComposition.viewportWidth - 40);
+  expect(menuComposition.aiTop).toBeLessThan(menuComposition.playerTop + 40);
+  expect(menuComposition.playerBorderRadius).toBe("0px");
+  expect(menuComposition.playerShadow).toBe("none");
 
   await expect(page.getByTestId("role-choice-prey")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "gazelle");
