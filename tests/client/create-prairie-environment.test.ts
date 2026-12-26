@@ -20,16 +20,18 @@ describe("createPrairieEnvironment", () => {
     expect(scene.getObjectByName("prairie-refuge-beacon")).toBeInstanceOf(THREE.Mesh);
     expect(scene.getObjectByName("prairie-concealment")?.children).toHaveLength(4);
 
-    const expectedInstances = [
+    const expectedInstances: readonly (readonly [string, number])[] = [
       ["prairie-rock-instances", prairiePresentation.rocks.count],
       ["prairie-grass-instances", prairiePresentation.grass.count],
       ["prairie-hedgerow-instances", prairiePresentation.hedgerow.count],
       ["prairie-distant-hills", prairiePresentation.hills.count],
-      ...prairiePresentation.flowers.colors.map((_, index) => [
-        `prairie-flowers-${index}`,
-        prairiePresentation.flowers.countPerColor,
-      ]),
-    ] as const;
+      ...prairiePresentation.flowers.colors.map(
+        (_, index): readonly [string, number] => [
+          `prairie-flowers-${index}`,
+          prairiePresentation.flowers.countPerColor,
+        ],
+      ),
+    ];
 
     for (const [name, count] of expectedInstances) {
       const instances = scene.getObjectByName(name);
