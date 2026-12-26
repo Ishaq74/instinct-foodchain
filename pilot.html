@@ -59,7 +59,7 @@
     <main id="menu" class="panel" data-test="pilot-menu">
       <section class="panel-card">
         <h1 data-test="pilot-title">INSTINCT</h1>
-        <p>Choisissez un biome et ses espèces avant de lancer une partie.</p>
+        <p>Choisissez votre camp, un biome et les espèces du match.</p>
         <label for="biome">Biome</label>
         <select id="biome" data-test="biome">
           <option value="savanna">Savane</option>
@@ -78,12 +78,17 @@
         <div id="keyboard-bindings" data-test="keyboard-bindings"></div>
         <button id="reset-keyboard-bindings" data-test="reset-keyboard-bindings" type="button">Réinitialiser les touches</button>
         <p>Appuyez sur un bouton de commande puis sur la touche souhaitée. Échap annule la saisie.</p>
-        <label for="player-species">Votre proie</label>
+        <label for="player-role">Votre camp</label>
+        <select id="player-role" data-test="player-role">
+          <option value="prey" selected>Proie</option>
+          <option value="predator">Prédateur</option>
+        </select>
+        <label id="player-species-field-label" for="player-species">Votre proie</label>
         <select id="player-species" data-test="player-species">
           <option value="gazelle" selected>Gazelle</option>
           <option value="zebra">Zèbre</option>
         </select>
-        <label for="ai-species">Prédateur contrôlé par l'IA</label>
+        <label id="ai-species-field-label" for="ai-species">Prédateur contrôlé par l'IA</label>
         <select id="ai-species" data-test="ai-species">
           <option value="lioness" selected>Lionne</option>
           <option value="cheetah">Guépard</option>
