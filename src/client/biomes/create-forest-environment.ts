@@ -181,7 +181,11 @@ export function createForestEnvironment(
     (color) => new THREE.MeshStandardMaterial({ color, roughness: 1 }),
   );
   for (let colorIndex = 0; colorIndex < shrubMaterials.length; colorIndex += 1) {
-    const count = Math.ceil(presentation.understory.shrubCount / shrubMaterials.length);
+    const baseCount = Math.floor(
+      presentation.understory.shrubCount / shrubMaterials.length,
+    );
+    const remainder = presentation.understory.shrubCount % shrubMaterials.length;
+    const count = baseCount + (colorIndex < remainder ? 1 : 0);
     createInstances(
       scene,
       `forest-understory-${colorIndex}`,
