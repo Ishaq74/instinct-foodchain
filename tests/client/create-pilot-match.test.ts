@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createPilotMatch } from "@/client/create-pilot-match";
-import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
-import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
-import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
-import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
-import { randomizePilotScenario } from "@/client/scenarios/pilot-scenario";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
+import { forestPilotScenario } from "@/client/biomes/forest/forest-pilot";
+import { desertPilotScenario } from "@/client/biomes/desert/desert-pilot";
+import { randomizePilotScenario } from "@/client/biomes/pilot-scenario";
 
 describe("randomizePilotScenario", () => {
   it("uses independent historical animal and refuge offsets without mutating the scenario", () => {
