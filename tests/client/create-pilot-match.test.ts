@@ -25,6 +25,28 @@ describe("randomizePilotScenario", () => {
     expect(savannaPilotScenario.refuge.x).toBe(0);
   });
 
+  it("generates prototype cover patches for the prairie and passes them to Core", () => {
+    const scenario = randomizePilotScenario(prairiePilotScenario, () => 0.5);
+
+    expect(scenario.concealmentZones).toHaveLength(30);
+    expect(scenario.concealmentZones[0]).toEqual({ x: 0, z: 0, radius: 8 });
+    expect(scenario.randomizeConcealmentZones).toBe(false);
+
+    const match = createPilotMatch(
+      { playerSpeciesId: "rabbit", aiSpeciesId: "falcon" },
+      scenario,
+    );
+    expect(match.concealmentZones).toBe(scenario.concealmentZones);
+  });
+
+  it("preserves the authored cover layout for the new forest and desert biomes", () => {
+    const forest = randomizePilotScenario(forestPilotScenario, () => 0.5);
+    const desert = randomizePilotScenario(desertPilotScenario, () => 0.5);
+
+    expect(forest.concealmentZones).toBe(forestPilotScenario.concealmentZones);
+    expect(desert.concealmentZones).toBe(desertPilotScenario.concealmentZones);
+  });
+
   it("rejects random values outside the Math.random contract", () => {
     expect(() => randomizePilotScenario(savannaPilotScenario, () => 1))
       .toThrow("The scenario random source must return a value in [0, 1).");
