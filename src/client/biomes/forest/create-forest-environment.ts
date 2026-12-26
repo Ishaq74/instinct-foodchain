@@ -11,8 +11,8 @@ import { createForestVegetation } from "@/client/biomes/forest/create-forest-veg
 
 export type ForestRandomSource = () => number;
 
- The injected random source is used only
- * for visual placement; it never changes the deterministic Core scenario.
+/**
+ * Assembles the forest scene from its sky, ground, vegetation and gameplay zones.
  */
 export function createForestEnvironment(
   scenario: PilotScenario = forestPilotScenario,
@@ -60,6 +60,7 @@ export function createForestEnvironment(
   scene.add(createForestGround(presentation));
 
   createForestVegetation(scene, presentation, random, windTime);
+  const concealment = new THREE.Group();
   concealment.name = "forest-concealment";
   for (const [index, zone] of scenario.concealmentZones.entries()) {
     const patch = new THREE.Group();
