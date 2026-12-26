@@ -3,48 +3,95 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { animalSurfaceMaterial } from "./animal-materials";
 
 /** Merge static anatomy into one draw mesh; animated leg and wing pivot trees stay separate. */
-export function mergeStaticAnimalGeometry(group:THREE.Group,dynamicPivots:readonly THREE.Group[],ownedGeometries:Set<THREE.BufferGeometry>):void {
- group.updateMatrixWorld(true);
- const dynamicMeshes=new Set<THREE.Object3D>();
- for(const pivot of dynamicPivots)pivot.traverse(object=>{if(object instanceof THREE.Mesh)dynamicMeshes.add(object);});
- const staticMeshes:THREE.Mesh[]=[];
- group.traverse(object=>{if(object instanceof THREE.Mesh&&!dynamicMeshes.has(object))staticMeshes.push(object);});
- if(staticMeshes.length===0)return;
- const inverseGroupMatrix=group.matrixWorld.clone().invert();
- const geometries:THREE.BufferGeometry[]=[];
- const partNames:string[]=[];
- for(const mesh of staticMeshes){
-  const sourceGeometry=mesh.geometry;
-  const clone=sourceGeometry.clone();
-  const geometry=clone.index?clone.toNonIndexed():clone;
-  if(geometry!==clone)clone.dispose();
-  geometry.applyMatrix4(inverseGroupMatrix.clone().multiply(mesh.matrixWorld));
-  const positions=geometry.getAttribute("position");
-  const sourceColors=geometry.getAttribute("color");
-  const sourceMaterial=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
-  const material=sourceMaterial as THREE.MeshStandardMaterial;
-  const materialColor=material.color??new THREE.Color(0xffffff);
-  const colors=new Float32Array(positions.count*3);
-  for(let i=0;i<positions.count;i++){
-   const color=material.vertexColors&&sourceColors?new THREE.Color().fromBufferAttribute(sourceColors,i):new THREE.Color(0xffffff);
-   color.multiply(materialColor);
-   colors[i*3]=color.r;colors[i*3+1]=color.g;colors[i*3+2]=color.b;
+export function mergeStaticAnimalGeometry(
+  group: THREE.Group,
+  dynamicPivots: readonly THREE.Group[],
+  ownedGeometries: Set<THREE.BufferGeometry>,
+): void {
+  group.updateMatrixWorld(true);
+
+  const dynamicMeshes = new Set<THREE.Object3D>();
+  for (const pivot of dynamicPivots) {
+    pivot.traverse((object) => {
+      if (object instanceof THREE.Mesh) dynamicMeshes.add(object);
+    });
   }
-  geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));
-  geometry.deleteAttribute("uv");geometry.deleteAttribute("uv1");geometry.deleteAttribute("tangent");
-  if(!geometry.getAttribute("normal"))geometry.computeVertexNormals();
-  geometries.push(geometry);partNames.push(mesh.name);
-  mesh.removeFromParent();sourceGeometry.dispose();ownedGeometries.delete(sourceGeometry);
- }
- const mergedGeometry=mergeGeometries(geometries,false);
- for(const geometry of geometries)geometry.dispose();
- if(!mergedGeometry)throw new Error("Unable to merge static animal geometry: incompatible vertex attributes.");
- mergedGeometry.computeBoundingBox();mergedGeometry.computeBoundingSphere();ownedGeometries.add(mergedGeometry);
- const staticMesh=new THREE.Mesh(mergedGeometry,animalSurfaceMaterial);
- staticMesh.name="animal-static-geometry";staticMesh.castShadow=true;staticMesh.receiveShadow=true;
- staticMesh.userData.staticPartNames=partNames;group.add(staticMesh);
- const prune=(parent:THREE.Object3D):void=>{
-  for(const child of [...parent.children]){prune(child);if(child instanceof THREE.Group&&child.children.length===0)child.removeFromParent();}
- };
- prune(group);
+
+  const staticMeshes: THREE.Mesh[] = [];
+  group.traverse((object) => {
+    if (object instanceof THREE.Mesh && !dynamicMeshes.has(object)) {
+      staticMeshes.push(object);
+    }
+  });
+  if (staticMeshes.length === 0) return;
+
+  const inverseGroupMatrix = group.matrixWorld.clone().invert();
+  const geometries: THREE.BufferGeometry[] = [];
+  const partNames: string[] = [];
+
+  for (const mesh of staticMeshes) {
+    const sourceGeometry = mesh.geometry;
+    const clone = sourceGeometry.clone();
+    const geometry = clone.index ? clone.toNonIndexed() : clone;
+    if (geometry !== clone) clone.dispose();
+
+    geometry.applyMatrix4(inverseGroupMatrix.clone().multiply(mesh.matrixWorld));
+
+    const positions = geometry.getAttribute("position");
+    const sourceColors = geometry.getAttribute("color");
+    const sourceMaterial = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const material = sourceMaterial as THREE.MeshStandardMaterial;
+    const materialColor = material.color ?? new THREE.Color(0xffffff);
+    const colors = new Float32Array(positions.count * 3);
+
+    for (let index = 0; index < positions.count; index += 1) {
+      const color = material.vertexColors && sourceColors
+        ? new THREE.Color().fromBufferAttribute(sourceColors, index)
+        : new THREE.Color(0xffffff);
+      color.multiply(materialColor);
+      colors[index * 3] = color.r;
+      colors[index * 3 + 1] = color.g;
+      colors[index * 3 + 2] = color.b;
+    }
+
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometry.deleteAttribute("uv");
+    geometry.deleteAttribute("uv1");
+    geometry.deleteAttribute("tangent");
+    if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+
+    geometries.push(geometry);
+    partNames.push(mesh.name);
+    mesh.removeFromParent();
+    sourceGeometry.dispose();
+    ownedGeometries.delete(sourceGeometry);
+  }
+
+  const mergedGeometry = mergeGeometries(geometries, false);
+  for (const geometry of geometries) geometry.dispose();
+
+  if (!mergedGeometry) {
+    throw new Error("Unable to merge static animal geometry: incompatible vertex attributes.");
+  }
+
+  mergedGeometry.computeBoundingBox();
+  mergedGeometry.computeBoundingSphere();
+  ownedGeometries.add(mergedGeometry);
+
+  const staticMesh = new THREE.Mesh(mergedGeometry, animalSurfaceMaterial);
+  staticMesh.name = "animal-static-geometry";
+  staticMesh.castShadow = true;
+  staticMesh.receiveShadow = true;
+  staticMesh.userData.staticPartNames = partNames;
+  group.add(staticMesh);
+
+  const pruneEmptyGroups = (parent: THREE.Object3D): void => {
+    for (const child of [...parent.children]) {
+      pruneEmptyGroups(child);
+      if (child instanceof THREE.Group && child.children.length === 0) {
+        child.removeFromParent();
+      }
+    }
+  };
+  pruneEmptyGroups(group);
 }

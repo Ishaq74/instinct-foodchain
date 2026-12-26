@@ -120,7 +120,7 @@ describe("createAnimalModel", () => {
   it("builds the fox's distinct tail silhouette", () => {
     const fox = createAnimalModel("fox");
 
-    expect(fox.group.getObjectByName("animal-tail")).toBeInstanceOf(THREE.Mesh);
+    expect(staticParts(fox)).toContain("animal-tail");
 
     fox.dispose();
   });
