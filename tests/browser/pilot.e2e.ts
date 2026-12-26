@@ -1045,6 +1045,8 @@ test("camera starts at the historical pitch for ground and flying animals", asyn
 
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("data-camera-pitch", "0.0000");
+  await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
+  await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
 
   await page.reload();
   await page.getByTestId("biome").selectOption("prairie");
@@ -1054,6 +1056,8 @@ test("camera starts at the historical pitch for ground and flying animals", asyn
   await expect(canvas).toHaveAttribute("data-camera-pitch", "-0.4500");
   await expect(canvas).toHaveAttribute("data-player-altitude", "14.00");
   await expect(canvas).toHaveAttribute("data-ai-altitude", "0.00");
+  await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
+  await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
 
   await page.reload();
   await page.getByTestId("biome").selectOption("prairie");
@@ -1061,6 +1065,8 @@ test("camera starts at the historical pitch for ground and flying animals", asyn
   await startPilotMatch(page);
   await expect(canvas).toHaveAttribute("data-player-altitude", "0.00");
   await expect(canvas).toHaveAttribute("data-ai-altitude", "14.00");
+  await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
+  await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
 });
 
 test("V toggles first-person and third-person camera views", async ({ page }) => {
