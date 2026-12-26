@@ -84,6 +84,17 @@ describe("createAnimalModel", () => {
     model.dispose();
   });
 
+  it("animates head movement independently from the locomotion gait", () => {
+    const model = createAnimalModel("wolf");
+    const head = model.group.getObjectByName("animal-head");
+
+    expect(head).toBeInstanceOf(THREE.Group);
+    model.updateAnimation(0, 0.25, false, 0);
+    expect(Math.abs((head as THREE.Group).rotation.y)).toBeGreaterThan(0);
+
+    model.dispose();
+  });
+
   it("animates falcon wings and the rabbit's running bounce", () => {
     const falcon = createAnimalModel("falcon");
     const wing = falcon.group.getObjectByName("animal-wing-1");
