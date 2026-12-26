@@ -299,6 +299,16 @@ test("developer mode can also be enabled from the shared settings and persists",
   await expect(page.getByTestId("developer-overlay")).toBeHidden();
 });
 
+test("developer diagnostics report the live animal mesh and vertex budget", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("developer-mode").selectOption("on");
+
+  const metrics = page.getByTestId("developer-metrics");
+  await expect(metrics).toContainText(/rendus [0-9]+ · triangles [0-9]+/, { timeout: 5_000 });
+  await expect(metrics).toContainText(/animaux 12 meshes · [1-9][0-9]* sommets/, { timeout: 5_000 });
+  await expect(metrics).toContainText(/géométries [0-9]+ · textures [0-9]+ · shaders [0-9]+/);
+});
+
 test("the danger vignette alerts prey when a predator is within 30 metres", async ({ page }) => {
   await page.goto("/pilot.html");
   await page.getByTestId("biome").selectOption("forest");
