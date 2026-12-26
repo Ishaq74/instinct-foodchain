@@ -87,20 +87,50 @@ describe("createClashIntro", () => {
     expect(player.group.position.y).toBeCloseTo(Math.abs(Math.sin(elapsedSeconds * 14)) * 0.25);
   });
 
-  it("uses the prototype's randomized camera shake after impact", () => {
+  it("normalizes species for the intro and fits both animals in landscape and portrait views", () => {
+    const player = createAnimalModel("rabbit");
+    const ai = createAnimalModel("deer");
+    const playerScale = player.group.scale.clone();
+    const aiScale = ai.group.scale.clone();
+    intro = createClashIntro(0, player, ai, false, false);
+    const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
+
+    expect(player.group.scale.x).toBeGreaterThan(playerScale.x);
+    expect(ai.group.scale.x).not.toBe(aiScale.x);
+
+    updateClashIntro(intro, 1000, camera, 16 / 9);
+    const landscapeBounds = new THREE.Box3()
+      .setFromObject(player.group)
+      .union(new THREE.Box3().setFromObject(ai.group));
+    const landscapeSphere = landscapeBounds.getBoundingSphere(new THREE.Sphere());
+    expect(camera.position.distanceTo(landscapeSphere.center)).toBeGreaterThan(
+      landscapeSphere.radius,
+    );
+
+    updateClashIntro(intro, 1200, camera, 9 / 16);
+    const portraitBounds = new THREE.Box3()
+      .setFromObject(player.group)
+      .union(new THREE.Box3().setFromObject(ai.group));
+    const portraitSphere = portraitBounds.getBoundingSphere(new THREE.Sphere());
+    expect(camera.position.distanceTo(portraitSphere.center)).toBeGreaterThan(
+      portraitSphere.radius,
+    );
+  });
+
+  it("keeps deterministic camera shake around the fitted composition", () => {
     const player = createAnimalModel("gazelle");
     const ai = createAnimalModel("lioness");
     intro = createClashIntro(0, player, ai, false, false);
     const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
+    updateClashIntro(intro, 2000, camera, 16 / 9, () => 0.5);
+    const basePosition = camera.position.clone();
     updateClashIntro(intro, 2000, camera, 16 / 9, () => 0.75);
 
     const shake = (2.4 - 2) * 0.4;
-    const angle = (2 - 1.6) * 0.22;
-    const radius = 7;
-    expect(camera.position.x).toBeCloseTo(Math.sin(angle) * radius + shake / 2);
-    expect(camera.position.y).toBeCloseTo(1.5 + shake / 2);
-    expect(camera.position.z).toBeCloseTo(Math.cos(angle) * radius);
+    expect(camera.position.x - basePosition.x).toBeCloseTo(shake / 2);
+    expect(camera.position.y - basePosition.y).toBeCloseTo(shake / 2);
+    expect(camera.position.z).toBeCloseTo(basePosition.z);
   });
 
   it("reports completion after the historical 3.8-second sequence", () => {
@@ -109,7 +139,12 @@ describe("createClashIntro", () => {
     intro = createClashIntro(500, player, ai, false, false);
     const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
+    const playerScale = player.group.scale.clone();
+    const aiScale = ai.group.scale.clone();
+
     expect(updateClashIntro(intro, 4299, camera, 16 / 9)).toBe(false);
     expect(updateClashIntro(intro, 4300, camera, 16 / 9)).toBe(true);
+    expect(player.group.scale.toArray()).toEqual(playerScale.toArray());
+    expect(ai.group.scale.toArray()).toEqual(aiScale.toArray());
   });
 });
