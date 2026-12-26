@@ -697,6 +697,10 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
 
   const resultTitle = await page.getByTestId("result-title").innerText();
   const resultDescription = await page.getByTestId("result-description").innerText();
+  const resultStats = await page.getByTestId("result-stats").innerText();
+  expect(resultStats).toMatch(/Durée : \d+ s/);
+  expect(resultStats).toMatch(/Faim du prédateur : \d+ %/);
+  expect(resultStats).toMatch(/Distance minimale : \d+\.\d m/);
 
   if (resultTitle === "Le prédateur a gagné") {
     expect(resultDescription).toBe("Lionne a capturé Gazelle.");
