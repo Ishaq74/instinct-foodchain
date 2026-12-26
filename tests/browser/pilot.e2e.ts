@@ -82,6 +82,34 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-preview-active", "false");
 });
 
+test("selected role and species persist across reloads and biome changes", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  await page.getByTestId("player-role").selectOption("predator");
+  await page.getByTestId("player-species").selectOption("cheetah");
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("instinct.client.selection"),
+  )).toBe(JSON.stringify({
+    playerRole: "predator",
+    playerSpecies: "cheetah",
+    aiSpecies: "gazelle",
+  }));
+
+  await page.reload();
+  await expect(page.getByTestId("player-role")).toHaveValue("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("cheetah");
+  await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
+
+  await page.getByTestId("biome").selectOption("prairie");
+  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
+  await page.reload();
+  await expect(page.getByTestId("biome")).toHaveValue("prairie");
+  await expect(page.getByTestId("player-role")).toHaveValue("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
+});
+
 test("the selected animal card follows species, biome, role and language changes", async ({ page }) => {
   await page.goto("/pilot.html");
 
