@@ -22,7 +22,7 @@ describe("keyboard bindings", () => {
     const rebound = rebindKeyboardAction(bindings, "forward", "KeyI", "I");
 
     expect(resolveKeyboardCode("KeyI", rebound)).toBe("KeyW");
-    expect(resolveKeyboardCode("KeyW", rebound)).toBe("KeyW");
+    expect(resolveKeyboardCode("KeyW", rebound)).toBe("");
     expect(createKeyboardMovementKeys(rebound).forward).toEqual(["KeyW"]);
   });
 
