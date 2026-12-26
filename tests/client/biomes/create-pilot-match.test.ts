@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPilotMatch } from "@/client/create-pilot-match";
+import { createPilotMatch } from "@/client/biomes/create-pilot-match";
 import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
 import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
 import { forestPilotScenario } from "@/client/biomes/forest/forest-pilot";
