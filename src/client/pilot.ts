@@ -127,6 +127,8 @@ const keyboardMenuHelp = requiredElement<HTMLElement>("keyboard-menu-help");
 const staminaBar = requiredElement<HTMLElement>("stamina");
 const hungerBar = requiredElement<HTMLElement>("hunger");
 const statusText = requiredElement<HTMLElement>("status");
+const instinctIndicator = requiredElement<HTMLElement>("instinct-indicator");
+const instinctArrow = requiredElement<HTMLElement>("instinct-arrow");
 const touchControls = requiredElement<HTMLElement>("touch-controls");
 const touchJoystick = requiredElement<HTMLElement>("touch-joystick");
 const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
@@ -1073,6 +1075,55 @@ function updateHud(): void {
     player.z - match.refuge.z,
   );
   const displayedRefugeDistance = Math.round(exactRefugeDistance);
+  const opponentDistance = Math.hypot(
+    player.x - match.ai.x,
+    player.z - match.ai.z,
+  );
+  const danger = match.playerDefinition.role === "prey" &&
+    (opponentDistance < 40 ||
+      (match.ai.dashRemainingSeconds > 0 && opponentDistance < 60));
+  const scentActive = match.flairSeconds > 0;
+  const indicatorActive =
+    applicationState.status === "playing" && (danger || scentActive);
+
+  instinctIndicator.hidden = !indicatorActive;
+  instinctArrow.hidden = !indicatorActive;
+  instinctIndicator.dataset.active = String(indicatorActive);
+  instinctIndicator.dataset.alert = String(danger);
+
+  if (indicatorActive) {
+    const windConfidence = (
+      (player.x - match.ai.x) * Math.cos(match.windAngle) +
+      (match.ai.z - player.z) * -Math.sin(match.windAngle)
+    ) / (opponentDistance || 1);
+    const directionCertain = danger || windConfidence > 0.3;
+    const uncertainty = directionCertain
+      ? 0
+      : Math.sin(Math.floor(performance.now() / 3000) * 7) * 0.7;
+    const targetBearing = Math.atan2(
+      match.ai.x - player.x,
+      match.ai.z - player.z,
+    );
+    instinctArrow.style.transform =
+      `rotate(${cameraYaw - targetBearing + uncertainty}rad)`;
+    instinctArrow.style.color = danger ? "#ff3b24" : "#66ffee";
+    instinctArrow.style.opacity = directionCertain ? "1" : "0.45";
+    instinctArrow.dataset.confidence = directionCertain ? "clear" : "uncertain";
+
+    const indicatorText = danger
+      ? "Instinct : danger"
+      : directionCertain
+        ? "Flair : odeur nette"
+        : "Flair : odeur faible, direction incertaine";
+    const proximity = opponentDistance < 15
+      ? ", tout près"
+      : opponentDistance < 40
+        ? ", proche"
+        : ", loin";
+    instinctIndicator.textContent =
+      translateText(indicatorText, language) +
+      translateText(proximity, language);
+  }
 
   staminaBar.style.width = `${player.stamina}%`;
   hungerBar.style.width = `${Math.min(100, match.predatorHunger)}%`;
