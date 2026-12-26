@@ -656,6 +656,23 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
   }
 });
 
+test("V toggles first-person and third-person camera views", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-camera-view", "third-person");
+  await expect(canvas).toHaveAttribute("data-player-model-visible", "true");
+
+  await page.keyboard.press("v");
+  await expect(canvas).toHaveAttribute("data-camera-view", "first-person");
+  await expect(canvas).toHaveAttribute("data-player-model-visible", "false");
+
+  await page.keyboard.press("v");
+  await expect(canvas).toHaveAttribute("data-camera-view", "third-person");
+  await expect(canvas).toHaveAttribute("data-player-model-visible", "true");
+});
+
 test("finishes a match, returns to the menu, and starts a fresh match", async ({ page }) => {
   test.setTimeout(45_000);
   const browserErrors = collectBrowserErrors(page);
