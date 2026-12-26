@@ -13,7 +13,7 @@ Dernière mise à jour : 26 décembre 2026.
 
 - **Core** : règles de simulation TypeScript indépendantes de Three.js et du DOM.
 - **Application** : cycle de vie du match, contrat des entrées et orchestration des ticks fixes.
-- **Client** : adaptateurs clavier/tactile, rendu Three.js et interface du pilote.
+- **Client** : adaptateurs clavier/tactile, rendu Three.js, interface, localisation et configuration des commandes du pilote.
 - **Prototype** : reste autonome dans `index.html`.
 
 Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps()`, `advanceMatchState()` et `advanceMatchFrame()`, puis les systèmes de déplacement, d'IA, de timers et de victoire. Les extractions décrites comme « non intégrées au prototype » dans l'audit gameplay ne sont pas branchées à l'ancien `index.html), mais elles sont utilisées par le nouveau pilote.
@@ -55,25 +55,25 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Biomes : prairie, forêt et désert non reconstruits.
 - Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules Client. Les effets audio synthétiques historiques sont branchés via le service audio dédié.
 - Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Un gain maître contrôle le volume de tous les sons ; le curseur du menu persiste sa valeur dans `localStorage`. Les autres préférences audio et une validation d'écoute sur appareils réels restent à faire.
-- Interface et options : volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition et activation des ombres migrés avec persistance locale. `src/client/graphics/adaptive-render-quality.ts` ajuste uniquement l'échelle de résolution du rendu à partir des durées `requestAnimationFrame` : 60 images par fenêtre, seuil lent de 20 ms, seuil rapide de 17,5 ms, deux fenêtres lentes pour réduire par pas de 10 % (plancher 70 %), six fenêtres rapides pour remonter (plafond 100 %). Les pauses longues supérieures à 100 ms sont ignorées. Les raccourcis, la langue et les autres préférences restent à migrer.
+- Interface et options : volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition, ombres et résolution adaptative migrés. `src/client/graphics/adaptive-render-quality.ts` ajuste uniquement l'échelle de résolution du rendu à partir des durées `requestAnimationFrame` : 60 images par fenêtre, seuil lent de 20 ms, seuil rapide de 17,5 ms, deux fenêtres lentes pour réduire par pas de 10 % (plancher 70 %), six fenêtres rapides pour remonter (plafond 100 %). Les pauses longues supérieures à 100 ms sont ignorées. `src/client/localization.ts` porte les traductions historiques du prototype en français, anglais, espagnol et arabe, avec direction RTL pour l'arabe. `src/client/keyboard-bindings.ts` porte les neuf commandes configurables, le remplacement avec échange en cas de conflit, la sauvegarde locale et l'import des anciens réglages `bind/lab`. Le lot de localisation et de remappage vient d'être ajouté et attend sa validation locale.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
 
 Les fonctions annoncées dans le README sont une vision produit, pas une preuve d'implémentation. En particulier, le multijoueur, le matchmaking, les salons privés, la progression et les capacités générales à débloquer restent futurs ou non démontrés dans le code audité.
 
 ## 6. Validation
 
-Le développeur a confirmé localement que le commit `0f1ebc95a5ce51ecce79e52c3ee8e734465c2c1f` et les lots précédents étaient entièrement verts :
+Le développeur a confirmé localement que le commit `1d0f81eaf5c53b158613d79e10c12cf58180a0fd` et les lots précédents étaient entièrement verts :
 - `pnpm exec tsc --noEmit` : aucune erreur TypeScript ;
 - `pnpm test` : 38 fichiers et 258 tests réussis ;
 - `pnpm test:e2e` : 12 scénarios sur 12 réussis, dont la fin de partie, le retour au menu et le démarrage d'une nouvelle partie ;
 - `pnpm build` : réussi, avec un avertissement de chunk Three.js supérieur au seuil de 500 kB.
 
-Le contrôleur de résolution adaptative et ses nouveaux tests ont été ajoutés après cette validation. Ils ne sont donc pas encore couverts par un résultat local confirmé. Les vérifications automatisées ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Le lot suivant — localisation en quatre langues et remappage des commandes — a été ajouté après cette validation. Ses nouveaux tests unitaires et E2E restent à confirmer localement. Les vérifications automatisées ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
-1. Valider localement le contrôleur de résolution adaptative, puis vérifier l'écoute audio sur navigateur et appareil tactile.
-2. Migrer les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
+1. Valider localement la localisation et le remappage des commandes, notamment le changement de langue en direct, la persistance, l'import historique et le déplacement avec une touche reconfigurée.
+2. Vérifier l'écoute audio sur navigateur et appareil tactile, puis compléter les préférences encore absentes.
 3. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 4. Migrer les environnements et les modèles, un biome à la fois.
 5. Comparer les parcours complets prototype/pilote.
