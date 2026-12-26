@@ -11,6 +11,8 @@ export interface BirdAnimalPresentation {
   readonly coat: string;
   readonly belly: string;
   readonly scale: number;
+  readonly headAccent?: string;
+  readonly headAccentStartZ?: number;
 }
 
 export interface SharedAnimalModelConfig {
@@ -133,7 +135,7 @@ export function createSharedAnimalModel(
         [0.28, 0.05, 0.17, 0.18], [0.44, 0.1, 0.11], [0.55, 0.11, 0.11],
         [0.66, 0.09, 0.05], [0.7, 0.08, 0.01],
       ],
-      (x, y, z, normalY) => shade(normalY < -0.2 && z < 0.4 ? birdBelly : isEagle && z > 0.35 ? "#c99b45" : birdCoat, x, y, z),
+      (x, y, z, normalY) => shade(normalY < -0.2 && z < 0.4 ? birdBelly : birdPresentation.headAccent && z > (birdPresentation.headAccentStartZ ?? 0.35) ? birdPresentation.headAccent : birdCoat, x, y, z),
     );
     addMesh(group, "animal-body", body, coat);
 
@@ -189,7 +191,7 @@ export function createSharedAnimalModel(
     group.scale.setScalar(birdScale);
   } else {
     const shape = config.quadrupedShape!;
-    const isHopper = speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa";
+    const isHopper = shape.locomotion === "bound";
     const coatColor = shape.coat;
     const bellyColor = shape.belly;
     const paintBody = (x: number, y: number, z: number, normalY: number): THREE.Color => {
@@ -313,7 +315,7 @@ export function createSharedAnimalModel(
         const hip = shape.height - shape.bodyRadius * 0.25;
         const pivot = new THREE.Group();
         pivot.name = `animal-leg-${side}-${frontBack}`;
-        const sizeMultiplier = isHopper && frontBack < 0 ? 1.7 : 1;
+        const sizeMultiplier = isHopper && frontBack < 0 ? (shape.rearLegScale ?? 1.7) : 1;
         pivot.position.set(side * shape.bodyRadius * 0.62, hip, frontBack * shape.length * 0.72);
         group.add(pivot);
         const legLength = shape.legRadius;
@@ -328,7 +330,7 @@ export function createSharedAnimalModel(
             [hip, hip * 0.06, 0.005],
           ],
           (x, y, z, normalY) => shade(
-            z > hip * 0.9 && (speciesId === "gazelle" || speciesId === "deer" || speciesId === "zebra")
+            z > hip * 0.9 && shape.darkSocks
               ? DARK_COAT
               : shape.pattern === "stripe" && Math.sin(z * 36) > 0.2
                 ? DARK_COAT
@@ -344,18 +346,18 @@ export function createSharedAnimalModel(
       }
     }
 
-    if (speciesId === "zebra") {
+    if (shape.bodyAccent === "stripe") {
       const stripe = addSphere(group, "animal-stripe-1-0", dark,
         shape.bodyRadius * 0.9, shape.height, 0, 0.025, shape.bodyRadius * 0.75, 0.05);
       stripe.visible = true;
     }
-    if (speciesId === "cheetah" || speciesId === "lynx") {
+    if (shape.bodyAccent === "spot") {
       const spot = addSphere(group, "animal-spot-1-0", dark,
         shape.bodyRadius * 0.93, shape.height + 0.02, 0.12, 0.02, 0.045, 0.045);
       spot.visible = true;
     }
 
-    if (speciesId === "deer") {
+    if (shape.rumpPatches) {
       for (const side of [-1, 1]) {
         const tailPatch = addSphere(group, `animal-deer-rump-${side}`, pale,
           side * shape.bodyRadius * 0.7, shape.height, -shape.length * 0.9,
@@ -367,28 +369,33 @@ export function createSharedAnimalModel(
     const tailGeometry = createLoftGeometry(
       [
         [0, 0, shape.tailRadius * 0.5],
-        [shape.tailLength * 0.45, 0, shape.pattern === "tip" || speciesId === "wolf" ? shape.tailRadius : shape.tailRadius * 0.6],
-        [shape.tailLength * 0.85, 0, speciesId === "lioness" ? shape.tailRadius * 0.5 : shape.tailRadius * 0.6],
-        [shape.tailLength * 0.93, 0, speciesId === "lioness" ? shape.tailRadius * 1.7 : shape.tailRadius * 0.4],
+        [shape.tailLength * 0.45, 0, shape.pattern === "tip" || shape.tailTipColor ? shape.tailRadius : shape.tailRadius * (shape.tailMidRadiusScale ?? 0.6)],
+        [shape.tailLength * 0.85, 0, shape.tailRadius * (shape.tailUpperRadiusScale ?? 0.6)],
+        [shape.tailLength * 0.93, 0, shape.tailRadius * (shape.tailTipRadiusScale ?? 0.4)],
         [shape.tailLength, 0, 0.003],
       ],
       (x, y, z) => shade(
-        z > shape.tailLength * 0.82 && (shape.pattern === "tip" || speciesId === "lioness" || speciesId === "lynx")
-          ? speciesId === "fox" || speciesId === "fennec" ? "#f4eee0" : DARK_COAT
+        z > shape.tailLength * 0.82 && (shape.pattern === "tip" || shape.tailTipColor)
+          ? shape.tailTipColor ?? DARK_COAT
           : coatColor,
         x, y, z,
       ),
     );
     const tail = addMesh(group, "animal-tail", tailGeometry, coat);
     tail.position.set(0, shape.height + shape.bodyRadius * 0.35, -shape.length - shape.bodyRadius * 0.35);
-    tail.rotation.x = -Math.PI + (speciesId === "zebra" || speciesId === "lioness" ? -0.95 : -0.3);
-    if (speciesId === "wolf") {
-      addSphere(group, "animal-tail-tip", dark, 0, shape.height + shape.bodyRadius * 0.35,
-        -shape.length - shape.bodyRadius * 1.35, shape.tailRadius * 0.7, shape.tailRadius * 0.7, shape.tailRadius * 0.35);
-    }
-    if (speciesId === "lynx") {
-      addSphere(group, "animal-tail-tip", dark, 0, shape.height + shape.bodyRadius * 0.35,
-        -shape.length - shape.bodyRadius * 1.25, shape.tailRadius * 0.7, shape.tailRadius * 0.7, shape.tailRadius * 0.4);
+    tail.rotation.x = -Math.PI + (shape.tailRotationOffset ?? -0.3);
+    if (shape.tailTipRadiusScale !== undefined && shape.tailTipOffsetScale !== undefined) {
+      addSphere(
+        group,
+        "animal-tail-tip",
+        getAnimalDetailMaterial(shape.tailTipColor ?? DARK_COAT),
+        0,
+        shape.height + shape.bodyRadius * 0.35,
+        -shape.length - shape.bodyRadius * shape.tailTipOffsetScale,
+        shape.tailRadius * shape.tailTipRadiusScale,
+        shape.tailRadius * shape.tailTipRadiusScale,
+        shape.tailRadius * (shape.tailTipDepthScale ?? 0.4),
+      );
     }
   }
 
@@ -403,7 +410,7 @@ export function createSharedAnimalModel(
     updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
       animationTime += deltaSeconds;
       animationPhase += Math.max(0, speed) * deltaSeconds *
-        (speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa" ? 2.5 : 1.4);
+        (shape.locomotion === "bound" ? (shape.gaitMultiplier ?? 2.5) : 1.4);
       const gait = Math.min(0.8, Math.max(0, speed) / 10);
       for (const { pivot, direction } of legPivots) {
         pivot.rotation.x = Math.sin(animationPhase * 2) * direction * gait;
@@ -413,10 +420,9 @@ export function createSharedAnimalModel(
           ? -direction * 0.7
           : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
       }
-      const hopHeight = speciesId === "hare" ? 0.3 : speciesId === "jerboa" ? 0.42 : 0.35;
       group.position.y = groundHeight +
-        ((speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa") && speed > 1
-          ? Math.abs(Math.sin(animationPhase)) * hopHeight
+        (shape.locomotion === "bound" && speed > 1
+          ? Math.abs(Math.sin(animationPhase)) * (shape.hopHeight ?? 0.35)
           : 0);
     },
     dispose() {
