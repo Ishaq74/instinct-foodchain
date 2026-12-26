@@ -26,7 +26,7 @@ describe("createBiomeAtmosphere", () => {
     particles = undefined;
   });
 
-  it.each(["prairie", "forest", "desert"] as const)(
+  it.each(["savanna", "prairie", "forest", "desert"] as const)(
     "creates isolated %s particles from the supplied random source",
     (biome) => {
       particles = createBiomeAtmosphere(biome, config, () => 0.5);
@@ -60,11 +60,11 @@ describe("createBiomeAtmosphere", () => {
   it("drifts, wraps, falls and follows the player", () => {
     particles = createBiomeAtmosphere("prairie", config, () => 0.99);
     const positions = particles.geometry.getAttribute("position");
-    positions.setY(0, 0.01);
+    (positions as THREE.BufferAttribute).setY(0, 0.01);
     updateBiomeAtmosphere(particles, config, 1, 0, { x: 8, z: -4 });
     expect(positions.getX(0)).toBeCloseTo(0.99 * 20 + 0.5 - 20);
     expect(positions.getY(0)).toBe(config.height);
     expect(particles.position.toArray()).toEqual([8, 0, -4]);
-    expect(positions.version).toBe(1);
+    expect((positions as THREE.BufferAttribute).version).toBe(1);
   });
 });
