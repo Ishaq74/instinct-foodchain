@@ -307,7 +307,7 @@ test("the danger vignette follows the prototype distance and player-role thresho
   const vignette = page.getByTestId("danger-vignette");
   await expect(vignette).toHaveAttribute("data-vignette-alert", "true");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#a00");
-  await expect(vignette).toHaveAttribute("data-vignette-distance", /\\d/);
+  await expect(vignette).toHaveAttribute("data-vignette-distance", /[0-9]/);
   await expect.poll(async () => Number(await vignette.getAttribute("data-vignette-distance"))).toBeLessThan(30);
 
   await page.reload();
@@ -323,7 +323,7 @@ test("the danger vignette follows the prototype distance and player-role thresho
   await startPilotMatch(page);
   await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
-  await expect(vignette).toHaveAttribute("data-vignette-distance", /\\d/);
+  await expect(vignette).toHaveAttribute("data-vignette-distance", /[0-9]/);
   await expect.poll(async () => Number(await vignette.getAttribute("data-vignette-distance"))).toBeGreaterThan(30);
   await expect(vignette).toHaveAttribute("data-vignette-blur", "60");
 });
