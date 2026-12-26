@@ -117,6 +117,7 @@ describe("createAnimalModel", () => {
     expect(head).toBeInstanceOf(THREE.Group);
     expect(headMesh).toBeInstanceOf(THREE.Mesh);
     expect((headMesh as THREE.Mesh).userData.staticPartNames).toContain("animal-head-shape");
+    expect((headMesh as THREE.Mesh).userData.staticPartNames).toContain("animal-cheek-tuft-1-0");
     const bodyMesh = model.group.children.find(
       (object): object is THREE.Mesh =>
         object instanceof THREE.Mesh && object.name === "animal-static-geometry",
