@@ -90,10 +90,25 @@ describe("createPilotMatch", () => {
     expect(easy.aiDefinition.staminaDrain).toBe(normal.aiDefinition.staminaDrain);
   });
 
-  it("rejects a predator selected as the player", () => {
-    expect(() => createPilotMatch({ playerSpeciesId: "lioness" })).toThrow(
-      "The pilot player must select a prey species.",
-    );
+  it("supports controlling the predator while the AI controls the prey", () => {
+    const match = createPilotMatch({
+      playerSpeciesId: "lioness",
+      aiSpeciesId: "gazelle",
+    });
+
+    expect(match.playerDefinition.id).toBe("lioness");
+    expect(match.playerDefinition.role).toBe("predator");
+    expect(match.aiDefinition.id).toBe("gazelle");
+    expect(match.aiDefinition.role).toBe("prey");
+    expect(match.player).toMatchObject({ x: 0, z: -25 });
+    expect(match.ai).toMatchObject({ x: 0, z: 0 });
+  });
+
+  it("rejects two species with the same role", () => {
+    expect(() => createPilotMatch({
+      playerSpeciesId: "gazelle",
+      aiSpeciesId: "zebra",
+    })).toThrow("The pilot match requires one predator and one prey.");
   });
 
   it("rejects species from a different biome than the supplied scenario", () => {
