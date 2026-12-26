@@ -107,6 +107,46 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   expect(browserErrors).toEqual([]);
 });
 
+test("menu compares both animals and lets the player switch sides", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  await expect(page.getByTestId("role-choice-prey")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "gazelle");
+  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "lioness");
+  await expect(page.getByTestId("ai-animal-stat-speed")).toHaveAttribute("data-rating", /^[1-5]$/);
+  await expect(page.getByTestId("ai-animal-stat-stamina")).toHaveAttribute("data-rating", /^[1-5]$/);
+  await expect(page.getByTestId("ai-animal-stat-perception")).toHaveAttribute("data-rating", /^[1-5]$/);
+  await expect(page.getByTestId("ai-animal-stat-stealth")).toHaveAttribute("data-rating", /^[1-5]$/);
+
+  await page.getByTestId("switch-camp-button").click();
+  await expect(page.getByTestId("role-choice-predator")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "lioness");
+  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "gazelle");
+
+  await page.getByTestId("player-animal-choice-cheetah").click();
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "cheetah");
+  await expect(page.getByTestId("player-animal-choice-cheetah")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("ai-animal-choice-zebra").click();
+  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "zebra");
+  await expect(page.getByTestId("ai-animal-stat-perception")).toHaveAttribute("data-rating", "3");
+
+  await page.getByTestId("role-choice-prey").click();
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "zebra");
+  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "cheetah");
+
+  await page.getByTestId("biome-choice-forest").click();
+  await expect(page.getByTestId("biome")).toHaveValue("forest");
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "deer");
+  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "wolf");
+
+  await page.getByTestId("menu-options-button").click();
+  await expect(page.getByTestId("menu-options-panel")).toBeVisible();
+  await expect(page.getByTestId("settings-controls")).toBeVisible();
+  await page.getByTestId("menu-options-done").click();
+  await expect(page.getByTestId("menu-options-panel")).toBeHidden();
+});
+
 test("menu previews the selected animals and refreshes them with biome and role changes", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
   await page.goto("/pilot.html");
