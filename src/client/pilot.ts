@@ -1557,7 +1557,7 @@ function updateDeveloperOverlay(timestamp: number): void {
   const lines = [
     `${translateText("FPS", language)} ${Math.round(framesPerSecond)} · ${translateText("image", language)} ${averageFrameMilliseconds.toFixed(1)} ms · ${translateText("pire", language)} ${Math.round(diagnosticWorstFrameMilliseconds)} ms`,
     `${translateText("rendus", language)} ${info.render.calls} · ${translateText("triangles", language)} ${info.render.triangles}`,
-    `${translateText("animaux", language)} ${animalMeshCount} meshes · ${animalVertexCount} sommets`,
+    `${translateText("maillages", language)} ${animalMeshCount} · ${translateText("sommets", language)} ${animalVertexCount}`,
     `${translateText("géométries", language)} ${info.memory.geometries} · ${translateText("textures", language)} ${info.memory.textures} · ${translateText("shaders", language)} ${info.programs?.length ?? 0}`,
     `${translateText("résolution", language)} x${renderer.getPixelRatio().toFixed(2)}`,
   ];
