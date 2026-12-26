@@ -12,21 +12,6 @@ import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-ran
 
 export type DesertRandomSource = () => number;
 
-/**
- * A local visual-only random stream. It keeps decoration generation from
- * consuming Math.random values used by the match simulation.
- */
-function createDesertVisualRandom(seed = 0xD35E47): DesertRandomSource {
-  let state = seed >>> 0;
-  return () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 4_294_967_296;
-  };
-}
-
-
 /** Assembles the desert scene from its sky, dunes, decor and gameplay zones. */
 export function createDesertEnvironment(
   scenario: PilotScenario = desertPilotScenario,
