@@ -44,7 +44,7 @@ const quadrupedShapes: Readonly<Record<QuadrupedSpeciesId, QuadrupedShape>> = {
   jerboa: jerboaShape,
 };
 
-const birdPresentations: Readonly<Record<"falcon" | "golden-eagle", BirdAnimalPresentation>> = {
+const birdPresentations: Readonly<Partial<Record<AnimalSpeciesId, BirdAnimalPresentation>>> = {
   falcon: falconPresentation,
   "golden-eagle": goldenEaglePresentation,
 };
