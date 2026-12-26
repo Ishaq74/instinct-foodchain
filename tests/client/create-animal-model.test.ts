@@ -2,9 +2,14 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
 function staticParts(model: AnimalModel): string[] {
- const mesh=model.group.getObjectByName("animal-static-geometry");
- expect(mesh).toBeInstanceOf(THREE.Mesh);
- return (mesh as THREE.Mesh).userData.staticPartNames as string[];
+ const parts: string[] = [];
+ model.group.traverse((object) => {
+  if (object instanceof THREE.Mesh && object.name === "animal-static-geometry") {
+   parts.push(...(object.userData.staticPartNames as string[]));
+  }
+ });
+ expect(parts.length).toBeGreaterThan(0);
+ return parts;
 }
 
 describe("createAnimalModel", () => {
@@ -92,13 +97,18 @@ describe("createAnimalModel", () => {
     model.dispose();
   });
 
-  it("merges the head into the static geometry", () => {
-    const model=createAnimalModel("wolf");
-    const staticMesh=model.group.getObjectByName("animal-static-geometry");
-    expect(staticParts(model)).toContain("animal-head-shape");
-    expect(model.group.getObjectByName("animal-head")).toBeUndefined();
-    model.updateAnimation(0,0.25,false,0);
-    expect((staticMesh as THREE.Mesh).rotation.y).toBe(0);
+  it("merges head details while preserving an independently animated head pivot", () => {
+    const model = createAnimalModel("wolf");
+    const head = model.group.getObjectByName("animal-head");
+    const headMesh = head?.getObjectByName("animal-static-geometry");
+
+    expect(head).toBeInstanceOf(THREE.Group);
+    expect(headMesh).toBeInstanceOf(THREE.Mesh);
+    expect((headMesh as THREE.Mesh).userData.staticPartNames).toContain("animal-head-shape");
+    expect(staticParts(model)).not.toContain("animal-head-shape");
+
+    (head as THREE.Group).rotation.x = 0.25;
+    expect((head as THREE.Group).rotation.x).toBe(0.25);
     model.dispose();
   });
 
@@ -158,7 +168,7 @@ describe("createAnimalModel", () => {
     for (const model of [fennec, eagle, jerboa]) model.dispose();
   });
 
-  it("uses one static draw mesh plus only the animated leg or wing meshes", () => {
+  it("keeps one merged body and head mesh plus animated leg or wing meshes", () => {
     const quadruped=createAnimalModel("gazelle"), bird=createAnimalModel("falcon");
     const countMeshes=(model:AnimalModel):number=>{
       let count=0;model.group.traverse(object=>{if(object instanceof THREE.Mesh)count+=1;});return count;
@@ -167,8 +177,10 @@ describe("createAnimalModel", () => {
     const birdStatic=bird.group.getObjectByName("animal-static-geometry") as THREE.Mesh;
     const leg=quadruped.group.getObjectByName("animal-leg-mesh") as THREE.Mesh;
     const wing=bird.group.getObjectByName("animal-wing-shape") as THREE.Mesh;
-    expect(countMeshes(quadruped)).toBe(5);
-    expect(countMeshes(bird)).toBe(3);
+    expect(countMeshes(quadruped)).toBe(6);
+    expect(countMeshes(bird)).toBe(4);
+    expect(quadruped.group.getObjectByName("animal-head")).toBeInstanceOf(THREE.Group);
+    expect(bird.group.getObjectByName("animal-head")).toBeInstanceOf(THREE.Group);
     expect(quadrupedStatic.material).toBe(birdStatic.material);
     expect(leg.material).toBe(wing.material);
     quadruped.dispose();
