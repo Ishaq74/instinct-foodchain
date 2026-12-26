@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { advanceCameraShake } from "@/client/camera/advance-camera-shake";
 import { calculateCameraPose } from "@/client/camera/calculate-camera-pose";
 import { createMatchAudio } from "@/client/audio/create-match-audio";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
@@ -755,7 +756,6 @@ let cameraPitch = -0.12;
 let firstPersonView = false;
 let playerAnimationPhase = 0;
 let cameraShakeIntensity = 0;
-let nextCameraShakeAtMilliseconds = 0;
 let minimumAnimalDistance = Number.POSITIVE_INFINITY;
 
 function currentMatch() {
@@ -1160,7 +1160,6 @@ function startPilot(): void {
   firstPersonView = false;
   playerAnimationPhase = 0;
   cameraShakeIntensity = 0;
-  nextCameraShakeAtMilliseconds = 0;
   showMessage("");
   updatePanels();
 }
@@ -1249,7 +1248,6 @@ function returnToMenuScreen(): void {
   updatePanels();
   playerAnimationPhase = 0;
   cameraShakeIntensity = 0;
-  nextCameraShakeAtMilliseconds = 0;
   camera.position.set(0, 4.2, -11);
   camera.fov = 68;
   camera.updateProjectionMatrix();
@@ -1400,23 +1398,26 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   camera.updateProjectionMatrix();
   renderer.domElement.dataset.cameraFov = camera.fov.toFixed(2);
 
+  let cameraShake = 0;
   if (applicationState.status === "playing") {
     const phaseMultiplier = match.playerDefinition.id === "rabbit" ? 2.5 : 1.4;
     playerAnimationPhase += match.player.speed * deltaSeconds * phaseMultiplier;
-    cameraShakeIntensity *= Math.pow(0.85, deltaSeconds * 60);
-    if (
-      !match.playerDefinition.canFly &&
-      match.player.speed > 7 &&
-      timestampMilliseconds >= nextCameraShakeAtMilliseconds
-    ) {
-      cameraShakeIntensity = 0.06;
-      nextCameraShakeAtMilliseconds = timestampMilliseconds + 1000 / 9;
-    }
+    const canTriggerCameraShake =
+      !match.playerDefinition.canFly && match.player.speed > 7;
+    const shake = advanceCameraShake({
+      intensity: cameraShakeIntensity,
+      deltaSeconds,
+      speed: match.player.speed,
+      isFlying: match.playerDefinition.canFly,
+      triggerRandom: canTriggerCameraShake ? Math.random() : 1,
+      offsetRandom: Math.random(),
+    });
+    cameraShakeIntensity = shake.intensity;
+    cameraShake = shake.offset;
   }
   const cameraBob = match.playerDefinition.canFly
     ? 0
     : Math.sin(playerAnimationPhase * 4) * Math.min(0.09, match.player.speed / 150);
-  const cameraShake = Math.sin(timestampMilliseconds * 0.037) * cameraShakeIntensity;
   const cameraVerticalOffset = cameraBob + cameraShake;
   renderer.domElement.dataset.cameraBob = cameraBob.toFixed(4);
   renderer.domElement.dataset.cameraShake = cameraShake.toFixed(4);
