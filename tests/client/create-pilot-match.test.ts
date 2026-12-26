@@ -68,6 +68,12 @@ describe("createPilotMatch", () => {
     expect(match.player).toMatchObject({ x: 0, z: 0 });
     expect(match.ai).toMatchObject({ x: 0, z: -25 });
     expect(match.refuge).toBe(desertPilotScenario.refuge);
+
+    const eagleMatch = createPilotMatch(
+      { playerSpeciesId: "jerboa", aiSpeciesId: "golden-eagle" },
+      desertPilotScenario,
+    );
+    expect(eagleMatch.aiDefinition.canFly).toBe(true);
   });
 
   it("scales only the AI movement speeds according to the selected difficulty", () => {
