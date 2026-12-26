@@ -573,6 +573,11 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
 scene = createBiomeScene(currentBiome);
 renderer.domElement.dataset.biome = currentBiome;
+renderer.domElement.dataset.atmosphereParticles = String(
+  biomeMotes?.geometry.getAttribute("position").count ??
+  savannaMotes?.geometry.getAttribute("position").count ??
+  0,
+);
 renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
 ambienceSelect.disabled = currentBiome !== "savanna";
 applyRenderQualityMode(readStoredRenderQuality());
@@ -746,6 +751,11 @@ function selectBiome(biome: PilotBiome): void {
   currentBiome = biome;
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
+  renderer.domElement.dataset.atmosphereParticles = String(
+    biomeMotes?.geometry.getAttribute("position").count ??
+    savannaMotes?.geometry.getAttribute("position").count ??
+    0,
+  );
   renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
   disposeScene(previousScene);
   camera.position.set(0, 4.2, -11);
