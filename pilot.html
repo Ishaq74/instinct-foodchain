@@ -38,11 +38,12 @@
       #hunger { background: #c65a42; }
       #status { margin-top: 8px; font-size: 13px; color: #e4d9b8; }
       #pause-button { position: fixed; z-index: 1; top: 14px; right: 14px; }
-      #clash-intro { position: fixed; z-index: 4; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4vw 12vh; background: linear-gradient(#000 9%, #0000 9% 70%, #000c); font-size: clamp(28px, 7vw, 80px); font-style: italic; font-weight: 900; text-align: center; text-shadow: 3px 3px 0 #000; pointer-events: none; }
+      #clash-intro { position: fixed; z-index: 4; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 max(4vw, env(safe-area-inset-left)) calc(12vh + env(safe-area-inset-bottom)); background: linear-gradient(#0000 0 70%, #000c); font: italic 900 clamp(28px, 7vw, 80px)/.95 Impact, "Arial Narrow", sans-serif; letter-spacing: .025em; text-align: center; text-shadow: 3px 3px 0 #000, 0 5px 22px #000b; pointer-events: none; }
       #clash-intro[hidden] { display: none; }
-      #clash-intro span { animation: clash-in-left .5s both; }
+      #clash-intro span { max-width: 42vw; animation: clash-in-left .5s both; }
       #clash-intro span:last-of-type { animation-name: clash-in-right; }
-      #clash-intro b { color: #e8c66c; font-size: 1.6em; animation: clash-boom .5s 1.8s both; }
+      #clash-intro b { flex: 0 0 auto; color: #ffd35a; font-size: 1.6em; text-shadow: 3px 3px 0 #8a1f0d, 0 5px 22px #000b; animation: clash-boom .5s 1.8s both; }
+      @media (max-width: 560px) { #clash-intro { gap: 6px; padding-inline: max(4vw, env(safe-area-inset-left)); font-size: clamp(22px, 7vw, 42px); } #clash-intro span { max-width: 38vw; } }
       @keyframes clash-in-left { from { transform: translateX(-60vw); } }
       @keyframes clash-in-right { from { transform: translateX(60vw); } }
       @keyframes clash-boom { from { transform: scale(6); opacity: 0; } }
