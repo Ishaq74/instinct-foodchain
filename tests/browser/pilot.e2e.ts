@@ -607,6 +607,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
   try {
     await page.goto("/pilot.html");
+    await page.getByTestId("difficulty").selectOption("easy");
     await startPilotMatch(page);
     await expect(page.getByTestId("touch-controls")).toBeVisible();
     await expect(page.getByTestId("touch-run")).toBeVisible();
@@ -620,6 +621,40 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       async () => readRefugeDistance(await status.innerText()),
       { timeout: 3_000 },
     ).not.toBeNull();
+
+    // Exercise one-shot touch controls before movement gives the AI time to
+    // finish the match. The easiest AI setting keeps this interaction test
+    // focused on input handling rather than combat difficulty.
+    await page.getByTestId("touch-action").tap();
+    await expect.poll(
+      async () => page.getByTestId("stamina-meter").evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.width),
+      ),
+    ).toBeLessThan(100);
+    const staminaAfterDodge = Number.parseFloat(
+      await page.getByTestId("stamina-meter").evaluate((element) =>
+        (element as HTMLElement).style.width,
+      ),
+    );
+    expect(staminaAfterDodge).toBeGreaterThan(84);
+
+    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
+      pointerId: 73,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect(page.getByTestId("pilot-message")).toHaveText(
+      "Votre cri révèle votre position à votre adversaire.",
+    );
+
+    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
+      pointerId: 74,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect.poll(
+      () => status.getAttribute("data-flair-active"),
+    ).toBe("true");
 
     const initialDistance = readRefugeDistance(await status.innerText());
     if (initialDistance === null) {
@@ -675,40 +710,6 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
         }));
       }, pointerId);
     }
-
-    await page.getByTestId("touch-action").tap();
-    // The dodge costs 15 stamina, but idle regeneration continues while
-    // the browser renders. Check that the action reduced stamina from its
-    // initial maximum without assuming an exact post-render value.
-    await expect.poll(
-      async () => page.getByTestId("stamina-meter").evaluate((element) =>
-        Number.parseFloat((element as HTMLElement).style.width),
-      ),
-    ).toBeLessThan(100);
-    const staminaAfterDodge = Number.parseFloat(
-      await page.getByTestId("stamina-meter").evaluate((element) =>
-        (element as HTMLElement).style.width,
-      ),
-    );
-    expect(staminaAfterDodge).toBeGreaterThan(84);
-
-    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
-      pointerId: 73,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre cri révèle votre position à votre adversaire.",
-    );
-
-    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
-      pointerId: 74,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect.poll(
-      () => status.getAttribute("data-flair-active"),
-    ).toBe("true");
 
     expect(browserErrors).toEqual([]);
   } finally {
