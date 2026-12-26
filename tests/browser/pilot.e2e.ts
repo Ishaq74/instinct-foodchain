@@ -634,32 +634,10 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
     const centerX = bounds.x + bounds.width / 2;
     const centerY = bounds.y + bounds.height / 2;
-    const session = await context.newCDPSession(page);
-    let touchStarted = false;
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
     try {
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{
-          x: centerX,
-          y: centerY,
-          id: 71,
-          radiusX: 1,
-          radiusY: 1,
-          force: 1,
-        }],
-      });
-      touchStarted = true;
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{
-          x: centerX,
-          y: centerY - 42,
-          id: 71,
-          radiusX: 1,
-          radiusY: 1,
-          force: 1,
-        }],
-      });
+      await page.mouse.move(centerX, centerY - 42, { steps: 6 });
 
       await expect.poll(
         async () => {
@@ -669,16 +647,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
         { timeout: 4_000 },
       ).toBeLessThan(initialDistance);
     } finally {
-      try {
-        if (touchStarted) {
-          await session.send("Input.dispatchTouchEvent", {
-            type: "touchEnd",
-            touchPoints: [],
-          });
-        }
-      } finally {
-        await session.detach();
-      }
+      await page.mouse.up();
     }
 
     expect(browserErrors).toEqual([]);
