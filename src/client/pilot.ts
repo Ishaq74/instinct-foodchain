@@ -89,6 +89,12 @@ const playerSpeciesFieldLabel = requiredElement<HTMLElement>("player-species-fie
 const aiSpeciesFieldLabel = requiredElement<HTMLElement>("ai-species-field-label");
 const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species");
 const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
+const selectedAnimalCard = requiredElement<HTMLElement>("selected-animal-card");
+const selectedAnimalName = requiredElement<HTMLElement>("selected-animal-name");
+const selectedAnimalDescription = requiredElement<HTMLElement>("selected-animal-description");
+const selectedAnimalSpeed = requiredElement<HTMLElement>("selected-animal-speed");
+const selectedAnimalStamina = requiredElement<HTMLElement>("selected-animal-stamina");
+const selectedAnimalPerception = requiredElement<HTMLElement>("selected-animal-perception");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
 const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value");
 const cameraSensitivityInput = requiredElement<HTMLInputElement>("camera-sensitivity");
@@ -756,6 +762,43 @@ function updateMenuPreview(): void {
   renderer.domElement.dataset.previewAi = aiSpeciesId;
 }
 
+const speciesDescriptions = {
+  lioness: "Embuscade et rugissement qui fige",
+  cheetah: "Le plus rapide, vite épuisé",
+  gazelle: "Endurante, esquive en zigzag",
+  zebra: "Infatigable, guette de loin",
+  falcon: "Vol, vue perçante, piqué",
+  fox: "Rusé, bond rapide au sol",
+  rabbit: "Petit, caché dans la moindre herbe",
+  wolf: "Endurant, traque à l’odeur",
+  lynx: "Affût et bond éclair",
+  deer: "Grand, puissant, endurant",
+  hare: "Démarrage foudroyant",
+  fennec: "Ouïe fine, très agile",
+  "golden-eagle": "Domine le ciel, pique fort",
+  jerboa: "Bonds imprévisibles",
+} as const satisfies Record<AnimalSpeciesId, string>;
+
+function renderSelectedAnimalCard(): void {
+  const speciesId = playerSpeciesSelect.value as AnimalSpeciesId;
+  const animal = animalCatalog[speciesId];
+  const rating = (value: number): number =>
+    Math.min(5, Math.max(1, Math.round(value)));
+  const renderRating = (element: HTMLElement, value: number): void => {
+    const score = rating(value);
+    element.textContent = `${"■".repeat(score)}${"□".repeat(5 - score)}`;
+    element.dataset.rating = String(score);
+    element.setAttribute("aria-label", `${score}/5`);
+  };
+
+  selectedAnimalCard.dataset.species = speciesId;
+  selectedAnimalName.textContent = speciesName(speciesId);
+  selectedAnimalDescription.textContent = translateText(speciesDescriptions[speciesId], language);
+  renderRating(selectedAnimalSpeed, animal.sprintSpeed / 4.2);
+  renderRating(selectedAnimalStamina, 40 / animal.staminaDrain);
+  renderRating(selectedAnimalPerception, animal.visionRange / 18);
+}
+
 function updateSelectionLabels(): void {
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
@@ -773,6 +816,7 @@ function updateSelectionLabels(): void {
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
     `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
+  renderSelectedAnimalCard();
   updateMenuPreview();
 }
 
