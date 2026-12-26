@@ -215,7 +215,8 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
   const faceDark = new THREE.MeshStandardMaterial({ color: 0x140d08, roughness: 1 });
   const innerEar = new THREE.MeshStandardMaterial({ color: 0x6d4334, roughness: 1 });
   const pale = new THREE.MeshStandardMaterial({ color: 0xf5efe0, roughness: 1 });
-  const materialsForDetails = [dark, faceDark, innerEar, pale];
+  const eyeLight = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+  const materialsForDetails = [dark, faceDark, innerEar, pale, eyeLight];
   for (const material of materialsForDetails) materials.add(material);
 
   if (speciesId === "falcon" || speciesId === "golden-eagle") {
@@ -343,6 +344,77 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
         side * shape.headRadius * 0.73, shape.headRadius * 0.22,
         shape.headRadius * 0.42, shape.headRadius * 0.12,
         shape.headRadius * 0.11, shape.headRadius * 0.14);
+      addSphere(head, `animal-eye-highlight-${side}`, eyeLight,
+        side * shape.headRadius * 0.8, shape.headRadius * 0.27,
+        shape.headRadius * 0.52, shape.headRadius * 0.03,
+        shape.headRadius * 0.03, shape.headRadius * 0.03);
+      const eyeAccent = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(shape.coat).multiplyScalar(0.7),
+        roughness: 1,
+      });
+      materials.add(eyeAccent);
+      addSphere(head, `animal-eye-accent-${side}`, eyeAccent,
+        side * shape.headRadius * 0.72, shape.headRadius * 0.36,
+        shape.headRadius * 0.42, shape.headRadius * 0.17,
+        shape.headRadius * 0.05, shape.headRadius * 0.19);
+
+      if (speciesId === "lioness" || speciesId === "cheetah" ||
+          speciesId === "lynx" || speciesId === "fox" || speciesId === "fennec") {
+        for (let whisker = -1; whisker <= 1; whisker += 1) {
+          const line = addCylinder(
+            head,
+            `animal-whisker-${side}-${whisker}`,
+            pale,
+            0.002,
+            0.003,
+            shape.headRadius * 1.3,
+            side * shape.headRadius * 0.85,
+            -shape.headRadius * 0.3 + whisker * shape.headRadius * 0.09,
+            shape.headRadius * 0.7 + shape.muzzleZ * 0.8,
+          );
+          line.rotation.z = side * (1.57 + whisker * 0.2);
+          line.rotation.y = side * 0.35;
+        }
+      }
+
+      if (speciesId === "cheetah") {
+        const tearMark = addCylinder(
+          head,
+          `animal-cheetah-tear-${side}`,
+          dark,
+          0.002,
+          0.003,
+          shape.headRadius * 0.6,
+          side * shape.headRadius * 0.45,
+          -shape.headRadius * 0.12,
+          shape.headRadius * 0.82,
+        );
+        tearMark.rotation.z = side * 0.45;
+      }
+
+      if (speciesId === "wolf" || speciesId === "lynx" || speciesId === "fox") {
+        const fur = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(shape.coat).multiplyScalar(1.12),
+          roughness: 1,
+        });
+        materials.add(fur);
+        for (let tuftIndex = 0; tuftIndex < 4; tuftIndex += 1) {
+          const tuft = addMesh(
+            head,
+            `animal-cheek-tuft-${side}-${tuftIndex}`,
+            new THREE.ConeGeometry(shape.headRadius * 0.17, shape.headRadius * 0.75, 5),
+            fur,
+          );
+          tuft.position.set(
+            side * shape.headRadius * 0.75,
+            -shape.headRadius * 0.25 - tuftIndex * shape.headRadius * 0.14,
+            -shape.headRadius * 0.1 - tuftIndex * shape.headRadius * 0.1,
+          );
+          tuft.rotation.z = side * (1.9 + tuftIndex * 0.2);
+          tuft.rotation.y = side * 0.5;
+        }
+      }
+
       const ear = new THREE.Group();
       ear.name = `animal-ear-pivot-${side}`;
       ear.position.set(side * shape.headRadius * 0.55, shape.headRadius * 0.65, -shape.headRadius * 0.15);
