@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import type { PilotScenario } from "@/client/scenarios/pilot-scenario";
 import { prairiePresentation, type PrairiePresentation } from "@/client/biomes/prairie-presentation";
+import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
 
 export type PrairieRandomSource = () => number;
 
@@ -13,6 +14,7 @@ export function createPrairieEnvironment(
   scenario: PilotScenario = prairiePilotScenario,
   presentation: PrairiePresentation = prairiePresentation,
   random: PrairieRandomSource = Math.random,
+  windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "prairie") {
     throw new Error('The prairie environment requires a "prairie" scenario.');
@@ -139,9 +141,14 @@ export function createPrairieEnvironment(
   const grass = presentation.grass;
   const bladeGeometry = new THREE.ConeGeometry(0.07, 1, 3, 1, true);
   bladeGeometry.translate(0, 0.5, 0);
+  const grassMaterial = new THREE.MeshLambertMaterial({
+    color: grass.color,
+    side: THREE.DoubleSide,
+  });
+  applyBiomeWind(grassMaterial, windTime, presentation.wind.amplitude);
   const grassInstances = new THREE.InstancedMesh(
     bladeGeometry,
-    new THREE.MeshLambertMaterial({ color: grass.color, side: THREE.DoubleSide }),
+    grassMaterial,
     grass.count,
   );
   grassInstances.name = "prairie-grass-instances";
