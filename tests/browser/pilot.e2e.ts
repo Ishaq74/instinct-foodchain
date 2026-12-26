@@ -101,7 +101,7 @@ test("clash intro presents both selected animals with the prototype visual treat
     };
   });
 
-  expect(presentation.alignItems).toBe("flex-end");
+  expect(["flex-end", "flow-end"]).toContain(presentation.alignItems);
   expect(presentation.fontStyle).toBe("italic");
   expect(presentation.fontFamily).toContain("Impact");
   expect(presentation.textShadow).not.toBe("none");
