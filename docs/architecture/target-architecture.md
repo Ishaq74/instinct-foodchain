@@ -541,20 +541,29 @@ faucon, renard, lapin, loup, lynx, cerf, lièvre, fennec, aigle royal et gerbois
 Aucun animal jouable n'est laissé dans un registre partiel ou dans un constructeur
 par défaut silencieux.
 
-Le constructeur partagé reçoit une configuration explicite :
-- les quadrupèdes déclarent leurs proportions, couleurs, motifs, particularités
-  de queue, marques des membres et paramètres de locomotion dans leur
-  `QuadrupedShape` ;
-- les oiseaux déclarent leur plumage, leur échelle et leurs accents de couleur
-  dans leur présentation ;
-- les espèces qui ont des détails de tête propres fournissent leur builder
-  dédié. Les détails communs, comme vibrisses et touffes de joues, restent des
-  fonctions partagées réutilisables.
+L'assemblage est séparé selon trois responsabilités explicites :
+- `animal-model-config.ts` définit le contrat de configuration des oiseaux et
+  des quadrupèdes ;
+- `create-animal-model-context.ts` prépare le groupe, les matériaux partagés,
+  les utilitaires de géométrie et les registres de géométries/pivots possédés ;
+- `create-bird-animal-model.ts` et
+  `create-quadruped-animal-model.ts` construisent chacun leur anatomie et
+  conservent leurs pivots animés ;
+- `create-animal-model.ts` valide la configuration, choisit le builder,
+  fusionne les parties statiques et expose l'animation ainsi que la libération
+  des géométries.
 
-Le constructeur partagé ne doit pas déduire une particularité visuelle du nom
-de l'espèce. Il applique les données de présentation reçues. L'identifiant
-d'espèce sert à nommer le modèle et à signaler une configuration absente, pas
-à choisir arbitrairement une couleur, une queue ou une animation.
+Les quadrupèdes déclarent leurs proportions, couleurs, motifs, particularités
+de queue, marques des membres et paramètres de locomotion dans leur
+`QuadrupedShape`. Les oiseaux déclarent leur plumage, leur échelle et leurs
+accents de couleur dans leur présentation. Les espèces qui ont des détails de
+tête propres fournissent leur builder dédié ; les détails communs, comme les
+vibrisses et les touffes de joues, restent des fonctions réutilisables.
+
+Les builders ne déduisent aucune particularité visuelle du nom de l'espèce.
+Ils appliquent les données de présentation reçues. L'identifiant sert à nommer
+le modèle et à signaler une configuration absente, pas à choisir arbitrairement
+une couleur, une queue ou une animation.
 
 Les géométries statiques du corps et de la tête sont fusionnées séparément afin
 de conserver le pivot de tête animé. Les quatre pivots de jambes des
