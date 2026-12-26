@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import { animalSurfaceMaterial, getAnimalDetailMaterial } from "./animal-materials";
-import { createLoftGeometry } from "./geometry/create-loft-geometry";
 import type { SharedAnimalModelConfig } from "./animal-model-config";
 
 export const DARK_COAT = "#1d150e";
