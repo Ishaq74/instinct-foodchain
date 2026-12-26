@@ -105,9 +105,12 @@ describe("createAnimalModel", () => {
     expect(head).toBeInstanceOf(THREE.Group);
     expect(headMesh).toBeInstanceOf(THREE.Mesh);
     expect((headMesh as THREE.Mesh).userData.staticPartNames).toContain("animal-head-shape");
-    const bodyMesh = model.group.getObjectByName("animal-static-geometry");
+    const bodyMesh = model.group.children.find(
+      (object): object is THREE.Mesh =>
+        object instanceof THREE.Mesh && object.name === "animal-static-geometry",
+    );
     expect(bodyMesh).toBeInstanceOf(THREE.Mesh);
-    expect((bodyMesh as THREE.Mesh).userData.staticPartNames).not.toContain("animal-head-shape");
+    expect(bodyMesh?.userData.staticPartNames).not.toContain("animal-head-shape");
     expect(staticParts(model)).toContain("animal-head-shape");
 
     (head as THREE.Group).rotation.x = 0.25;
