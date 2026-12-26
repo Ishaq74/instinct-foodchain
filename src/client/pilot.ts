@@ -921,6 +921,7 @@ function updatePanels(): void {
 
 function startPilot(): void {
   if (applicationState.status !== "menu" || clashIntro !== null) return;
+  renderer.domElement.dataset.previewActive = "false";
   keyboard.releaseAllHeldKeys();
   touch.reset();
   keyboard.consumeOneShot();
@@ -947,7 +948,6 @@ function startPilot(): void {
   }
   playerModel = createAnimalModel(match.playerDefinition.id);
   aiModel = createAnimalModel(match.aiDefinition.id);
-  renderer.domElement.dataset.previewActive = "false";
   scene.add(playerModel.group, aiModel.group);
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
