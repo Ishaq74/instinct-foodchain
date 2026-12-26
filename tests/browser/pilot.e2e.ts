@@ -140,9 +140,18 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "deer");
   await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "wolf");
 
+  for (const biome of ["desert", "prairie", "savanna"]) {
+    await page.getByTestId(`biome-choice-${biome}`).click();
+    await expect(page.getByTestId("biome")).toHaveValue(biome);
+    await expect(page.getByTestId(`biome-choice-${biome}`)).toHaveAttribute("aria-pressed", "true");
+  }
+
   await page.getByTestId("menu-options-button").click();
   await expect(page.getByTestId("menu-options-panel")).toBeVisible();
   await expect(page.getByTestId("settings-controls")).toBeVisible();
+  await page.getByTestId("language").selectOption("en");
+  await expect(page.getByTestId("role-choice-prey")).toHaveText("🐾 Prey");
+  await expect(page.getByTestId("switch-camp-button")).toHaveText("⇄ Switch sides");
   await page.getByTestId("menu-options-done").click();
   await expect(page.getByTestId("menu-options-panel")).toBeHidden();
 });
