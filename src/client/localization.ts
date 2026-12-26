@@ -1,0 +1,826 @@
+export type PilotLanguage = "fr" | "en" | "es" | "ar";
+
+const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
+  [
+    "Food Chain Arena",
+    "Food Chain Arena",
+    "Arena de la cadena alimentaria",
+    "ساحة السلسلة الغذائية"
+  ],
+  [
+    "Embuscade et rugissement qui fige",
+    "Ambush and freezing roar",
+    "Emboscada y rugido paralizante",
+    "كمين وزئير يشلّ الحركة"
+  ],
+  [
+    "Le plus rapide, vite épuisé",
+    "Fastest, tires quickly",
+    "El más veloz, se agota pronto",
+    "الأسرع لكنه يتعب بسرعة"
+  ],
+  [
+    "Endurante, esquive en zigzag",
+    "Enduring, zigzag dodge",
+    "Resistente, esquiva en zigzag",
+    "صبورة وتراوغ بشكل متعرج"
+  ],
+  [
+    "Infatigable, guette de loin",
+    "Tireless, spots from afar",
+    "Incansable, vigila de lejos",
+    "لا يتعب ويراقب من بعيد"
+  ],
+  [
+    "Vol, vue perçante, piqué",
+    "Flight, sharp sight, dive",
+    "Vuelo, vista aguda, picado",
+    "طيران ونظر حاد وانقضاض"
+  ],
+  [
+    "Rusé, bond rapide au sol",
+    "Cunning, quick pounce",
+    "Astuto, salto rápido",
+    "ماكر وقفزته سريعة"
+  ],
+  [
+    "Petit, caché dans la moindre herbe",
+    "Small, hides in any grass",
+    "Pequeño, se oculta en cualquier hierba",
+    "صغير يختبئ في أي عشب"
+  ],
+  [
+    "Endurant, traque à l’odeur",
+    "Enduring, tracks by scent",
+    "Resistente, rastrea por el olor",
+    "صبور يتعقب بالرائحة"
+  ],
+  [
+    "Affût et bond éclair",
+    "Stalk and lightning pounce",
+    "Acecho y salto relámpago",
+    "ترصّد وقفزة خاطفة"
+  ],
+  [
+    "Grand, puissant, endurant",
+    "Big, strong, enduring",
+    "Grande, fuerte, resistente",
+    "ضخم وقوي وصبور"
+  ],
+  [
+    "Démarrage foudroyant",
+    "Explosive start",
+    "Arranque fulminante",
+    "انطلاقة خاطفة"
+  ],
+  [
+    "Ouïe fine, très agile",
+    "Keen ears, very agile",
+    "Oído fino, muy ágil",
+    "سمع حاد ورشاقة عالية"
+  ],
+  [
+    "Domine le ciel, pique fort",
+    "Rules the sky, hard dive",
+    "Domina el cielo, picado potente",
+    "سيد السماء وانقضاضه قوي"
+  ],
+  [
+    "Bonds imprévisibles",
+    "Unpredictable hops",
+    "Saltos imprevisibles",
+    "قفزات لا يمكن توقعها"
+  ],
+  [
+    "Approchez au pas. Restez dans les herbes.",
+    "Approach slowly. Stay in the grass.",
+    "Acércate despacio. Quédate en la hierba.",
+    "اقترب ببطء وابقَ بين الأعشاب."
+  ],
+  [
+    "On vous chasse. Rejoignez la lumière.",
+    "You are hunted. Reach the light.",
+    "Te están cazando. Llega a la luz.",
+    "أنت مطارَد. اتجه نحو الضوء."
+  ],
+  [
+    "Attaque ratée.",
+    "Attack missed.",
+    "Ataque fallido.",
+    "فشل الهجوم."
+  ],
+  [
+    "Un cri déchire l’air.",
+    "A cry tears the air.",
+    "Un grito rasga el aire.",
+    "صرخة تشق الهواء."
+  ],
+  [
+    " rugit !",
+    " roars!",
+    " ruge.",
+    " يزأر!"
+  ],
+  [
+    "La proie est prise.",
+    "The prey is caught.",
+    "La presa ha sido atrapada.",
+    "أُمسكت الفريسة."
+  ],
+  [
+    "La proie a rejoint son refuge.",
+    "The prey reached its refuge.",
+    "La presa llegó a su refugio.",
+    "وصلت الفريسة إلى ملجئها."
+  ],
+  [
+    "La proie a survécu.",
+    "The prey survived.",
+    "La presa ha sobrevivido.",
+    "نجت الفريسة."
+  ],
+  [
+    "Le prédateur, affamé, abandonne.",
+    "The starving predator gives up.",
+    "El depredador, hambriento, abandona.",
+    "استسلم المفترس من شدة الجوع."
+  ],
+  [
+    "VICTOIRE",
+    "VICTORY",
+    "VICTORIA",
+    "فوز"
+  ],
+  [
+    "DÉFAITE",
+    "DEFEAT",
+    "DERROTA",
+    "هزيمة"
+  ],
+  [
+    "Durée",
+    "Time",
+    "Duración",
+    "المدة"
+  ],
+  [
+    "au plus près",
+    "closest",
+    "distancia mínima",
+    "أقرب مسافة"
+  ],
+  [
+    "Flair : odeur faible, direction incertaine",
+    "Scent: faint, direction unsure",
+    "Olfato: rastro débil, dirección incierta",
+    "الشم: رائحة ضعيفة واتجاه غير مؤكد"
+  ],
+  [
+    "Flair : odeur nette",
+    "Scent: clear",
+    "Olfato: rastro claro",
+    "الشم: رائحة واضحة"
+  ],
+  [
+    "Instinct : danger",
+    "Instinct: danger",
+    "Instinto: peligro",
+    "الغريزة: خطر"
+  ],
+  [
+    ", tout près",
+    ", very close",
+    ", muy cerca",
+    "، قريب جدًا"
+  ],
+  [
+    ", proche",
+    ", near",
+    ", cerca",
+    "، قريب"
+  ],
+  [
+    ", loin",
+    ", far",
+    ", lejos",
+    "، بعيد"
+  ],
+  [
+    ", vous êtes caché",
+    ", hidden",
+    ", estás oculto",
+    "، أنت مختبئ"
+  ],
+  [
+    ", vous êtes repéré",
+    ", spotted",
+    ", te han visto",
+    "، تم رصدك"
+  ],
+  [
+    "refuge à",
+    "refuge at",
+    "refugio a",
+    "الملجأ على بعد"
+  ],
+  [
+    "Faim du prédateur",
+    "Predator hunger",
+    "Hambre del depredador",
+    "جوع المفترس"
+  ],
+  [
+    "faim",
+    "hunger",
+    "hambre",
+    "الجوع"
+  ],
+  [
+    "Prédateurs",
+    "Predators",
+    "Depredadores",
+    "المفترسات"
+  ],
+  [
+    "Proies",
+    "Prey",
+    "Presas",
+    "الفرائس"
+  ],
+  [
+    "COMBATTRE",
+    "FIGHT",
+    "LUCHAR",
+    "قاتِل"
+  ],
+  [
+    "Vitesse",
+    "Speed",
+    "Velocidad",
+    "السرعة"
+  ],
+  [
+    "Endurance",
+    "Stamina",
+    "Resistencia",
+    "التحمّل"
+  ],
+  [
+    "Perception",
+    "Senses",
+    "Percepción",
+    "الإدراك"
+  ],
+  [
+    "Discrétion",
+    "Stealth",
+    "Sigilo",
+    "التخفي"
+  ],
+  [
+    " contre ",
+    " vs ",
+    " contra ",
+    " ضد "
+  ],
+  [
+    "Savane",
+    "Savanna",
+    "Sabana",
+    "السافانا"
+  ],
+  [
+    "Prairie",
+    "Meadow",
+    "Pradera",
+    "المرج"
+  ],
+  [
+    "Forêt",
+    "Forest",
+    "Bosque",
+    "الغابة"
+  ],
+  [
+    "Désert",
+    "Desert",
+    "Desierto",
+    "الصحراء"
+  ],
+  [
+    "Lionne",
+    "Lioness",
+    "Leona",
+    "اللبؤة"
+  ],
+  [
+    "Guépard",
+    "Cheetah",
+    "Guepardo",
+    "الفهد"
+  ],
+  [
+    "Gazelle",
+    "Gazelle",
+    "Gacela",
+    "الغزالة"
+  ],
+  [
+    "Zèbre",
+    "Zebra",
+    "Cebra",
+    "الحمار الوحشي"
+  ],
+  [
+    "Faucon",
+    "Falcon",
+    "Halcón",
+    "الصقر"
+  ],
+  [
+    "Renard",
+    "Fox",
+    "Zorro",
+    "الثعلب"
+  ],
+  [
+    "Lapin",
+    "Rabbit",
+    "Conejo",
+    "الأرنب"
+  ],
+  [
+    "Loup",
+    "Wolf",
+    "Lobo",
+    "الذئب"
+  ],
+  [
+    "Lynx",
+    "Lynx",
+    "Lince",
+    "الوشق"
+  ],
+  [
+    "Cerf",
+    "Deer",
+    "Ciervo",
+    "الأيل"
+  ],
+  [
+    "Lièvre",
+    "Hare",
+    "Liebre",
+    "الأرنب البري"
+  ],
+  [
+    "Fennec",
+    "Fennec",
+    "Fénec",
+    "الفنك"
+  ],
+  [
+    "Aigle royal",
+    "Golden eagle",
+    "Águila real",
+    "العقاب الذهبي"
+  ],
+  [
+    "Gerboise",
+    "Jerboa",
+    "Jerbo",
+    "اليربوع"
+  ],
+  [
+    "Attaque / esquive",
+    "Attack / dodge",
+    "Atacar / esquivar",
+    "هجوم / مراوغة"
+  ],
+  [
+    "Avancer",
+    "Forward",
+    "Avanzar",
+    "تقدّم"
+  ],
+  [
+    "Reculer",
+    "Back",
+    "Retroceder",
+    "تراجع"
+  ],
+  [
+    "Gauche",
+    "Left",
+    "Izquierda",
+    "يسار"
+  ],
+  [
+    "Droite",
+    "Right",
+    "Derecha",
+    "يمين"
+  ],
+  [
+    "Sprint",
+    "Sprint",
+    "Correr",
+    "ركض سريع"
+  ],
+  [
+    "Flair",
+    "Scent",
+    "Olfato",
+    "شم"
+  ],
+  [
+    "Cri",
+    "Call",
+    "Grito",
+    "صيحة"
+  ],
+  [
+    "Vue",
+    "View",
+    "Vista",
+    "منظور"
+  ],
+  [
+    "Maj",
+    "Shift",
+    "Mayús",
+    "Shift"
+  ],
+  [
+    "Espace",
+    "Space",
+    "Espacio",
+    "المسافة"
+  ],
+  [
+    "Options",
+    "Settings",
+    "Opciones",
+    "الإعدادات"
+  ],
+  [
+    "Jeu",
+    "Game",
+    "Juego",
+    "اللعبة"
+  ],
+  [
+    "Affichage",
+    "Display",
+    "Pantalla",
+    "العرض"
+  ],
+  [
+    "Son",
+    "Audio",
+    "Sonido",
+    "الصوت"
+  ],
+  [
+    "Touches",
+    "Controls",
+    "Controles",
+    "التحكم"
+  ],
+  [
+    "Langue",
+    "Language",
+    "Idioma",
+    "اللغة"
+  ],
+  [
+    "Volume",
+    "Volume",
+    "Volumen",
+    "مستوى الصوت"
+  ],
+  [
+    "Luminosité",
+    "Brightness",
+    "Brillo",
+    "السطوع"
+  ],
+  [
+    "Ambiance",
+    "Ambience",
+    "Ambiente",
+    "الأجواء"
+  ],
+  [
+    "Jour",
+    "Day",
+    "Día",
+    "نهار"
+  ],
+  [
+    "Crépuscule",
+    "Dusk",
+    "Atardecer",
+    "غروب"
+  ],
+  [
+    "Nuit",
+    "Night",
+    "Noche",
+    "ليل"
+  ],
+  [
+    "Ombres",
+    "Shadows",
+    "Sombras",
+    "الظلال"
+  ],
+  [
+    "Qualité",
+    "Quality",
+    "Calidad",
+    "الجودة"
+  ],
+  [
+    "Basse",
+    "Low",
+    "Baja",
+    "منخفضة"
+  ],
+  [
+    "Haute",
+    "High",
+    "Alta",
+    "عالية"
+  ],
+  [
+    "Sensibilité",
+    "Sensitivity",
+    "Sensibilidad",
+    "الحساسية"
+  ],
+  [
+    "Difficulté",
+    "Difficulty",
+    "Dificultad",
+    "الصعوبة"
+  ],
+  [
+    "Facile",
+    "Easy",
+    "Fácil",
+    "سهل"
+  ],
+  [
+    "Normale",
+    "Normal",
+    "Normal",
+    "عادي"
+  ],
+  [
+    "Difficile",
+    "Hard",
+    "Difícil",
+    "صعب"
+  ],
+  [
+    "Mode développeur",
+    "Developer mode",
+    "Modo desarrollador",
+    "وضع المطوّر"
+  ],
+  [
+    "Oui",
+    "On",
+    "Sí",
+    "تشغيل"
+  ],
+  [
+    "Non",
+    "Off",
+    "No",
+    "إيقاف"
+  ],
+  [
+    "Appuyez sur une touche",
+    "Press a key",
+    "Pulsa una tecla",
+    "اضغط على مفتاح"
+  ],
+  [
+    "Réinitialiser",
+    "Reset",
+    "Restablecer",
+    "إعادة الضبط"
+  ],
+  [
+    "Terminé",
+    "Done",
+    "Listo",
+    "تم"
+  ],
+  [
+    "pousse un cri d’alerte !",
+    "sounds the alarm!",
+    "da la voz de alarma.",
+    "يطلق صيحة إنذار!"
+  ],
+  [
+    "Votre proie",
+    "Your prey",
+    "Tu presa",
+    "فريستك"
+  ],
+  [
+    "Prédateur contrôlé par l'IA",
+    "AI-controlled predator",
+    "Depredador controlado por IA",
+    "مفترس يتحكم به الذكاء الاصطناعي"
+  ],
+  [
+    "Lancer le pilote",
+    "Start pilot",
+    "Iniciar piloto",
+    "ابدأ التجربة"
+  ],
+  [
+    "Pause",
+    "Pause",
+    "Pausa",
+    "إيقاف مؤقت"
+  ],
+  [
+    "Reprendre",
+    "Resume",
+    "Reanudar",
+    "استئناف"
+  ],
+  [
+    "Retour au menu",
+    "Back to menu",
+    "Volver al menú",
+    "العودة إلى القائمة"
+  ],
+  [
+    "Fin de la partie",
+    "Match over",
+    "Fin de la partida",
+    "انتهت المباراة"
+  ],
+  [
+    "La proie a gagné",
+    "The prey won",
+    "La presa ganó",
+    "فازت الفريسة"
+  ],
+  [
+    "Le prédateur a gagné",
+    "The predator won",
+    "El depredador ganó",
+    "فاز المفترس"
+  ],
+  [
+    "proie",
+    "prey",
+    "presa",
+    "فريسة"
+  ],
+  [
+    "prédateur",
+    "predator",
+    "depredador",
+    "مفترس"
+  ],
+  [
+    "Échelle de rendu : ",
+    "Render scale: ",
+    "Escala de renderizado: ",
+    "مقياس العرض: "
+  ],
+  [
+    "Votre cri révèle votre position au prédateur.",
+    "Your call reveals your position to the predator.",
+    "Tu grito revela tu posición al depredador.",
+    "صيحتك تكشف موقعك للمفترس."
+  ],
+  [
+    "Votre flair est activé.",
+    "Your scent is active.",
+    "Tu olfato está activado.",
+    "تم تفعيل حاسة الشم."
+  ],
+  [
+    "Attaque manquée : le prédateur perd de l'énergie.",
+    "Missed attack: the predator loses energy.",
+    "Ataque fallido: el depredador pierde energía.",
+    "هجوم فاشل: يفقد المفترس طاقته."
+  ],
+  [
+    "Échappez au prédateur et rejoignez le refuge lumineux.",
+    "Escape the predator and reach the glowing refuge.",
+    "Escapa del depredador y llega al refugio luminoso.",
+    "اهرب من المفترس واصل إلى الملجأ المضيء."
+  ],
+  [
+    "Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.",
+    "Touchscreen: left joystick · drag right to look · action buttons.",
+    "Pantalla táctil: joystick izquierdo · desliza a la derecha para mirar · botones de acción.",
+    "الشاشة: عصا تحكم يسار · اسحب يمينًا للنظر · أزرار الحركة."
+  ],
+  [
+    "Clavier : ",
+    "Keyboard: ",
+    "Teclado: ",
+    "لوحة المفاتيح: "
+  ],
+  [
+    "Clavier",
+    "Keyboard",
+    "Teclado",
+    "لوحة المفاتيح"
+  ],
+  [
+    "Commandes",
+    "Controls",
+    "Controles",
+    "أدوات التحكم"
+  ],
+  [
+    "Réinitialiser les touches",
+    "Reset controls",
+    "Restablecer controles",
+    "إعادة ضبط عناصر التحكم"
+  ],
+  [
+    "Annuler",
+    "Cancel",
+    "Cancelar",
+    "إلغاء"
+  ],
+  [
+    "Sensibilité caméra",
+    "Camera sensitivity",
+    "Sensibilidad de cámara",
+    "حساسية الكاميرا"
+  ],
+  [
+    "Difficulté de l'IA",
+    "AI difficulty",
+    "Dificultad de la IA",
+    "صعوبة الذكاء الاصطناعي"
+  ],
+  [
+    "Volume sonore",
+    "Sound volume",
+    "Volumen",
+    "مستوى الصوت"
+  ],
+  [
+    "Échelle de rendu",
+    "Render scale",
+    "Escala de renderizado",
+    "مقياس العرض"
+  ],
+  [
+    "ZQSD / flèches",
+    "WASD / arrows",
+    "WASD / flechas",
+    "WASD / الأسهم"
+  ],
+  [
+    "Esquive",
+    "Dodge",
+    "Esquivar",
+    "مراوغة"
+  ]
+];
+
+const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
+const translationKeys = [...translationMap.keys()].sort((left,right)=>right.length-left.length);
+const escapedKeys = translationKeys.map((key)=>key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+const translationPattern = new RegExp(escapedKeys.join("|"),"g");
+const originalText = new WeakMap<Text,string>();
+
+export function translateText(value: string, language: PilotLanguage): string {
+  if (language === "fr") return value;
+  return value.replace(translationPattern,(key)=>{
+    const row=translationMap.get(key);
+    if (!row) return key;
+    return row[["fr","en","es","ar"].indexOf(language)] ?? key;
+  });
+}
+
+export function applyDocumentLanguage(root: HTMLElement, language: PilotLanguage): void {
+  const documentElement=root.ownerDocument.documentElement;
+  documentElement.lang=language;
+  documentElement.dir=language==="ar"?"rtl":"ltr";
+  const walker=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while((node=walker.nextNode())){
+    const textNode=node as Text;
+    const original=originalText.get(textNode) ?? textNode.nodeValue ?? "";
+    originalText.set(textNode,original);
+    const translated=translateText(original,language);
+    if(textNode.nodeValue!==translated) textNode.nodeValue=translated;
+  }
+}
