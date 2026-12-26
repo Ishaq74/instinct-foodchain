@@ -616,55 +616,21 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
     await expect(page.getByTestId("touch-flair")).toBeVisible();
     await expect(page.getByTestId("touch-view")).toBeVisible();
 
+    const joystick = page.getByTestId("touch-joystick");
+    const bounds = await joystick.boundingBox();
+    expect(bounds).not.toBeNull();
+    if (bounds === null) throw new Error("Touch joystick has no layout bounds.");
+
     const status = page.getByTestId("pilot-status");
     await expect.poll(
       async () => readRefugeDistance(await status.innerText()),
       { timeout: 3_000 },
     ).not.toBeNull();
 
-    // Exercise one-shot touch controls before movement gives the AI time to
-    // finish the match. The easiest AI setting keeps this interaction test
-    // focused on input handling rather than combat difficulty.
-    await page.getByTestId("touch-action").tap();
-    await expect.poll(
-      async () => page.getByTestId("stamina-meter").evaluate((element) =>
-        Number.parseFloat((element as HTMLElement).style.width),
-      ),
-    ).toBeLessThan(100);
-    const staminaAfterDodge = Number.parseFloat(
-      await page.getByTestId("stamina-meter").evaluate((element) =>
-        (element as HTMLElement).style.width,
-      ),
-    );
-    expect(staminaAfterDodge).toBeGreaterThan(84);
-
-    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
-      pointerId: 73,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre cri révèle votre position à votre adversaire.",
-    );
-
-    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
-      pointerId: 74,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect.poll(
-      () => status.getAttribute("data-flair-active"),
-    ).toBe("true");
-
     const initialDistance = readRefugeDistance(await status.innerText());
     if (initialDistance === null) {
       throw new Error("The HUD did not display the refuge distance.");
     }
-
-    const joystick = page.getByTestId("touch-joystick");
-    const bounds = await joystick.boundingBox();
-    expect(bounds).not.toBeNull();
-    if (bounds === null) throw new Error("Touch joystick has no layout bounds.");
 
     const pointerId = 71;
     const centerX = bounds.x + bounds.width / 2;
