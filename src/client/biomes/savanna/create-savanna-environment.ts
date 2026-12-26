@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaPilotScenario, type PilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import type { PilotScenario } from "@/client/biomes/pilot-scenario";
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { createSavannaSky } from "@/client/biomes/savanna/create-savanna-sky";
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
