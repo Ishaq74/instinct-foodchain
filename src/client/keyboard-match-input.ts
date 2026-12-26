@@ -8,6 +8,22 @@ const LEFT_KEYS = ["KeyA", "KeyQ", "ArrowLeft"] as const;
 const RIGHT_KEYS = ["KeyD", "ArrowRight"] as const;
 const RUN_KEYS = ["ShiftLeft", "ShiftRight"] as const;
 
+export interface KeyboardMovementKeys {
+  forward: readonly string[];
+  backward: readonly string[];
+  left: readonly string[];
+  right: readonly string[];
+  run: readonly string[];
+}
+
+const DEFAULT_MOVEMENT_KEYS: KeyboardMovementKeys = {
+  forward: FORWARD_KEYS,
+  backward: BACKWARD_KEYS,
+  left: LEFT_KEYS,
+  right: RIGHT_KEYS,
+  run: RUN_KEYS,
+};
+
 function isPressed(
   pressedKeys: ReadonlySet<string>,
   candidates: readonly string[],
@@ -24,6 +40,10 @@ function isPressed(
  */
 export class KeyboardMatchInput {
   private readonly pressedKeys = new Set<string>();
+
+  constructor(
+    private readonly movementKeys: KeyboardMovementKeys = DEFAULT_MOVEMENT_KEYS,
+  ) {}
   private pendingAction: AnimalActionRequest | undefined;
   private cryRequested = false;
   private manualFlairRequested = false;
@@ -84,11 +104,11 @@ export class KeyboardMatchInput {
    */
   createSnapshot(cameraYaw: number): MatchInputSnapshot {
     const forward =
-      Number(isPressed(this.pressedKeys, FORWARD_KEYS)) -
-      Number(isPressed(this.pressedKeys, BACKWARD_KEYS));
+      Number(isPressed(this.pressedKeys, this.movementKeys.forward)) -
+      Number(isPressed(this.pressedKeys, this.movementKeys.backward));
     const sideways =
-      Number(isPressed(this.pressedKeys, RIGHT_KEYS)) -
-      Number(isPressed(this.pressedKeys, LEFT_KEYS));
+      Number(isPressed(this.pressedKeys, this.movementKeys.right)) -
+      Number(isPressed(this.pressedKeys, this.movementKeys.left));
     const sinYaw = Math.sin(cameraYaw);
     const cosYaw = Math.cos(cameraYaw);
 
@@ -97,7 +117,7 @@ export class KeyboardMatchInput {
         playerMovement: {
           moveX: sinYaw * forward - cosYaw * sideways,
           moveZ: cosYaw * forward + sinYaw * sideways,
-          runRequested: isPressed(this.pressedKeys, RUN_KEYS),
+          runRequested: isPressed(this.pressedKeys, this.movementKeys.run),
         },
       },
       oneShot: {
