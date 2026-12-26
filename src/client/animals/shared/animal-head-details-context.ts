@@ -5,6 +5,7 @@ export interface AnimalHeadDetailsContext {
   readonly shape: QuadrupedShape;
   readonly dark: THREE.Material;
   readonly pale: THREE.Material;
+  readonly coat: THREE.Material;
   addCylinder(
     parent: THREE.Object3D,
     name: string,
