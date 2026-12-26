@@ -831,6 +831,7 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Votre camp","Your side","Tu bando","طرفك"],
   ["Votre prédateur","Your predator","Tu depredador","مفترسك"],
   ["Proie contrôlée par l'IA","AI-controlled prey","Presa controlada por IA","فريسة يتحكم بها الذكاء الاصطناعي"],
+  ["Adversaire contrôlé par l'IA","AI-controlled opponent","Rival controlado por IA","خصم يتحكم به الذكاء الاصطناعي"],
   ["Prédateur","Predator","Depredador","مفترس"],
   ["Traquez la proie et empêchez-la d'atteindre le refuge.","Hunt the prey and stop it reaching the refuge.","Persigue a la presa e impide que llegue al refugio.","طارد الفريسة وامنعها من الوصول إلى الملجأ."],
   ["Votre cri révèle votre position à votre adversaire.","Your call reveals your position to your opponent.","Tu grito revela tu posición a tu rival.","صيحتك تكشف موقعك لخصمك."],
