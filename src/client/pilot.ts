@@ -1366,6 +1366,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   renderer.domElement.dataset.playerModelVisible = String(playerModel.group.visible);
   const playerEyeHeight = animalPresentation[match.playerDefinition.id].eyeHeight;
   renderer.domElement.dataset.cameraEyeHeight = String(playerEyeHeight);
+  renderer.domElement.dataset.playerSpeed = match.player.speed.toFixed(4);
   if (applicationState.status === "playing") {
     playerModel.updateAnimation(
       match.player.speed,
