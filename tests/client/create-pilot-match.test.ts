@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
+import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
@@ -20,6 +21,21 @@ describe("createPilotMatch", () => {
 
     expect(match.playerDefinition.id).toBe("zebra");
     expect(match.aiDefinition.id).toBe("cheetah");
+  });
+
+  it("creates a prairie match from prairie prey and predator definitions", () => {
+    const match = createPilotMatch(
+      { playerSpeciesId: "rabbit", aiSpeciesId: "falcon" },
+      prairiePilotScenario,
+    );
+
+    expect(match.playerDefinition.id).toBe("rabbit");
+    expect(match.aiDefinition.id).toBe("falcon");
+    expect(match.playerDefinition.biome).toBe("prairie");
+    expect(match.aiDefinition.biome).toBe("prairie");
+    expect(match.player).toMatchObject({ x: 0, z: 0 });
+    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.refuge).toBe(prairiePilotScenario.refuge);
   });
 
   it("scales only the AI movement speeds according to the selected difficulty", () => {
