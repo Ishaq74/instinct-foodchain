@@ -21,7 +21,23 @@ function readRefugeDistance(statusText: string): number | null {
   return match === null ? null : Number(match[1]);
 }
 
+async function centerPilotSpawnRandomness(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const cryptoObject = window.crypto as unknown as {
+      getRandomValues: (array: Uint32Array) => Uint32Array;
+    };
+    Object.defineProperty(cryptoObject, "getRandomValues", {
+      configurable: true,
+      value: (array: Uint32Array) => {
+        array[0] = 0x80000000;
+        return array;
+      },
+    });
+  });
+}
+
 async function startPilotMatch(page: Page): Promise<void> {
+  await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
   // The intro is deliberately transient; under slow WebGL rendering it can
@@ -59,6 +75,7 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
 });
 
 test("menu previews the selected animals and refreshes them with biome and role changes", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
   await page.goto("/pilot.html");
 
   const canvas = page.locator("canvas");
@@ -78,8 +95,12 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-preview-player", "falcon");
   await expect(canvas).toHaveAttribute("data-preview-ai", "rabbit");
 
+  await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
+  await expect(page.getByTestId("pilot-menu")).toBeHidden();
+  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
   await expect(canvas).toHaveAttribute("data-preview-active", "false");
+  expect(browserErrors).toEqual([]);
 });
 
 test("selected role and species persist across reloads and biome changes", async ({ page }) => {
