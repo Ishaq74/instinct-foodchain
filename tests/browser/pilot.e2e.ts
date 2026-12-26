@@ -116,6 +116,19 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   expect(browserErrors).toEqual([]);
 });
 
+test("render quality imports the prototype's saved quality mode", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("instinct", JSON.stringify({ q: "high" }));
+  });
+  await page.goto("/pilot.html");
+
+  await expect(page.getByTestId("render-quality-mode")).toHaveValue("high");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "high");
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("instinct.client.graphics.quality"),
+  )).toBe("high");
+});
+
 test("render quality can be set manually and persists after reload", async ({ page }) => {
   await page.goto("/pilot.html");
 
