@@ -267,7 +267,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
       animationTime += deltaSeconds;
       animationPhase += Math.max(0, speed) * deltaSeconds *
-        (speciesId === "rabbit" || speciesId === "hare" ? 2.5 : 1.4);
+        (speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa" ? 2.5 : 1.4);
       const gait = Math.min(0.8, Math.max(0, speed) / 10);
       for (const { pivot, direction } of legPivots) {
         pivot.rotation.x = Math.sin(animationPhase * 2) * direction * gait;
@@ -278,8 +278,9 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
           : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
       }
       group.position.y = groundHeight +
-        ((speciesId === "rabbit" || speciesId === "hare") && speed > 1
-          ? Math.abs(Math.sin(animationPhase)) * (speciesId === "hare" ? 0.3 : 0.35)
+        ((speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa") && speed > 1
+          ? Math.abs(Math.sin(animationPhase)) *
+            (speciesId === "hare" ? 0.3 : speciesId === "jerboa" ? 0.42 : 0.35)
           : 0);
     },
     dispose() {
