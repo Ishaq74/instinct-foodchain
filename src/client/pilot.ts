@@ -133,6 +133,7 @@ const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
 const clashIntroElement = requiredElement<HTMLElement>("clash-intro");
 const clashPlayerName = requiredElement<HTMLElement>("clash-player-name");
 const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
+const resultStats = requiredElement<HTMLElement>("result-stats");
 
 const matchAudio = createMatchAudio();
 const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
@@ -621,6 +622,7 @@ let lastAtmosphereTimestamp: number | null = null;
 let cameraYaw = 0;
 let cameraPitch = -0.12;
 let closeCamera = false;
+let minimumAnimalDistance = Number.POSITIVE_INFINITY;
 
 function currentMatch() {
   switch (applicationState.status) {
@@ -918,6 +920,15 @@ function updatePanels(): void {
       "predator-starved": `${predatorName} a abandonné, à bout de forces.`,
     }[victory.reason];
     resultDescription.textContent = translateText(description, language);
+    const elapsedSeconds = Math.round(90 - match.remainingTime);
+    const predatorHunger = Math.round(Math.min(100, match.predatorHunger));
+    const closestDistance = Number.isFinite(minimumAnimalDistance)
+      ? minimumAnimalDistance
+      : Math.hypot(match.player.x - match.ai.x, match.player.z - match.ai.z);
+    resultStats.textContent =
+      `${translateText("Durée : ", language)}${elapsedSeconds} s · ` +
+      `${translateText("Faim du prédateur : ", language)}${predatorHunger} % · ` +
+      `${translateText("Distance minimale : ", language)}${closestDistance.toFixed(1)} m`;
   }
 }
 
@@ -1259,6 +1270,13 @@ function animate(timestamp: number): void {
         throw new Error("The pre-match introduction completed without a pending match.");
       }
       applicationState = startMatch({ status: "menu" }, pendingMatch);
+      const startedMatch = currentMatch();
+      minimumAnimalDistance = startedMatch === null
+        ? Number.POSITIVE_INFINITY
+        : Math.hypot(
+            startedMatch.player.x - startedMatch.ai.x,
+            startedMatch.player.z - startedMatch.ai.z,
+          );
       pendingMatch = null;
       clashIntro = null;
       clashImpactPlayed = false;
@@ -1298,6 +1316,16 @@ function animate(timestamp: number): void {
 
     applicationState = result.state;
     accumulatorSeconds = result.accumulatorSeconds;
+    const trackedMatch = currentMatch();
+    if (trackedMatch !== null) {
+      minimumAnimalDistance = Math.min(
+        minimumAnimalDistance,
+        Math.hypot(
+          trackedMatch.player.x - trackedMatch.ai.x,
+          trackedMatch.player.z - trackedMatch.ai.z,
+        ),
+      );
+    }
 
     const audioMatch = currentMatch();
     if (
