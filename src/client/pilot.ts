@@ -33,6 +33,10 @@ import {
   type ClashIntro,
 } from "@/client/effects/create-clash-intro";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import { createPrairieEnvironment } from "@/client/biomes/create-prairie-environment";
+import { prairiePresentation } from "@/client/biomes/prairie-presentation";
+import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
+import type { PilotScenario } from "@/client/scenarios/pilot-scenario";
 import {
   createSavannaAtmosphere,
   updateSavannaAtmosphere,
@@ -72,6 +76,7 @@ function requiredElement<T extends HTMLElement>(id: string): T {
 }
 
 const menu = requiredElement<HTMLElement>("menu");
+const biomeSelect = requiredElement<HTMLSelectElement>("biome");
 const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species");
 const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
@@ -118,6 +123,16 @@ const EXPOSURE_STORAGE_KEY = "instinct.client.graphics.exposure";
 const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
 const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
+const BIOME_STORAGE_KEY = "instinct.client.biome";
+type PilotBiome = "savanna" | "prairie";
+
+function readStoredBiome(): PilotBiome {
+  try {
+    return localStorage.getItem(BIOME_STORAGE_KEY) === "prairie" ? "prairie" : "savanna";
+  } catch {
+    return "savanna";
+  }
+}
 const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
 type PilotDifficulty = "easy" | "normal" | "hard";
 type RenderQualityMode = "auto" | "low" | "high";
@@ -318,7 +333,9 @@ function readStoredAmbience(): SavannaAmbience {
 function applyAmbience(value: string): void {
   const ambience: SavannaAmbience = value === "dusk" || value === "night" ? value : "day";
   ambienceSelect.value = ambience;
-  applySavannaAmbience(scene, savannaPresentation, ambience);
+  if (currentBiome === "savanna") {
+    applySavannaAmbience(scene, savannaPresentation, ambience);
+  }
   try { localStorage.setItem(AMBIENCE_STORAGE_KEY, ambience); } catch { /* Session-only when storage is unavailable. */ }
 }
 
@@ -428,13 +445,35 @@ renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
 
 const savannaWindTime = { value: 0 };
-const scene = createSavannaEnvironment(
-  savannaPilotScenario,
-  savannaPresentation,
-  savannaWindTime,
-);
-const savannaMotes = createSavannaAtmosphere(savannaPresentation);
-scene.add(savannaMotes);
+let currentBiome: PilotBiome = readStoredBiome();
+let currentScenario: PilotScenario = savannaPilotScenario;
+let savannaMotes: THREE.Group | null = null;
+let scene: THREE.Scene;
+
+function createBiomeScene(biome: PilotBiome): THREE.Scene {
+  if (biome === "prairie") {
+    currentScenario = prairiePilotScenario;
+    savannaMotes = null;
+    return createPrairieEnvironment(
+      prairiePilotScenario,
+      prairiePresentation,
+    );
+  }
+
+  currentScenario = savannaPilotScenario;
+  const savannaScene = createSavannaEnvironment(
+    savannaPilotScenario,
+    savannaPresentation,
+    savannaWindTime,
+  );
+  savannaMotes = createSavannaAtmosphere(savannaPresentation);
+  savannaScene.add(savannaMotes);
+  return savannaScene;
+}
+
+scene = createBiomeScene(currentBiome);
+renderer.domElement.dataset.biome = currentBiome;
+ambienceSelect.disabled = currentBiome !== "savanna";
 applyRenderQualityMode(readStoredRenderQuality());
 applyAmbience(readStoredAmbience());
 applyExposure(readStoredNumber(EXPOSURE_STORAGE_KEY, readLegacyNumber("expo", 1.15), 0.6, 1.8));
@@ -522,6 +561,8 @@ const FRENCH_SPECIES_NAMES: Partial<Record<AnimalSpeciesId, string>> = {
   zebra: "Zèbre",
   lioness: "Lionne",
   cheetah: "Guépard",
+  rabbit: "Lapin",
+  falcon: "Faucon",
 };
 
 function speciesName(speciesId: AnimalSpeciesId): string {
@@ -537,6 +578,74 @@ function selectedSetup() {
     playerSpeciesId: playerSpeciesSelect.value as AnimalSpeciesId,
     aiSpeciesId: aiSpeciesSelect.value as AnimalSpeciesId,
   };
+}
+
+function replaceSpeciesOptions(
+  select: HTMLSelectElement,
+  species: readonly AnimalSpeciesId[],
+): void {
+  select.replaceChildren(...species.map((speciesId) => {
+    const option = document.createElement("option");
+    option.value = speciesId;
+    option.textContent = speciesName(speciesId);
+    return option;
+  }));
+}
+
+function disposeScene(sceneToDispose: THREE.Scene): void {
+  sceneToDispose.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry.dispose();
+    const materials = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    for (const material of materials) material.dispose();
+  });
+}
+
+function selectBiome(biome: PilotBiome): void {
+  if (applicationState.status !== "menu" || biome === currentBiome) return;
+
+  const previousScene = scene;
+  if (flairTrail !== null) {
+    previousScene.remove(flairTrail);
+    disposeFlairTrail(flairTrail);
+    flairTrail = null;
+  }
+  if (playerModel !== null) {
+    previousScene.remove(playerModel.group);
+    playerModel.dispose();
+    playerModel = null;
+  }
+  if (aiModel !== null) {
+    previousScene.remove(aiModel.group);
+    aiModel.dispose();
+    aiModel = null;
+  }
+
+  currentBiome = biome;
+  scene = createBiomeScene(currentBiome);
+  renderer.domElement.dataset.biome = currentBiome;
+  disposeScene(previousScene);
+
+  const playerSpecies = currentBiome === "prairie"
+    ? ["rabbit"] as const
+    : ["gazelle", "zebra"] as const;
+  const predatorSpecies = currentBiome === "prairie"
+    ? ["falcon"] as const
+    : ["lioness", "cheetah"] as const;
+  replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
+  replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
+  biomeSelect.value = currentBiome;
+  ambienceSelect.disabled = currentBiome !== "savanna";
+  applyRenderQualityMode(renderQualityMode);
+  if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
+
+  try {
+    localStorage.setItem(BIOME_STORAGE_KEY, currentBiome);
+  } catch {
+    // The selected biome remains active for this session when storage is unavailable.
+  }
 }
 
 let currentMessageText = "";
@@ -587,7 +696,10 @@ function startPilot(): void {
   keyboard.consumeViewToggleRequest();
   matchAudio.resume();
   const setup = selectedSetup();
-  const match = createPilotMatch({ ...setup, difficulty: difficultySelect.value as PilotDifficulty });
+  const match = createPilotMatch(
+    { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
+    currentScenario,
+  );
   if (flairTrail !== null) {
     scene.remove(flairTrail);
     disposeFlairTrail(flairTrail);
@@ -844,13 +956,15 @@ function animate(timestamp: number): void {
       : Math.min(0.05, Math.max(0, (timestamp - lastAtmosphereTimestamp) / 1000));
   lastAtmosphereTimestamp = timestamp;
   const match = currentMatch();
-  updateSavannaAtmosphere(
-    savannaMotes,
-    atmosphereDelta,
-    timestamp,
-    { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
-    savannaPresentation,
-  );
+  if (savannaMotes !== null) {
+    updateSavannaAtmosphere(
+      savannaMotes,
+      atmosphereDelta,
+      timestamp,
+      { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
+      savannaPresentation,
+    );
+  }
 
   if (clashIntro !== null) {
     if (!clashImpactPlayed && timestamp - clashIntro.startedAtMilliseconds > 1800) {
@@ -981,6 +1095,10 @@ cameraSensitivityInput.addEventListener("input", () => {
 });
 difficultySelect.addEventListener("change", () => {
   applyDifficulty(difficultySelect.value);
+});
+biomeSelect.addEventListener("change", () => {
+  const value = biomeSelect.value === "prairie" ? "prairie" : "savanna";
+  selectBiome(value);
 });
 ambienceSelect.addEventListener("change", () => applyAmbience(ambienceSelect.value));
 exposureInput.addEventListener("input", () => applyExposure(Number(exposureInput.value)));
@@ -1177,8 +1295,10 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
-  savannaMotes.geometry.dispose();
-  savannaMotes.material.dispose();
+  if (savannaMotes !== null) {
+    savannaMotes.geometry.dispose();
+    savannaMotes.material.dispose();
+  }
   if (flairTrail !== null) disposeFlairTrail(flairTrail);
   matchAudio.dispose();
   playerModel?.dispose();
