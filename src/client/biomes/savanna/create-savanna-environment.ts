@@ -141,7 +141,7 @@ export function createSavannaEnvironment(
   );
   refuge.add(refugeBeacon);
   scene.add(refuge);
-  scene.add(createSavannaDecor(presentation, random, windTime));
+  scene.add(createSavannaDecor(presentation, random, windTime, scenario.concealmentZones));
 
   return scene;
 }
