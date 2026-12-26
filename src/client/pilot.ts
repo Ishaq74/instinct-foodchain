@@ -1768,9 +1768,9 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
-  if (savannaMotes !== null) {
-    savannaMotes.geometry.dispose();
-    savannaMotes.material.dispose();
+  if (biomeAtmosphere !== null) {
+    biomeAtmosphere.geometry.dispose();
+    biomeAtmosphere.material.dispose();
   }
   if (flairTrail !== null) disposeFlairTrail(flairTrail);
   matchAudio.dispose();
