@@ -525,7 +525,12 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
     const atmosphereConfig = desertPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
-    const desertScene = createDesertEnvironment(desertPilotScenario, desertPresentation, undefined, biomeWindTime);
+    const desertScene = createDesertEnvironment(
+      desertPilotScenario,
+      desertPresentation,
+      undefined,
+      biomeWindTime,
+    );
     biomeAtmosphere = createBiomeAtmosphere("desert", atmosphereConfig);
     desertScene.add(biomeAtmosphere);
     return desertScene;
@@ -536,7 +541,12 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
     const atmosphereConfig = forestPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
-    const forestScene = createForestEnvironment(forestPilotScenario, forestPresentation, undefined, biomeWindTime);
+    const forestScene = createForestEnvironment(
+      forestPilotScenario,
+      forestPresentation,
+      undefined,
+      biomeWindTime,
+    );
     biomeAtmosphere = createBiomeAtmosphere("forest", atmosphereConfig);
     forestScene.add(biomeAtmosphere);
     return forestScene;
@@ -547,7 +557,12 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
     const atmosphereConfig = prairiePresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
-    const prairieScene = createPrairieEnvironment(prairiePilotScenario, prairiePresentation, undefined, biomeWindTime);
+    const prairieScene = createPrairieEnvironment(
+      prairiePilotScenario,
+      prairiePresentation,
+      undefined,
+      biomeWindTime,
+    );
     biomeAtmosphere = createBiomeAtmosphere("prairie", atmosphereConfig);
     prairieScene.add(biomeAtmosphere);
     return prairieScene;
