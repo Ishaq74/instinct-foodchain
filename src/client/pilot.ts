@@ -533,6 +533,7 @@ function createBiomeScene(
           : savannaPilotScenario
   );
   currentScenario = scenario;
+  renderer.domElement.dataset.concealmentZones = String(scenario.concealmentZones.length);
 
   if (biome === "desert") {
     const atmosphereConfig = desertPresentation.atmosphere;
