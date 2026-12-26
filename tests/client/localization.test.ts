@@ -38,6 +38,12 @@ describe("pilot localization", () => {
     expect(translateText(", vous êtes repéré", "ar")).toBe("، تم رصدك");
   });
 
+  it("translates match result statistics", () => {
+    expect(translateText("Durée : ", "en")).toBe("Duration: ");
+    expect(translateText("Faim du prédateur : ", "es")).toBe("Hambre del depredador: ");
+    expect(translateText("Distance minimale : ", "ar")).toBe("أقصر مسافة: ");
+  });
+
   it("translates composed match messages without changing species names", () => {
     expect(translateText("Gazelle a rejoint le refuge.", "en")).toBe("Gazelle reached the refuge.");
   });
