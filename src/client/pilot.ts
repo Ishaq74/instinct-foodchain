@@ -197,7 +197,13 @@ function keyboardLabel(event: KeyboardEvent): string {
   if (event.code === "Space") return "Espace";
   if (event.code === "ShiftLeft" || event.code === "ShiftRight") return "Maj";
   if (event.code.startsWith("Arrow")) {
-    return ({ ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" })[event.code] ?? event.code;
+    const arrowLabels: Record<string, string> = {
+      ArrowUp: "↑",
+      ArrowDown: "↓",
+      ArrowLeft: "←",
+      ArrowRight: "→",
+    };
+    return arrowLabels[event.code] ?? event.code;
   }
   return event.key.length === 1 ? event.key.toUpperCase() : event.key;
 }
