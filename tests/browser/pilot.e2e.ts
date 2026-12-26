@@ -123,7 +123,7 @@ test("render quality can be set manually and persists after reload", async ({ pa
   await quality.selectOption("low");
   await expect(quality).toHaveValue("low");
   await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "low");
-  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-scale", "0.5");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-scale", "0.75");
   await expect.poll(() => page.evaluate(() =>
     localStorage.getItem("instinct.client.graphics.quality"),
   )).toBe("low");
