@@ -40,6 +40,7 @@ import {
 import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/apply-savanna-ambience";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
+import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -66,6 +67,7 @@ const ambienceSelect = requiredElement<HTMLSelectElement>("ambience");
 const exposureInput = requiredElement<HTMLInputElement>("exposure");
 const exposureOutput = requiredElement<HTMLOutputElement>("exposure-value");
 const shadowsSelect = requiredElement<HTMLSelectElement>("shadows");
+const renderQualityOutput = requiredElement<HTMLElement>("render-quality");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -217,7 +219,11 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 applyAudioVolume(readStoredAudioVolume());
 applyCameraSensitivity(readStoredNumber(CAMERA_SENSITIVITY_STORAGE_KEY, readLegacyNumber("sens", 1), 0.3, 2.5));
 applyDifficulty(readStoredDifficulty());
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+const adaptiveRenderQuality = createAdaptiveRenderQualityController();
+const maximumDevicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+let appliedRenderQualityScale = adaptiveRenderQuality.scale;
+let lastQualityFrameTimestamp: number | null = null;
+renderer.setPixelRatio(maximumDevicePixelRatio * appliedRenderQualityScale);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -574,7 +580,24 @@ function createInputSnapshot() {
 
 function animate(timestamp: number): void {
   savannaWindTime.value = timestamp / 600;
-  if (document.visibilityState === "hidden") return;
+  if (document.visibilityState === "hidden") {
+    lastQualityFrameTimestamp = null;
+    return;
+  }
+
+  if (lastQualityFrameTimestamp !== null) {
+    const nextScale = adaptiveRenderQuality.recordFrame(
+      timestamp - lastQualityFrameTimestamp,
+    );
+    if (nextScale !== appliedRenderQualityScale) {
+      appliedRenderQualityScale = nextScale;
+      renderer.setPixelRatio(maximumDevicePixelRatio * appliedRenderQualityScale);
+      renderQualityOutput.dataset.renderScale = String(appliedRenderQualityScale);
+      renderQualityOutput.textContent =
+        `Échelle de rendu : ${Math.round(appliedRenderQualityScale * 100)} %`;
+    }
+  }
+  lastQualityFrameTimestamp = timestamp;
 
   const atmosphereDelta =
     lastAtmosphereTimestamp === null
