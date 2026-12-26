@@ -1052,6 +1052,15 @@ test("camera starts at the historical pitch for ground and flying animals", asyn
   await expect(page.getByTestId("player-species")).toHaveValue("falcon");
   await startPilotMatch(page);
   await expect(canvas).toHaveAttribute("data-camera-pitch", "-0.4500");
+  await expect(canvas).toHaveAttribute("data-player-altitude", "0.00");
+  await expect(canvas).toHaveAttribute("data-ai-altitude", "14.00");
+
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
+  await startPilotMatch(page);
+  await expect(canvas).toHaveAttribute("data-player-altitude", "14.00");
+  await expect(canvas).toHaveAttribute("data-ai-altitude", "0.00");
 });
 
 test("V toggles first-person and third-person camera views", async ({ page }) => {
