@@ -632,32 +632,30 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       throw new Error("The HUD did not display the refuge distance.");
     }
 
-    const pointerId = 71;
-    const centerX = bounds.x + bounds.width / 2;
-    const centerY = bounds.y + bounds.height / 2;
-
-    await joystick.dispatchEvent("pointerdown", {
-      pointerId,
-      pointerType: "touch",
-      isPrimary: true,
-      clientX: centerX,
-      clientY: centerY,
-    });
-
+    const session = await context.newCDPSession(page);
     try {
-      await page.evaluate(
-        ({ pointerId: activePointerId, clientX, clientY }) => {
-          window.dispatchEvent(new PointerEvent("pointermove", {
-            bubbles: true,
-            pointerId: activePointerId,
-            pointerType: "touch",
-            isPrimary: true,
-            clientX,
-            clientY,
-          }));
-        },
-        { pointerId, clientX: centerX, clientY: centerY - 42 },
-      );
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{
+          x: centerX,
+          y: centerY,
+          id: 71,
+          radiusX: 1,
+          radiusY: 1,
+          force: 1,
+        }],
+      });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{
+          x: centerX,
+          y: centerY - 42,
+          id: 71,
+          radiusX: 1,
+          radiusY: 1,
+          force: 1,
+        }],
+      });
 
       await expect.poll(
         async () => {
@@ -667,14 +665,11 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
         { timeout: 4_000 },
       ).toBeLessThan(initialDistance);
     } finally {
-      await page.evaluate((activePointerId) => {
-        window.dispatchEvent(new PointerEvent("pointerup", {
-          bubbles: true,
-          pointerId: activePointerId,
-          pointerType: "touch",
-          isPrimary: true,
-        }));
-      }, pointerId);
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await session.detach();
     }
 
     expect(browserErrors).toEqual([]);
