@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna-presentation";
+import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
 
 export type RandomSource = () => number;
 
@@ -84,18 +85,7 @@ export function createSavannaDecor(
     color: grass.color,
     side: THREE.DoubleSide,
   });
-  grassMaterial.onBeforeCompile = (shader) => {
-    shader.uniforms.uWindTime = windTime;
-    shader.vertexShader = `uniform float uWindTime;\n${shader.vertexShader.replace(
-      "#include <begin_vertex>",
-      `#include <begin_vertex>
-transformed.x += sin(
-  uWindTime +
-  instanceMatrix[3][0] * 0.3 +
-  instanceMatrix[3][2] * 0.2
-) * 0.22 * position.y * position.y;`,
-    )}`;
-  };
+  applyBiomeWind(grassMaterial, windTime, presentation.wind.amplitude);
   let clumpX = 0;
   let clumpZ = 0;
   scatter(
