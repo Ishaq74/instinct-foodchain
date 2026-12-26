@@ -192,7 +192,7 @@ export function createForestEnvironment(
       shrubGeometry,
       shrubMaterials[colorIndex],
       count,
-      (index, transform) => {
+      (_, transform) => {
         const angle = random() * Math.PI * 2;
         const radius = 10 + random() * 92;
         transform.position.set(Math.cos(angle) * radius, 0.45, Math.sin(angle) * radius);
