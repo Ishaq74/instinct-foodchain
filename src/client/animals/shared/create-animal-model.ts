@@ -1,14 +1,23 @@
 import * as THREE from "three";
 import type { AnimalSpeciesId } from "@/core/types/animal";
-import { QUADRUPED_SHAPES } from "./quadruped-shapes";
 import { animalSurfaceMaterial, getAnimalDetailMaterial } from "./animal-materials";
 import { mergeStaticAnimalGeometry } from "./merge-static-animal-geometry";
 import { createLoftGeometry } from "./geometry/create-loft-geometry";
 import type { AnimalModel } from "./animal-model";
 import type { QuadrupedShape } from "./animal-shape";
 import type { AnimalHeadDetailsBuilder } from "./animal-head-details-context";
-import { falconPresentation } from "../falcon/model";
-import { goldenEaglePresentation } from "../golden-eagle/model";
+
+export interface BirdAnimalPresentation {
+  readonly coat: string;
+  readonly belly: string;
+  readonly scale: number;
+}
+
+export interface SharedAnimalModelConfig {
+  readonly quadrupedShape?: QuadrupedShape;
+  readonly birdPresentation?: BirdAnimalPresentation;
+  readonly buildHeadDetails?: AnimalHeadDetailsBuilder;
+}
 
 const DARK_COAT = "#1d150e";
 function shade(hex: string, x: number, y: number, z: number): THREE.Color {
@@ -19,12 +28,12 @@ function shade(hex: string, x: number, y: number, z: number): THREE.Color {
 
 export function createSharedAnimalModel(
   speciesId: AnimalSpeciesId,
-  buildHeadDetails?: AnimalHeadDetailsBuilder,
+  config: SharedAnimalModelConfig,
 ): AnimalModel {
+  const isBird = speciesId === "falcon" || speciesId === "golden-eagle";
   if (
-    speciesId !== "falcon" &&
-    speciesId !== "golden-eagle" &&
-    !Object.prototype.hasOwnProperty.call(QUADRUPED_SHAPES, speciesId)
+    (isBird && !config.birdPresentation) ||
+    (!isBird && !config.quadrupedShape)
   ) {
     throw new Error(`No 3D model is defined for "${speciesId}".`);
   }
@@ -46,11 +55,12 @@ export function createSharedAnimalModel(
   ): THREE.Mesh => {
     if (material === coat && !geometry.getAttribute("color")) {
       const positions = geometry.getAttribute("position");
-      const baseColor = new THREE.Color(
-        speciesId === "falcon" ? falconPresentation.coat
-          : speciesId === "golden-eagle" ? goldenEaglePresentation.coat
-            : QUADRUPED_SHAPES[speciesId].coat,
-      );
+      const baseColorValue =
+        config.birdPresentation?.coat ?? config.quadrupedShape?.coat;
+      if (!baseColorValue) {
+        throw new Error(`No coat colour is defined for "${speciesId}".`);
+      }
+      const baseColor = new THREE.Color(baseColorValue);
       const colors = new Float32Array(positions.count * 3);
       for (let index = 0; index < positions.count; index += 1) {
         colors[index * 3] = baseColor.r; colors[index * 3 + 1] = baseColor.g; colors[index * 3 + 2] = baseColor.b;
@@ -113,7 +123,7 @@ export function createSharedAnimalModel(
 
   if (speciesId === "falcon" || speciesId === "golden-eagle") {
     const isEagle = speciesId === "golden-eagle";
-    const birdPresentation = isEagle ? goldenEaglePresentation : falconPresentation;
+    const birdPresentation = config.birdPresentation!;
     const birdCoat = birdPresentation.coat;
     const birdBelly = birdPresentation.belly;
     const birdScale = birdPresentation.scale;
@@ -178,7 +188,7 @@ export function createSharedAnimalModel(
     }
     group.scale.setScalar(birdScale);
   } else {
-    const shape: QuadrupedShape = QUADRUPED_SHAPES[speciesId];
+    const shape = config.quadrupedShape!;
     const isHopper = speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa";
     const coatColor = shape.coat;
     const bellyColor = shape.belly;
@@ -257,7 +267,7 @@ export function createSharedAnimalModel(
         shape.headRadius * 0.05, shape.headRadius * 0.19);
     }
 
-    buildHeadDetails?.(head, {
+    config.buildHeadDetails?.(head, {
       shape,
       dark,
       pale,
