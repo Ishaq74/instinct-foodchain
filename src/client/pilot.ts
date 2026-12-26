@@ -41,6 +41,21 @@ import { savannaPresentation } from "@/client/biomes/savanna-presentation";
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/apply-savanna-ambience";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
+import {
+  createDefaultKeyboardBindings,
+  createKeyboardMovementKeys,
+  KEYBOARD_ACTIONS,
+  readLegacyKeyboardBindings,
+  rebindKeyboardAction,
+  resolveKeyboardCode,
+  type KeyboardActionId,
+  type KeyboardBindings,
+} from "@/client/keyboard-bindings";
+import {
+  applyDocumentLanguage,
+  translateText,
+  type PilotLanguage,
+} from "@/client/localization";
 
 type PilotState = ClientApplicationState<
   AiControlledAnimal,
@@ -68,6 +83,9 @@ const exposureInput = requiredElement<HTMLInputElement>("exposure");
 const exposureOutput = requiredElement<HTMLOutputElement>("exposure-value");
 const shadowsSelect = requiredElement<HTMLSelectElement>("shadows");
 const renderQualityOutput = requiredElement<HTMLElement>("render-quality");
+const languageSelect = requiredElement<HTMLSelectElement>("language");
+const keyboardBindingsList = requiredElement<HTMLElement>("keyboard-bindings");
+const resetKeyboardBindingsButton = requiredElement<HTMLButtonElement>("reset-keyboard-bindings");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -95,8 +113,110 @@ const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
 const AMBIENCE_STORAGE_KEY = "instinct.client.graphics.ambience";
 const EXPOSURE_STORAGE_KEY = "instinct.client.graphics.exposure";
 const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
+const LANGUAGE_STORAGE_KEY = "instinct.client.language";
+const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
 type PilotDifficulty = "easy" | "normal" | "hard";
 let cameraSensitivity = 1;
+
+function saveLanguage(): void {
+  try { localStorage.setItem(LANGUAGE_STORAGE_KEY, language); } catch { /* Session-only when storage is unavailable. */ }
+}
+
+function saveKeyboardBindings(): void {
+  try {
+    localStorage.setItem(KEYBOARD_BINDINGS_STORAGE_KEY, JSON.stringify(
+      Object.fromEntries(KEYBOARD_ACTIONS.map(({id}) => [id, keyboardBindings[id].code])),
+    ));
+  } catch { /* Session-only when storage is unavailable. */ }
+}
+
+function rebuildKeyboardInput(): void {
+  keyboard.releaseAllHeldKeys();
+  keyboard = new KeyboardMatchInput(createKeyboardMovementKeys(keyboardBindings));
+}
+
+function renderKeyboardBindings(): void {
+  keyboardBindingsList.replaceChildren();
+  for (const action of KEYBOARD_ACTIONS) {
+    const row = document.createElement("label");
+    row.className = "key-binding-row";
+    const name = document.createElement("span");
+    name.textContent = translateText(action.label, language);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.keyAction = action.id;
+    button.dataset.test = `key-binding-${action.id}`;
+    button.textContent = pendingKeyboardAction === action.id
+      ? translateText("Appuyez sur une touche", language)
+      : keyboardBindings[action.id].label;
+    row.append(name, button);
+    keyboardBindingsList.append(row);
+  }
+}
+
+function updateKeyboardHelp(): void {
+  const binding = (id: KeyboardActionId) => keyboardBindings[id].label;
+  help.textContent = [
+    `${translateText("ZQSD / flèches", language)}`,
+    `${translateText("Sprint", language)} (${binding("run")})`,
+    `${translateText("Attaque / esquive", language)} (${binding("action")})`,
+    `${translateText("Cri", language)} (${binding("cry")})`,
+    `${translateText("Flair", language)} (${binding("flair")})`,
+    `${translateText("Vue", language)} (${binding("view")})`,
+    translateText("clic dans la scène puis souris pour regarder", language),
+  ].join(" · ");
+}
+
+function applyLanguage(): void {
+  languageSelect.value = language;
+  applyDocumentLanguage(document.body, language);
+  renderKeyboardBindings();
+  updateKeyboardHelp();
+  updatePanels();
+  const match = currentMatch();
+  if (match !== null) updateHud();
+  if (applicationState.status === "finished") updatePanels();
+  renderQualityOutput.textContent = `${translateText("Échelle de rendu : ", language)}${Math.round(appliedRenderQualityScale * 100)} %`;
+}
+
+function keyboardLabel(event: KeyboardEvent): string {
+  if (event.code === "Space") return translateText("Espace", language);
+  if (event.code === "ShiftLeft" || event.code === "ShiftRight") return translateText("Maj", language);
+  if (event.code.startsWith("Arrow")) {
+    return ({ ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" })[event.code] ?? event.code;
+  }
+  return event.key.length === 1 ? event.key.toUpperCase() : event.key;
+}
+
+function beginKeyboardRebind(actionId: KeyboardActionId): void {
+  pendingKeyboardAction = actionId;
+  renderKeyboardBindings();
+}
+
+function completeKeyboardRebind(event: KeyboardEvent): boolean {
+  if (pendingKeyboardAction === null) return false;
+  event.preventDefault();
+  if (event.code === "Escape") {
+    pendingKeyboardAction = null;
+    renderKeyboardBindings();
+    return true;
+  }
+  if (["ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight", "Tab"].includes(event.code)) {
+    return true;
+  }
+  keyboardBindings = rebindKeyboardAction(
+    keyboardBindings,
+    pendingKeyboardAction,
+    event.code,
+    keyboardLabel(event),
+  );
+  pendingKeyboardAction = null;
+  saveKeyboardBindings();
+  rebuildKeyboardInput();
+  renderKeyboardBindings();
+  updateKeyboardHelp();
+  return true;
+}
 
 function readStoredNumber(key: string, fallback: number, minimum: number, maximum: number): number {
   try {
@@ -258,7 +378,44 @@ let clashIntro: ClashIntro | null = null;
 let clashImpactPlayed = false;
 let pendingMatch: ReturnType<typeof createPilotMatch> | null = null;
 
-const keyboard = new KeyboardMatchInput();
+function readLegacyPreferences(): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem("instinct") ?? "{}");
+    return value !== null && typeof value === "object"
+      ? value as Record<string, unknown>
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function readStoredLanguage(): PilotLanguage {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored === "fr" || stored === "en" || stored === "es" || stored === "ar") return stored;
+  } catch {
+    return "fr";
+  }
+  const legacyLanguage = readLegacyPreferences().lang;
+  return legacyLanguage === "en" || legacyLanguage === "es" || legacyLanguage === "ar"
+    ? legacyLanguage
+    : "fr";
+}
+
+function readStoredKeyboardBindings(): KeyboardBindings {
+  try {
+    const stored = localStorage.getItem(KEYBOARD_BINDINGS_STORAGE_KEY);
+    if (stored !== null) return readLegacyKeyboardBindings({ bind: JSON.parse(stored) });
+  } catch {
+    // Fall through to the prototype preference object.
+  }
+  return readLegacyKeyboardBindings(readLegacyPreferences());
+}
+
+let language: PilotLanguage = readStoredLanguage();
+let keyboardBindings = readStoredKeyboardBindings();
+let pendingKeyboardAction: KeyboardActionId | null = null;
+let keyboard = new KeyboardMatchInput(createKeyboardMovementKeys(keyboardBindings));
 const touch = new TouchMatchInput();
 let joystickPointerId: number | null = null;
 let sprintPointerId: number | null = null;
@@ -291,10 +448,11 @@ const FRENCH_SPECIES_NAMES: Partial<Record<AnimalSpeciesId, string>> = {
 };
 
 function speciesName(speciesId: AnimalSpeciesId): string {
-  return FRENCH_SPECIES_NAMES[speciesId] ?? speciesId
+  const name = FRENCH_SPECIES_NAMES[speciesId] ?? speciesId
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+  return translateText(name, language);
 }
 
 function selectedSetup() {
@@ -305,7 +463,7 @@ function selectedSetup() {
 }
 
 function showMessage(text: string): void {
-  message.textContent = text;
+  message.textContent = translateText(text, language);
 }
 
 function updatePanels(): void {
@@ -321,8 +479,8 @@ function updatePanels(): void {
 
   const match = currentMatch();
   if (match !== null) {
-    playerSpeciesLabel.textContent = `${speciesName(match.playerDefinition.id)} — proie`;
-    aiSpeciesLabel.textContent = `${speciesName(match.aiDefinition.id)} — prédateur`;
+    playerSpeciesLabel.textContent = `${speciesName(match.playerDefinition.id)} — ${translateText("proie", language)}`;
+    aiSpeciesLabel.textContent = `${speciesName(match.aiDefinition.id)} — ${translateText("prédateur", language)}`;
   }
 
   if (applicationState.status === "finished") {
@@ -330,13 +488,13 @@ function updatePanels(): void {
     const playerName = speciesName(applicationState.match.playerDefinition.id);
     const aiName = speciesName(applicationState.match.aiDefinition.id);
     resultTitle.textContent =
-      victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné";
+      translateText(victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné", language);
     resultDescription.textContent = {
       "prey-captured": `${aiName} a capturé ${playerName}.`,
       "prey-reached-refuge": `${playerName} a rejoint le refuge.`,
       "time-expired": `${playerName} a survécu jusqu'à la fin du temps.`,
       "predator-starved": `${aiName} a abandonné, à bout de forces.`,
-    }[victory.reason];
+    }[victory.reason].replace(/[^\n]+/g, (value) => translateText(value, language));
   }
 }
 
@@ -447,8 +605,8 @@ function updateHud(): void {
   statusText.dataset.refugeDistance = exactRefugeDistance.toString();
   statusText.dataset.flairActive = String(match.flairSeconds > 0);
   statusText.textContent =
-    `${Math.ceil(match.remainingTime)} s · refuge : ${displayedRefugeDistance} m` +
-    (hidden ? " · cachée dans les herbes" : "");
+    `${Math.ceil(match.remainingTime)} s · ${translateText("refuge : ", language)}${displayedRefugeDistance} m` +
+    (hidden ? ` · ${translateText("cachée dans les herbes", language)}` : "");
 }
 
 function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void {
@@ -594,7 +752,7 @@ function animate(timestamp: number): void {
       renderer.setPixelRatio(maximumDevicePixelRatio * appliedRenderQualityScale);
       renderQualityOutput.dataset.renderScale = String(appliedRenderQualityScale);
       renderQualityOutput.textContent =
-        `Échelle de rendu : ${Math.round(appliedRenderQualityScale * 100)} %`;
+        `${translateText("Échelle de rendu : ", language)}${Math.round(appliedRenderQualityScale * 100)} %`;
     }
   }
   lastQualityFrameTimestamp = timestamp;
@@ -700,11 +858,39 @@ function resize(): void {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
+languageSelect.addEventListener("change", () => {
+  const value = languageSelect.value;
+  if (value === "fr" || value === "en" || value === "es" || value === "ar") {
+    language = value;
+    saveLanguage();
+    applyLanguage();
+  }
+});
+
+keyboardBindingsList.addEventListener("click", (event: MouseEvent) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>("button[data-key-action]");
+  const actionId = button?.dataset.keyAction;
+  if (actionId && KEYBOARD_ACTIONS.some((action) => action.id === actionId)) {
+    beginKeyboardRebind(actionId as KeyboardActionId);
+  }
+});
+
+resetKeyboardBindingsButton.addEventListener("click", () => {
+  keyboardBindings = createDefaultKeyboardBindings();
+  pendingKeyboardAction = null;
+  saveKeyboardBindings();
+  rebuildKeyboardInput();
+  renderKeyboardBindings();
+  updateKeyboardHelp();
+});
+
 playerSpeciesSelect.addEventListener("change", () => {
-  playerSpeciesLabel.textContent = `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — proie`;
+  playerSpeciesLabel.textContent = `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText("proie", language)}`;
 });
 aiSpeciesSelect.addEventListener("change", () => {
-  aiSpeciesLabel.textContent = `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — prédateur`;
+  aiSpeciesLabel.textContent = `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText("prédateur", language)}`;
 });
 audioVolumeInput.addEventListener("input", () => {
   applyAudioVolume(Number(audioVolumeInput.value) / 100);
@@ -824,6 +1010,7 @@ bindTouchButton("touch-flair", () => touch.pressCommand("flair"));
 bindTouchButton("touch-view", () => touch.pressCommand("view"));
 
 window.addEventListener("keydown", (event: KeyboardEvent) => {
+  if (completeKeyboardRebind(event)) return;
   if (event.code === "Escape") {
     if (applicationState.status === "playing") pausePilot();
     else if (applicationState.status === "paused") resumePilot();
@@ -831,18 +1018,19 @@ window.addEventListener("keydown", (event: KeyboardEvent) => {
   }
 
   if (applicationState.status !== "playing") return;
-  if (event.code === "Space" || event.code.startsWith("Arrow")) {
+  const inputCode = resolveKeyboardCode(event.code, keyboardBindings);
+  if (inputCode === "Space" || event.code.startsWith("Arrow")) {
     event.preventDefault();
   }
 
   const createAction =
-    event.code === "Space" ? createCurrentPlayerAction : undefined;
+    inputCode === "Space" ? createCurrentPlayerAction : undefined;
 
-  keyboard.pressKey(event.code, createAction);
+  keyboard.pressKey(inputCode, createAction);
 });
 
 window.addEventListener("keyup", (event: KeyboardEvent) => {
-  keyboard.releaseKey(event.code);
+  keyboard.releaseKey(resolveKeyboardCode(event.code, keyboardBindings));
 });
 
 window.addEventListener("blur", () => {
@@ -915,4 +1103,5 @@ window.addEventListener("pagehide", () => {
 });
 
 renderer.setAnimationLoop(animate);
+applyLanguage();
 updatePanels();
