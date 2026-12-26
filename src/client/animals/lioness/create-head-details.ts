@@ -1,3 +1,4 @@
+import type * as THREE from "three";
 import type { AnimalHeadDetailsBuilder } from "../shared/animal-head-details-context";
 
 export const createLionessHeadDetails: AnimalHeadDetailsBuilder = (head, context) => {
