@@ -690,8 +690,10 @@ function updateSpeciesOptionsForBiome(
     preferredPlayerSpecies ?? playerSpeciesSelect.value as AnimalSpeciesId;
   const selectedAiSpecies =
     preferredAiSpecies ?? aiSpeciesSelect.value as AnimalSpeciesId;
+  // The fox model exists, but it is not part of the playable species
+  // roster yet. Keep it in the Core catalog without exposing it in setup.
   const biomeSpecies = Object.values(animalCatalog).filter(
-    (animal) => animal.biome === currentBiome,
+    (animal) => animal.biome === currentBiome && animal.id !== "fox",
   );
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerSpecies = biomeSpecies
@@ -758,10 +760,12 @@ function updatePanels(): void {
 
   const match = currentMatch();
   if (match !== null) {
+    const playerRoleLabel = match.playerDefinition.role === "prey" ? "proie" : "prédateur";
+    const aiRoleLabel = match.aiDefinition.role === "prey" ? "proie" : "prédateur";
     playerSpeciesLabel.textContent =
-      `${speciesName(match.playerDefinition.id)} — ${translateText(match.playerDefinition.role, language)}`;
+      `${speciesName(match.playerDefinition.id)} — ${translateText(playerRoleLabel, language)}`;
     aiSpeciesLabel.textContent =
-      `${speciesName(match.aiDefinition.id)} — ${translateText(match.aiDefinition.role, language)}`;
+      `${speciesName(match.aiDefinition.id)} — ${translateText(aiRoleLabel, language)}`;
   }
 
   if (applicationState.status === "finished") {
