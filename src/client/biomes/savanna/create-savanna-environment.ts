@@ -4,6 +4,7 @@ import { savannaPilotScenario, type PilotScenario } from "@/client/biomes/savann
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { createSavannaSky } from "@/client/biomes/savanna/create-savanna-sky";
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
+import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 /**
  * Builds the Three.js scene for the current savanna pilot.
@@ -14,6 +15,7 @@ export function createSavannaEnvironment(
   scenario: PilotScenario = savannaPilotScenario,
   presentation: SavannaPresentation = savannaPresentation,
   windTime: { value: number } = { value: 0 },
+  random: () => number = createBiomeVisualRandom(0x5a7a11a),
 ): THREE.Scene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(presentation.scene.backgroundColor);
@@ -134,7 +136,7 @@ export function createSavannaEnvironment(
   );
   refuge.add(refugeBeacon);
   scene.add(refuge);
-  scene.add(createSavannaDecor(presentation, Math.random, windTime));
+  scene.add(createSavannaDecor(presentation, random, windTime));
 
   return scene;
 }
