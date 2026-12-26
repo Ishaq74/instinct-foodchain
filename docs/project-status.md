@@ -78,6 +78,10 @@ Le développeur a ensuite confirmé que les lots de localisation, remappage clav
 
 Les options usuelles sont accessibles depuis le panneau de pause sans créer une seconde implémentation des réglages. Le Client déplace temporairement le conteneur DOM existant (langue, commandes configurables, volume, sensibilité, difficulté, ambiance, exposition, ombres et qualité) vers la vue Options, puis le replace dans le menu au retour. Les gestionnaires et clés de persistance restent uniques. La simulation et l’audio restent suspendus pendant les options ; Échap revient d’abord à la pause, puis reprend la partie depuis la pause. Le mode développeur F2/F3 reste à migrer.
 
+## Options accessibles pendant une partie
+
+Les options usuelles sont accessibles depuis le panneau de pause sans créer une seconde implémentation des réglages. Le Client déplace temporairement le conteneur DOM existant (langue, commandes configurables, volume, sensibilité, difficulté, ambiance, exposition, ombres et qualité) vers la vue Options, puis le replace dans le menu au retour. Les gestionnaires et clés de persistance restent uniques. La simulation et l’audio restent suspendus pendant les options ; Échap revient d’abord à la pause, puis reprend la partie depuis la pause. Le mode développeur F2/F3 reste à migrer.
+
 ## 7. Prochaine séquence de migration
 
 1. Valider localement l'intégration du désert et vérifier les régressions sur les trois autres biomes.
