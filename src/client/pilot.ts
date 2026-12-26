@@ -435,7 +435,7 @@ function readStoredKeyboardBindings(): KeyboardBindings {
 let language: PilotLanguage = readStoredLanguage();
 let keyboardBindings = readStoredKeyboardBindings();
 let pendingKeyboardAction: KeyboardActionId | null = null;
-let keyboard = new KeyboardMatchInput(createKeyboardMovementKeys(keyboardBindings));
+let keyboard = new KeyboardMatchInput(createKeyboardMovementKeys());
 const touch = new TouchMatchInput();
 let joystickPointerId: number | null = null;
 let sprintPointerId: number | null = null;
