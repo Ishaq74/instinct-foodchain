@@ -119,6 +119,29 @@ test("menu previews the selected animals and refreshes them with biome and role 
   expect(browserErrors).toEqual([]);
 });
 
+test("prairie restores the fox for both roles and uses its historical eye height", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("biome").selectOption("prairie");
+
+  await page.getByTestId("player-role").selectOption("prey");
+  await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
+  await expect(page.getByTestId("ai-species")).toHaveValue("fox");
+
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
+  await page.getByTestId("player-species").selectOption("fox");
+
+  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "fox");
+  await expect(page.getByTestId("animal-stat-stealth")).toHaveAttribute("data-rating", "3");
+
+  await startPilotMatch(page);
+  await page.keyboard.press("v");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-camera-view", "first-person");
+  await expect(canvas).toHaveAttribute("data-camera-eye-height", "0.8");
+});
+
 test("selected role and species persist across reloads and biome changes", async ({ page }) => {
   await page.goto("/pilot.html");
 
