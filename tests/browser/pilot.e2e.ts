@@ -118,7 +118,7 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-preview-player-position", "0.00,0.00,0.00");
   await expect(canvas).toHaveAttribute("data-preview-ai-position", "2.60,0.00,-2.50");
   await expect(canvas).toHaveAttribute("data-preview-camera-fov", "50.00");
-  await expect(canvas).toHaveAttribute("data-preview-camera-angle", /^-?\\d+\\.\\d{4}$/);
+  await expect(canvas).toHaveAttribute("data-preview-camera-angle", /^-?\d+\.\d{4}$/);
   const initialPreviewAngle = await canvas.getAttribute("data-preview-camera-angle");
   await expect.poll(
     async () => canvas.getAttribute("data-preview-camera-angle"),
