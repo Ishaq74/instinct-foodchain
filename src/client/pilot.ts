@@ -129,6 +129,7 @@ const settingsControls = requiredElement<HTMLElement>("settings-controls");
 const settingsControlsAnchor = requiredElement<HTMLElement>("settings-controls-anchor");
 const resultPanel = requiredElement<HTMLElement>("result-panel");
 const resultTitle = requiredElement<HTMLElement>("result-title");
+const lastResultSummary = requiredElement<HTMLElement>("last-result");
 const resultDescription = requiredElement<HTMLElement>("result-description");
 const message = requiredElement<HTMLElement>("message");
 const help = requiredElement<HTMLElement>("help");
@@ -153,6 +154,7 @@ const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
 const resultStats = requiredElement<HTMLElement>("result-stats");
 
 const matchAudio = createMatchAudio();
+const RESULT_PRESENTATION_DURATION_MILLISECONDS = 2_000;
 const AUDIO_VOLUME_STORAGE_KEY = "instinct.client.audio.volume";
 const CAMERA_SENSITIVITY_STORAGE_KEY = "instinct.client.camera.sensitivity";
 const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
@@ -1010,6 +1012,7 @@ updateSelectionLabels();
 
 let currentMessageText = "";
 let messageRemainingSeconds = 0;
+let resultTransitionTimeout: number | null = null;
 
 function renderCurrentMessage(): void {
   message.textContent = translateText(currentMessageText, language);
@@ -1208,6 +1211,12 @@ function resumePilot(): void {
 
 function returnToMenuScreen(): void {
   if (applicationState.status !== "finished") return;
+  if (resultTransitionTimeout !== null) {
+    window.clearTimeout(resultTransitionTimeout);
+    resultTransitionTimeout = null;
+  }
+  lastResultSummary.textContent = `${resultTitle.textContent} · ${resultStats.textContent}`;
+  lastResultSummary.hidden = false;
   applicationState = returnToMenu(applicationState);
   matchAudio.suspend();
   keyboard.releaseAllHeldKeys();
@@ -1721,6 +1730,10 @@ function animate(timestamp: number): void {
           language,
         )} (${applicationState.match.victory.reason})`,
       );
+      resultTransitionTimeout = window.setTimeout(() => {
+        resultTransitionTimeout = null;
+        returnToMenuScreen();
+      }, RESULT_PRESENTATION_DURATION_MILLISECONDS);
     }
     accumulatorSeconds = result.accumulatorSeconds;
     const trackedMatch = currentMatch();
@@ -2039,6 +2052,10 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
+  if (resultTransitionTimeout !== null) {
+    window.clearTimeout(resultTransitionTimeout);
+    resultTransitionTimeout = null;
+  }
   renderer.setAnimationLoop(null);
   if (biomeAtmosphere !== null) {
     biomeAtmosphere.geometry.dispose();
