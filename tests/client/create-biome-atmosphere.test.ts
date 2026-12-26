@@ -1,0 +1,55 @@
+import * as THREE from "three";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  createBiomeAtmosphere,
+  updateBiomeAtmosphere,
+  type BiomeAtmosphereConfig,
+} from "@/client/biomes/create-biome-atmosphere";
+
+const config: BiomeAtmosphereConfig = {
+  count: 12,
+  color: 0xcceeff,
+  size: 0.08,
+  opacity: 0.4,
+  horizontalRange: 10,
+  height: 6,
+  driftSpeed: 0.5,
+  fallSpeed: 0.2,
+};
+
+describe("createBiomeAtmosphere", () => {
+  let particles: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | undefined;
+
+  afterEach(() => {
+    particles?.geometry.dispose();
+    particles?.material.dispose();
+    particles = undefined;
+  });
+
+  it.each(["prairie", "forest", "desert"] as const)(
+    "creates isolated %s particles from the supplied random source",
+    (biome) => {
+      particles = createBiomeAtmosphere(biome, config, () => 0.5);
+      const positions = particles.geometry.getAttribute("position");
+      expect(particles.name).toBe(`${biome}-atmosphere-particles`);
+      expect(particles.frustumCulled).toBe(false);
+      expect(positions.count).toBe(config.count);
+      expect(positions.getX(0)).toBe(0);
+      expect(positions.getY(0)).toBe(config.height / 2);
+      expect(positions.getZ(0)).toBe(0);
+      expect(particles.material.color.getHex()).toBe(config.color);
+      expect(particles.material.depthWrite).toBe(false);
+    },
+  );
+
+  it("drifts, wraps, falls and follows the player", () => {
+    particles = createBiomeAtmosphere("prairie", config, () => 0.99);
+    const positions = particles.geometry.getAttribute("position");
+    positions.setY(0, 0.01);
+    updateBiomeAtmosphere(particles, config, 1, 0, { x: 8, z: -4 });
+    expect(positions.getX(0)).toBeCloseTo(0.99 * 20 + 0.5 - 20);
+    expect(positions.getY(0)).toBe(config.height);
+    expect(particles.position.toArray()).toEqual([8, 0, -4]);
+    expect(positions.version).toBe(1);
+  });
+});
