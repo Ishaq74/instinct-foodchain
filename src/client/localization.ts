@@ -793,6 +793,25 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "Esquivar",
     "مراوغة"
   ]
+  ["Choisissez les espèces de la savane avant de lancer une partie.","Choose the savanna species before starting a match.","Elige las especies de la sabana antes de empezar una partida.","اختر أنواع السافانا قبل بدء المباراة."],
+  ["La simulation est suspendue. Le temps passé dans ce menu n'est pas comptabilisé.","The simulation is paused. Time spent in this menu does not count.","La simulación está en pausa. El tiempo en este menú no cuenta.","المحاكاة متوقفة مؤقتًا. الوقت في هذه القائمة لا يُحتسب."],
+  ["Présentation de confrontation","Match introduction","Presentación del enfrentamiento","مقدمة المواجهة"],
+  ["Joystick de déplacement","Movement joystick","Joystick de movimiento","عصا التحكم للحركة"],
+  ["Commandes tactiles","Touch controls","Controles táctiles","أدوات التحكم باللمس"],
+  ["clic dans la scène puis souris pour regarder","click the scene, then move the mouse to look","haz clic en la escena y mueve el ratón para mirar","انقر على المشهد ثم حرّك الفأرة للنظر"],
+  ["refuge : ","refuge: ","refugio: ","الملجأ: "],
+  ["cachée dans les herbes","hidden in the grass","oculta en la hierba","مختبئة في العشب"],
+  ["a capturé ","caught ","capturó a ","أمسك "],
+  ["a rejoint le refuge.","reached the refuge.","llegó al refugio.","وصل إلى الملجأ."],
+  ["a survécu jusqu'à la fin du temps.","survived until time ran out.","sobrevivió hasta que se agotó el tiempo.","نجا حتى انتهاء الوقت."],
+  ["a abandonné, à bout de forces.","gave up, exhausted.","se rindió, agotado.","استسلم بعد نفاد طاقته."],
+  ["Appuyez sur un bouton de commande puis sur la touche souhaitée. Échap annule la saisie.","Choose a control, then press the desired key. Escape cancels.","Elige un control y pulsa la tecla deseada. Escape cancela.","اختر عنصر تحكم ثم اضغط المفتاح المطلوب. Escape للإلغاء."],
+  ["La simulation est suspendue.","The simulation is paused.","La simulación está en pausa.","المحاكاة متوقفة مؤقتًا."],
+  ["proie","prey","presa","فريسة"],
+  ["prédateur","predator","depredador","مفترس"],
+  ["Maj","Shift","Mayús","Shift"],
+  ["Espace","Space","Espacio","مسافة"],
+  ["Échelle de rendu : ","Render scale: ","Escala de renderizado: ","مقياس العرض: "],
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
@@ -818,6 +837,7 @@ export function applyDocumentLanguage(root: HTMLElement, language: PilotLanguage
   let node: Node | null;
   while((node=walker.nextNode())){
     const textNode=node as Text;
+    if (textNode.parentElement?.closest("script,style,pre")) continue;
     const original=originalText.get(textNode) ?? textNode.nodeValue ?? "";
     originalText.set(textNode,original);
     const translated=translateText(original,language);
