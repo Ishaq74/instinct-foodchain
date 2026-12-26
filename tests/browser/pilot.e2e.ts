@@ -465,6 +465,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await page.reload();
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
+  await openMenuOptions(page);
 
   await page.getByTestId("biome").selectOption("forest");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Deer", "Hare"]);
