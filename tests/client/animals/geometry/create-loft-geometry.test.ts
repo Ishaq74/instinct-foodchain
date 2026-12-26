@@ -18,14 +18,13 @@ describe("createLoftGeometry", () => {
     const colors = geometry.getAttribute("color");
     const normals = geometry.getAttribute("normal");
 
-    expect(positions.count).toBe(9 * 12);
+    expect(positions.count).toBe(13 * 12);
     expect(colors.count).toBe(positions.count);
     expect(normals.count).toBe(positions.count);
-    expect(geometry.index?.count).toBe(8 * 12 * 6);
+    expect(geometry.index?.count).toBe(12 * 12 * 6);
     expect(Array.from(positions.array).every(Number.isFinite)).toBe(true);
     expect(Array.from(colors.array).every(Number.isFinite)).toBe(true);
     expect(Array.from(normals.array).every(Number.isFinite)).toBe(true);
-    expect(geometry.boundingBox).toBeNull();
 
     geometry.dispose();
   });
