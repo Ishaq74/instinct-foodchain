@@ -925,6 +925,12 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
     await page.keyboard.up("ArrowUp");
   }
 
+  // A zero bob sample can occur at a sine-wave crossing while the player is
+  // still moving. Wait for the simulation's actual stopped state instead.
+  await expect.poll(
+    async () => Number(await canvas.getAttribute("data-player-speed")),
+    { timeout: 5_000 },
+  ).toBe(0);
   await expect.poll(
     async () => Number(await canvas.getAttribute("data-camera-fov")),
     { timeout: 5_000 },
