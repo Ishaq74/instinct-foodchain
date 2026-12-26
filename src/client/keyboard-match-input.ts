@@ -1,20 +1,13 @@
 import type { AnimalActionRequest } from "@/core/movement/advance-animal-frame";
 import type { AnimalRole } from "@/core/types/animal";
 import type { MatchInputSnapshot } from "@/application/match-input";
+import type { KeyboardMovementKeys } from "@/client/keyboard-bindings";
 
 const FORWARD_KEYS = ["KeyW", "KeyZ", "ArrowUp"] as const;
 const BACKWARD_KEYS = ["KeyS", "ArrowDown"] as const;
 const LEFT_KEYS = ["KeyA", "KeyQ", "ArrowLeft"] as const;
 const RIGHT_KEYS = ["KeyD", "ArrowRight"] as const;
 const RUN_KEYS = ["ShiftLeft", "ShiftRight"] as const;
-
-export interface KeyboardMovementKeys {
-  forward: readonly string[];
-  backward: readonly string[];
-  left: readonly string[];
-  right: readonly string[];
-  run: readonly string[];
-}
 
 const DEFAULT_MOVEMENT_KEYS: KeyboardMovementKeys = {
   forward: FORWARD_KEYS,
@@ -40,14 +33,14 @@ function isPressed(
  */
 export class KeyboardMatchInput {
   private readonly pressedKeys = new Set<string>();
-
-  constructor(
-    private readonly movementKeys: KeyboardMovementKeys = DEFAULT_MOVEMENT_KEYS,
-  ) {}
   private pendingAction: AnimalActionRequest | undefined;
   private cryRequested = false;
   private manualFlairRequested = false;
   private viewToggleRequested = false;
+
+  constructor(
+    private readonly movementKeys: KeyboardMovementKeys = DEFAULT_MOVEMENT_KEYS,
+  ) {}
 
   /**
    * Records a key press once. The action factory is evaluated only for the
