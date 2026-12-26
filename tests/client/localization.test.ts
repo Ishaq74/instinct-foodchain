@@ -32,6 +32,12 @@ describe("pilot localization", () => {
       .toBe("Hunt the prey and stop it reaching the refuge.");
   });
 
+  it("translates the AI detection warning", () => {
+    expect(translateText(", vous êtes repéré", "en")).toBe(", spotted");
+    expect(translateText(", vous êtes repéré", "es")).toBe(", te han visto");
+    expect(translateText(", vous êtes repéré", "ar")).toBe("، تم رصدك");
+  });
+
   it("translates composed match messages without changing species names", () => {
     expect(translateText("Gazelle a rejoint le refuge.", "en")).toBe("Gazelle reached the refuge.");
   });
