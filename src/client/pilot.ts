@@ -21,7 +21,7 @@ import {
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
-import { createPilotMatch } from "@/client/create-pilot-match";
+import { createPilotMatch } from "@/client/biomes/create-pilot-match";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
 import {
   createFlairTrail,
