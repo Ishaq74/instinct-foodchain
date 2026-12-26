@@ -88,7 +88,6 @@ describe("createSavannaDecor", () => {
     const tallScale = new THREE.Vector3();
     const shortScale = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
-    const position = new THREE.Vector3();
 
     grass.getMatrixAt(0, tallMatrix);
     grass.getMatrixAt(savannaPresentation.decor.grassTufts.tallBladeCount, shortMatrix);
