@@ -359,6 +359,17 @@ test("the desert biome selects valid species, builds its scene and persists", as
   expect(browserErrors).toEqual([]);
 });
 
+test("the player can choose the predator role and control the selected predator", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("lioness");
+  await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
+
+  await startPilotMatch(page);
+  await expect(page.getByTestId("player-species-label")).toHaveText("Lionne — prédateur");
+  await expect(page.getByTestId("ai-species-label")).toHaveText("Gazelle — proie");
+});
+
 test("the selected savanna species are used by the active match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
