@@ -603,6 +603,66 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   expect(browserErrors).toEqual([]);
 });
 
+test("preference reset restores the prototype defaults without changing unrelated options", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await openMenuOptions(page);
+  await page.getByTestId("language").selectOption("es");
+  await page.getByTestId("ambience").selectOption("night");
+  await page.getByTestId("shadows").selectOption("off");
+  await page.getByTestId("audio-volume").evaluate((element: HTMLInputElement) => {
+    element.value = "42";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.getByTestId("camera-sensitivity").evaluate((element: HTMLInputElement) => {
+    element.value = "1.5";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.getByTestId("difficulty").selectOption("hard");
+  await page.getByTestId("exposure").evaluate((element: HTMLInputElement) => {
+    element.value = "1.4";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.getByTestId("key-binding-forward").click();
+  await page.keyboard.press("i");
+  await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
+
+  await page.getByTestId("reset-preferences").click();
+
+  await expect(page.getByTestId("audio-volume")).toHaveValue("100");
+  await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1");
+  await expect(page.getByTestId("difficulty")).toHaveValue("normal");
+  await expect(page.getByTestId("exposure")).toHaveValue("1.15");
+  await expect(page.getByTestId("key-binding-forward")).toHaveText("Z");
+  await expect(page.getByTestId("ambience")).toHaveValue("night");
+  await expect(page.getByTestId("shadows")).toHaveValue("off");
+  await expect(page.getByTestId("language")).toHaveValue("es");
+  await expect(page.getByTestId("reset-preferences")).toHaveText("Restablecer preferencias");
+
+  await expect.poll(() => page.evaluate(() => ({
+    volume: localStorage.getItem("instinct.client.audio.volume"),
+    sensitivity: localStorage.getItem("instinct.client.camera.sensitivity"),
+    difficulty: localStorage.getItem("instinct.client.ai.difficulty"),
+    exposure: localStorage.getItem("instinct.client.graphics.exposure"),
+    binding: JSON.parse(localStorage.getItem("instinct.client.input.bindings") ?? "{}").forward,
+    ambience: localStorage.getItem("instinct.client.graphics.ambience"),
+    shadows: localStorage.getItem("instinct.client.graphics.shadows"),
+    language: localStorage.getItem("instinct.client.language"),
+  }))).toEqual({
+    volume: "1",
+    sensitivity: "1",
+    difficulty: "normal",
+    exposure: "1.15",
+    binding: { code: "KeyW", label: "Z" },
+    ambience: "night",
+    shadows: "off",
+    language: "es",
+  });
+
+  expect(browserErrors).toEqual([]);
+});
+
 test("render quality imports the prototype's saved quality mode", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("instinct", JSON.stringify({ q: "high" }));
