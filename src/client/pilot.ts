@@ -928,19 +928,46 @@ function updateMenuPreview(): void {
     scene.add(aiModel.group);
   }
 
-  playerModel.group.position.set(-4.6, 0, 0);
-  playerModel.group.rotation.y = Math.PI;
-  playerModel.group.scale.setScalar(1.35);
-  playerModel.updateAnimation(0, 0, false, 0);
+  const playerCanFly = animalCatalog[playerSpeciesId].canFly;
+  const aiCanFly = animalCatalog[aiSpeciesId].canFly;
 
-  aiModel.group.position.set(4.6, 0, 0);
-  aiModel.group.rotation.y = Math.PI;
-  aiModel.group.scale.setScalar(1.35);
-  aiModel.updateAnimation(0, 0, false, 0);
+  playerModel.group.position.set(0, 0, 0);
+  playerModel.group.rotation.y = 0.5;
+  playerModel.updateAnimation(0, 0, false, playerCanFly ? 1.8 : 0, 0.4);
+
+  aiModel.group.position.set(2.6, 0, -2.5);
+  aiModel.group.rotation.y = -0.6;
+  aiModel.updateAnimation(0, 0, false, aiCanFly ? 1.8 : 0, 0.4);
 
   renderer.domElement.dataset.previewActive = "true";
   renderer.domElement.dataset.previewPlayer = playerSpeciesId;
   renderer.domElement.dataset.previewAi = aiSpeciesId;
+  renderer.domElement.dataset.previewPlayerPosition =
+    playerModel.group.position.toArray().map((value) => value.toFixed(2)).join(",");
+  renderer.domElement.dataset.previewAiPosition =
+    aiModel.group.position.toArray().map((value) => value.toFixed(2)).join(",");
+}
+
+function updateMenuPreviewCamera(timestampMilliseconds: number): void {
+  if (applicationState.status !== "menu" || clashIntro !== null) return;
+
+  const playerSpeciesId = playerSpeciesSelect.value as AnimalSpeciesId;
+  const targetHeight = animalCatalog[playerSpeciesId].canFly ? 1.8 : 0.8;
+  const angle = Math.sin(timestampMilliseconds / 4000) * 0.5 + 0.25;
+
+  if (camera.fov !== 50) {
+    camera.fov = 50;
+    camera.updateProjectionMatrix();
+  }
+  camera.position.set(
+    Math.sin(angle) * 6.5,
+    targetHeight + 0.9,
+    Math.cos(angle) * 6.5,
+  );
+  camera.lookAt(0.6, targetHeight, -0.5);
+
+  renderer.domElement.dataset.previewCameraFov = camera.fov.toFixed(2);
+  renderer.domElement.dataset.previewCameraAngle = angle.toFixed(4);
 }
 
 const speciesDescriptions = {
@@ -1628,8 +1655,25 @@ function animate(timestamp: number): void {
     applicationState.status === "menu" &&
     clashIntro === null
   ) {
-    playerModel?.updateAnimation(0.45, atmosphereDelta, false, 0);
-    aiModel?.updateAnimation(0.45, atmosphereDelta, false, 0);
+    const playerCanFly =
+      animalCatalog[playerSpeciesSelect.value as AnimalSpeciesId].canFly;
+    const aiCanFly =
+      animalCatalog[aiSpeciesSelect.value as AnimalSpeciesId].canFly;
+    playerModel?.updateAnimation(
+      0,
+      atmosphereDelta * 0.75,
+      false,
+      playerCanFly ? 1.8 : 0,
+      0.4,
+    );
+    aiModel?.updateAnimation(
+      0,
+      atmosphereDelta * 0.75,
+      false,
+      aiCanFly ? 1.8 : 0,
+      0.4,
+    );
+    updateMenuPreviewCamera(timestamp);
   }
 
   if (clashIntro !== null) {
