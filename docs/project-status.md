@@ -118,11 +118,11 @@ Les quatre biomes utilisent maintenant `apply-biome-wind.ts`, un unique ajout de
 
 Chaque biome possède maintenant son propre dossier, qui regroupe son scénario, sa présentation et ses constructeurs de scène :
 
-- `src/client/biomes/savanna/` : ambiance, décor, sol, ciel, environnement, présentation et scénario de savane.
-- `src/client/biomes/prairie/` : assembleur de scène, ciel, sol, végétation, présentation et scénario de prairie.
-- `src/client/biomes/forest/` : assembleur de scène, ciel, sol, végétation (arbres, sous-bois, fougères, rochers et troncs), présentation et scénario de forêt.
-- `src/client/biomes/desert/` : assembleur de scène, ciel, sol/dunes, décor (rochers, broussailles et cactus), présentation et scénario de désert.
+- `src/client/biomes/savanna/` : scénario, présentation, environnement, ciel, sol, ambiance, herbes, rochers, arbres et rochers lointains ; `create-savanna-decor.ts` compose les couches.
+- `src/client/biomes/prairie/` : scénario, présentation, environnement, ciel, sol, arbres, herbes, rochers, haies, fleurs et points de paysage (mare/collines) ; `create-prairie-vegetation.ts` compose les couches.
+- `src/client/biomes/forest/` : scénario, présentation, environnement, ciel, sol, arbres/canopées, sous-bois/fougères et détails du sol (rochers/troncs) ; `create-forest-vegetation.ts` compose les couches.
+- `src/client/biomes/desert/` : scénario, présentation, environnement, ciel, dunes/sol, rochers, broussailles et cactus ; `create-desert-decor.ts` compose les couches.
 
-La racine `src/client/biomes/` ne contient que les mécanismes réellement communs : `create-biome-atmosphere.ts`, `apply-biome-wind.ts`, `create-biome-visual-random.ts`, le contrat/générateur `pilot-scenario.ts` et le constructeur de match partagé `create-pilot-match.ts`. Les tests propres à chaque biome suivent la même organisation sous `tests/client/biomes/{savanna,prairie,forest,desert}/`; les tests des mécanismes communs atmosphère et vent sont directement sous `tests/client/biomes/`.
+La racine `src/client/biomes/` ne contient que les mécanismes réellement communs : `create-biome-atmosphere.ts`, `apply-biome-wind.ts`, `create-biome-visual-random.ts`, `create-biome-instances.ts` (construction générique des lots instanciés), le contrat/générateur `pilot-scenario.ts` et le constructeur de match partagé `create-pilot-match.ts`. Les tests propres à chaque biome suivent la même organisation sous `tests/client/biomes/{savanna,prairie,forest,desert}/`; les tests des mécanismes communs atmosphère et vent sont directement sous `tests/client/biomes/`.
 
 La génération des placements décoratifs utilise maintenant un flux visuel xorshift32 déterministe, avec une graine distincte pour chaque biome. Aucun constructeur de scène ne consomme `Math.random` : la création/reconstruction d'un décor ne décale donc plus les tirages utilisés par l'IA. Un test commun vérifie cette isolation pour les quatre scènes.
