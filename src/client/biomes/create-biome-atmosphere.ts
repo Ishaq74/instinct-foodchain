@@ -13,18 +13,31 @@ export interface BiomeAtmosphereConfig {
 
 export type BiomeAtmosphereRandom = () => number;
 
+function createVisualRandom(seed: number): BiomeAtmosphereRandom {
+  let state = seed >>> 0;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4_294_967_296;
+  };
+}
+
 /** Creates lightweight, presentation-only particles around the player. */
 export function createBiomeAtmosphere(
   biome: "prairie" | "forest" | "desert",
   config: BiomeAtmosphereConfig,
-  random: BiomeAtmosphereRandom = Math.random,
+  random?: BiomeAtmosphereRandom,
 ): THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> {
+  const visualRandom = random ?? createVisualRandom(
+    biome === "prairie" ? 0x91a11e : biome === "forest" ? 0xf04757 : 0xd35e47,
+  );
   const positions = new Float32Array(config.count * 3);
   for (let index = 0; index < config.count; index += 1) {
     const offset = index * 3;
-    positions[offset] = (random() * 2 - 1) * config.horizontalRange;
-    positions[offset + 1] = random() * config.height;
-    positions[offset + 2] = (random() * 2 - 1) * config.horizontalRange;
+    positions[offset] = (visualRandom() * 2 - 1) * config.horizontalRange;
+    positions[offset + 1] = visualRandom() * config.height;
+    positions[offset + 2] = (visualRandom() * 2 - 1) * config.horizontalRange;
   }
 
   const geometry = new THREE.BufferGeometry();
