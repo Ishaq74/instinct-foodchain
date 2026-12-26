@@ -129,7 +129,9 @@ test("prairie restores the fox for both roles and uses its historical eye height
   await expect(page.getByTestId("ai-species")).toHaveValue("fox");
 
   await page.getByTestId("player-role").selectOption("predator");
-  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  // Role switching carries the previously selected AI species into the player
+  // slot when that species is valid for the new role; fox is now a prairie predator.
+  await expect(page.getByTestId("player-species")).toHaveValue("fox");
   await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
   await page.getByTestId("player-species").selectOption("fox");
 
@@ -236,7 +238,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
-  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon", "Fox"]);
 
   await page.reload();
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
@@ -251,14 +253,14 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByTestId("start-button")).toHaveText("Iniciar piloto");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Conejo"]);
-  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Halcón"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Halcón", "Zorro"]);
 
   await page.getByTestId("language").selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByTestId("start-button")).toHaveText("ابدأ التجربة");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["أرنب"]);
-  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["صقر"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["صقر", "الثعلب"]);
 });
 
 test("the HUD reports when the AI detects the player", async ({ page }) => {
@@ -488,7 +490,7 @@ test("the prairie biome selects its species, builds its scene and persists", asy
   await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
   await expect(page.getByTestId("ai-species")).toHaveValue("falcon");
   await expect(page.getByTestId("player-species").locator("option")).toHaveCount(1);
-  await expect(page.getByTestId("ai-species").locator("option")).toHaveCount(1);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveCount(2);
   await expect(page.getByTestId("ambience")).toBeDisabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-biome", "prairie");
 
