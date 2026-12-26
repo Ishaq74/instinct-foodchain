@@ -231,6 +231,8 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
   expect(menuComposition.playerShadow).toBe("none");
 
   await expect(page.getByTestId("role-choice-prey")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#player-side-title")).toHaveText("PROIES");
+  await expect(page.locator("#ai-side-title")).toHaveText("PRÉDATEURS");
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "gazelle");
   await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "lioness");
   await expect(page.getByTestId("ai-animal-stat-speed")).toHaveAttribute("data-rating", /^[1-5]$/);
@@ -240,6 +242,8 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
 
   await page.getByTestId("switch-camp-button").click();
   await expect(page.getByTestId("role-choice-predator")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#player-side-title")).toHaveText("PRÉDATEURS");
+  await expect(page.locator("#ai-side-title")).toHaveText("PROIES");
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "lioness");
   await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "gazelle");
 
