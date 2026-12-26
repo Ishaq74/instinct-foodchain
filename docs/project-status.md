@@ -83,3 +83,8 @@ Le contrat `PilotScenario` est partagé par `savannaPilotScenario`, `prairiePilo
 ## Prévisualisation 3D du menu
 
 Le menu du pilote affiche maintenant les deux modèles 3D sélectionnés, sur l'environnement du biome actif. Le changement de rôle, d'espèce ou de biome reconstruit uniquement le modèle concerné ; les ressources du modèle remplacé sont libérées. Le retour au menu après une partie réinitialise la caméra et réutilise les modèles de prévisualisation. Le démarrage remplace proprement ces modèles par ceux de la partie. Le test navigateur vérifie les espèces affichées dans la scène et la transition vers une partie. Cette prévisualisation est une première parité fonctionnelle ; le cadrage et la composition restent à comparer au prototype.
+
+
+## Fiche des caractéristiques animales
+
+Le menu du pilote affiche la fiche de l'espèce contrôlée par le joueur : description historique localisée et notes de vitesse, d'endurance et de perception. Les notes reprennent les formules du prototype (`sprintSpeed / 4.2`, `40 / staminaDrain`, `visionRange / 18`), arrondies puis bornées de 1 à 5. Les valeurs proviennent exclusivement du catalogue Core ; les libellés et descriptions restent dans la présentation Client. Le test navigateur couvre les changements d'espèce, de rôle, de biome et de langue.
