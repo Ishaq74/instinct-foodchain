@@ -54,14 +54,14 @@ describe("createSavannaDecor", () => {
 
     material.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
 
-    expect(shader.uniforms["uWindTime"]).toBe(windTime);
-    expect(shader.vertexShader).toContain("uniform float uWindTime;");
+    expect(shader.uniforms["uBiomeWindTime"]).toBe(windTime);
+    expect(shader.vertexShader).toContain("uniform float uBiomeWindTime;");
     expect(shader.vertexShader).toContain("instanceMatrix[3][0] * 0.3");
     expect(shader.vertexShader).toContain("instanceMatrix[3][2] * 0.2");
-    expect(shader.vertexShader).toContain("* position.y * position.y");
+    expect(shader.vertexShader).toContain("* windHeight * windHeight");
 
     windTime.value = 2.5;
-    expect(shader.uniforms["uWindTime"].value).toBe(2.5);
+    expect(shader.uniforms["uBiomeWindTime"].value).toBe(2.5);
 
     decor.traverse((object) => {
       if (object instanceof THREE.Mesh) {
