@@ -43,6 +43,7 @@ export interface DesertPresentation {
     readonly color: number;
   };
   readonly atmosphere: BiomeAtmosphereConfig;
+  readonly wind: { readonly amplitude: number };
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -75,6 +76,7 @@ export const desertPresentation = {
   rocks: { count: 170, color: 0x987653 },
   scrub: { count: 260, colors: [0x788047, 0x59683c, 0x9a8b4e] },
   cacti: { count: 32, color: 0x527348 },
+  wind: { amplitude: 0.035 },
   atmosphere: {
     count: 180,
     color: 0xe9c58f,
