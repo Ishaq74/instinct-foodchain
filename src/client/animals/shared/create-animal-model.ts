@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 import type { AnimalModel } from "./animal-model";
 import { createAnimalModelBuildContext } from "./create-animal-model-context";
