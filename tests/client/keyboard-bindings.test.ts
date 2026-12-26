@@ -55,5 +55,6 @@ describe("keyboard bindings", () => {
 
     expect(bindings.forward).toEqual({ code: "KeyI", label: "I" });
     expect(bindings.left).toEqual({ code: "KeyJ", label: "J" });
+    expect(bindings.backward).toEqual({ code: "KeyS", label: "S" });
   });
 });
