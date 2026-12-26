@@ -416,6 +416,37 @@ test("touch joystick moves the selected prey on a coarse-pointer device", async 
     await expect(page.getByTestId("touch-view")).toBeVisible();
 
     const status = page.getByTestId("pilot-status");
+
+    await page.getByTestId("touch-action").tap();
+    await expect.poll(
+      async () => page.getByTestId("stamina-meter").evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.width),
+      ),
+    ).toBeLessThan(90);
+    const staminaAfterDodge = Number.parseFloat(
+      await page.getByTestId("stamina-meter").evaluate((element) =>
+        (element as HTMLElement).style.width,
+      ),
+    );
+    expect(staminaAfterDodge).toBeGreaterThan(84);
+
+    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
+      pointerId: 73,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect(page.getByTestId("pilot-message")).toHaveText(
+      "Votre cri révèle votre position au prédateur.",
+    );
+
+    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
+      pointerId: 74,
+      pointerType: "touch",
+      isPrimary: true,
+    });
+    await expect.poll(
+      () => status.getAttribute("data-flair-active"),
+    ).toBe("true");
     await expect.poll(
       async () => readRefugeDistance(await status.innerText()),
       { timeout: 3_000 },
@@ -476,36 +507,7 @@ test("touch joystick moves the selected prey on a coarse-pointer device", async 
       }, pointerId);
     }
 
-    await page.getByTestId("touch-action").tap();
-    await expect.poll(
-      async () => page.getByTestId("stamina-meter").evaluate((element) =>
-        Number.parseFloat((element as HTMLElement).style.width),
-      ),
-    ).toBeLessThan(90);
-    const staminaAfterDodge = Number.parseFloat(
-      await page.getByTestId("stamina-meter").evaluate((element) =>
-        (element as HTMLElement).style.width,
-      ),
-    );
-    expect(staminaAfterDodge).toBeGreaterThan(84);
 
-    await page.getByTestId("touch-cry").dispatchEvent("pointerdown", {
-      pointerId: 73,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre cri révèle votre position au prédateur.",
-    );
-
-    await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
-      pointerId: 74,
-      pointerType: "touch",
-      isPrimary: true,
-    });
-    await expect.poll(
-      () => status.getAttribute("data-flair-active"),
-    ).toBe("true");
 
     expect(browserErrors).toEqual([]);
   } finally {
