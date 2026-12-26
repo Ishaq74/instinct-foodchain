@@ -232,7 +232,6 @@ test("pause options reuse live settings, keep the match paused and return safely
   const status = page.getByTestId("pilot-status");
   await expect(pausePanel).toBeVisible();
   await expect(page.getByTestId("pause-menu-view")).toBeVisible();
-  const pausedStatus = await status.textContent();
   await page.getByTestId("pause-options-button").click();
   await expect(page.getByTestId("pause-options-view")).toBeVisible();
   await expect(settings).toBeVisible();
@@ -240,6 +239,7 @@ test("pause options reuse live settings, keep the match paused and return safely
   await page.getByTestId("language").selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByTestId("pause-options-back-button")).toHaveText("Back to pause");
+  const pausedStatus = await status.textContent();
   await page.getByTestId("audio-volume").evaluate((el: HTMLInputElement) => { el.value = "42"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.getByTestId("exposure").evaluate((el: HTMLInputElement) => { el.value = "1.4"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.getByTestId("key-binding-forward").click();
