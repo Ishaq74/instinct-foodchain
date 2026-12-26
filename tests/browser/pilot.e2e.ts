@@ -392,7 +392,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   expect(browserErrors).toEqual([]);
 });
 
-test("touch joystick moves the gazelle on a coarse-pointer device", async ({ browser }) => {
+test("touch joystick moves the selected prey on a coarse-pointer device", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -404,6 +404,9 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
   try {
     await page.goto("/pilot.html");
+    // Zebra survives longer than the default gazelle, keeping the touch
+    // controls available while this test exercises several interactions.
+    await page.getByTestId("player-species").selectOption("zebra");
     await startPilotMatch(page);
     await expect(page.getByTestId("touch-controls")).toBeVisible();
     await expect(page.getByTestId("touch-run")).toBeVisible();
