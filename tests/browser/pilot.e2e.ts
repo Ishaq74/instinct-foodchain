@@ -32,9 +32,12 @@ async function centerPilotSpawnRandomness(page: Page): Promise<void> {
       value: (array: Uint32Array) => {
         const callIndex = randomCallCount++;
         let value = 0.5;
-        if (callIndex >= 3) {
-          const zoneIndex = Math.floor((callIndex - 3) / 3);
-          const coordinateIndex = (callIndex - 3) % 3;
+        if (callIndex === 3) {
+          const biome = (document.getElementById("biome") as HTMLSelectElement).value;
+          value = (biome === "prairie" ? Math.PI / 3 : Math.PI / 2) / 7;
+        } else if (callIndex >= 4) {
+          const zoneIndex = Math.floor((callIndex - 4) / 3);
+          const coordinateIndex = (callIndex - 4) % 3;
           if (coordinateIndex === 0) value = (zoneIndex + 0.5) / 30;
           if (coordinateIndex === 1) value = ((zoneIndex * 11 + 3) % 30 + 0.5) / 30;
         }
