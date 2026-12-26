@@ -683,7 +683,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
   }
 });
 
-test("camera field of view widens while sprinting and returns when slowing down", async ({ page }) => {
+test("camera widens, bobs and shakes while sprinting, then settles when slowing down", async ({ page }) => {
   await page.goto("/pilot.html");
 
   // Keep the AI from ending the test by selecting a player-controlled predator.
@@ -706,6 +706,14 @@ test("camera field of view widens while sprinting and returns when slowing down"
       async () => Number(await canvas.getAttribute("data-camera-fov")),
       { timeout: 5_000 },
     ).toBeGreaterThan(75);
+    await expect.poll(
+      async () => Math.abs(Number(await canvas.getAttribute("data-camera-bob"))),
+      { timeout: 5_000 },
+    ).toBeGreaterThan(0.001);
+    await expect.poll(
+      async () => Math.abs(Number(await canvas.getAttribute("data-camera-shake"))),
+      { timeout: 5_000 },
+    ).toBeGreaterThan(0.005);
   } finally {
     await page.keyboard.up("ShiftLeft");
     await page.keyboard.up("ArrowUp");
@@ -715,6 +723,14 @@ test("camera field of view widens while sprinting and returns when slowing down"
     async () => Number(await canvas.getAttribute("data-camera-fov")),
     { timeout: 5_000 },
   ).toBeLessThan(80);
+  await expect.poll(
+    async () => Number(await canvas.getAttribute("data-camera-bob")),
+    { timeout: 5_000 },
+  ).toBe(0);
+  await expect.poll(
+    async () => Math.abs(Number(await canvas.getAttribute("data-camera-shake"))),
+    { timeout: 5_000 },
+  ).toBeLessThan(0.005);
 });
 
 test("V toggles first-person and third-person camera views", async ({ page }) => {
