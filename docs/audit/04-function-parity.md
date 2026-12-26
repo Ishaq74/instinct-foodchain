@@ -113,7 +113,7 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 ## 4. Écarts produit et Client encore ouverts
 
 1. **Sélection et configuration :** le menu permet de choisir les quatre biomes, le camp du joueur (proie ou prédateur) et les espèces compatibles ; l'IA prend le rôle opposé. Le biome, le rôle du joueur et les deux espèces sélectionnées sont persistés puis restaurés après validation par le catalogue Core et les options du biome ; l'ambiance jour/crépuscule/nuit n'est active qu'en savane. Difficulté IA, sensibilité caméra, volume et réglages graphiques restent migrés avec persistance.
-2. **Scénario initial :** `savanna-pilot.ts`, `prairie-pilot.ts`, `forest-pilot.ts` et `desert-pilot.ts` implémentent le contrat partagé `PilotScenario` avec des données déterministes de départ (positions, refuge, vent, zones). `createPilotMatch()` transforme ces données en état Core ; le rendu lit les coordonnées de refuge et les zones nécessaires à la scène. Le prototype choisit des positions et un refuge avec hasard : cette génération n'est pas encore migrée.
+2. **Scénario initial :** `savanna-pilot.ts`, `prairie-pilot.ts`, `forest-pilot.ts` et `desert-pilot.ts` implémentent le contrat partagé `PilotScenario`. Au lancement d'un match, `randomizePilotScenarioSpawns()` applique deux tirages indépendants aux coordonnées X des animaux dans l'intervalle historique [-15, 15], sans muter le scénario partagé ni consommer le hasard de l'IA. Les coordonnées Z, le vent et les zones restent propres au biome. Le refuge reste actuellement déterministe : son placement visuel doit être raccordé avant de migrer son tirage historique [-30, 30].
 3. **Données visuelles :** chaque biome possède une configuration de présentation et un constructeur de scène dédié. La savane dispose de son sol texturé, de son ciel shader, de ses zones de camouflage, de son refuge et de lots décoratifs instanciés. Prairie, forêt et désert possèdent également leurs sols, ciels, décors, zones de camouflage et refuges spécifiques. Le désert utilise un générateur pseudo-aléatoire local pour son décor, isolé du hasard de simulation. Le détail des couches et animations encore différentes du prototype reste à comparer.
 4. **Espèces et représentation :** les treize espèces jouables des quatre biomes sont transmises à la simulation et utilisent leurs modèles dédiés. Le renard est reconstruit mais non jouable.
 5. **Biomes :** les quatre biomes sont raccordés au menu et au cycle de partie. Chaque biome lance ses espèces et son scénario propres ; les tests navigateur couvrent sélection, persistance, scène, espèces, démarrage du match et absence d'erreurs navigateur.
@@ -157,6 +157,10 @@ Le Core de simulation de base est suffisamment structuré et déjà utilisé par
 ### Retour de détection dans le HUD
 
 Le HUD du pilote appelle `canDetect()` avec la définition et la position de l'IA, la position/vitesse du joueur, le vent et les zones de camouflage. Il affiche l'avertissement localisé « vous êtes repéré » lorsque l'IA détecte actuellement le joueur. Cela reproduit l'indicateur du prototype, sans confondre la mémoire de poursuite `knownTarget` de l'IA avec une détection dans la frame courante. Le test E2E vérifie le cas initial de la savane où le joueur est dans le champ de vision de la lionne.
+
+### Variation des positions de départ
+
+Le lancement d'un match crée une copie du scénario du biome et tire séparément les coordonnées X de la proie et du prédateur dans [-15, 15], comme le prototype historique. Le générateur est injecté dans la fonction pure pour rendre les tests reproductibles. Le scénario source, les coordonnées Z, le vent, les zones de camouflage et le refuge ne sont pas modifiés. Le refuge reste une différence connue : sa position X historique aléatoire [-30, 30] n'est pas encore migrée, car le repère visuel de refuge doit suivre la position logique.
 
 ### Configuration de sélection persistée
 
