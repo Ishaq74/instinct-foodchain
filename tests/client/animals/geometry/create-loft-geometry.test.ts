@@ -38,8 +38,8 @@ describe("createLoftGeometry", () => {
 
     expect(geometry.boundingBox?.min.z).toBe(-1);
     expect(geometry.boundingBox?.max.z).toBe(1);
-    expect(geometry.boundingBox?.max.x).toBeLessThanOrEqual(0.2);
-    expect(geometry.boundingBox?.max.y).toBeLessThanOrEqual(0.15);
+    expect(geometry.boundingBox?.max.x).toBeCloseTo(0.2, 6);
+    expect(geometry.boundingBox?.max.y).toBeCloseTo(0.15, 6);
 
     geometry.dispose();
   });
