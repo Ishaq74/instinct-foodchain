@@ -77,4 +77,4 @@ Le développeur a ensuite confirmé que les lots de localisation, remappage clav
 3. Comparer les parcours complets prototype/pilote.
 4. Décider seulement après cette validation du futur point d'entrée principal et du devenir de `pilot.html`.
 
-Le contrat `PilotScenario` et les données de `savannaPilotScenario` sont définis dans `src/client/scenarios/savanna-pilot.ts`. Ils ne contiennent ni objets Three.js ni état Core mutable. `createPilotMatch()` construit l'état Core à partir de ces données ; le rendu réutilise uniquement les coordonnées de refuge et de zones utiles à sa scène. La configuration reste déterministe. Aucun nouveau paquet n'est ajouté.
+Le contrat `PilotScenario` est partagé par `savannaPilotScenario` et `prairiePilotScenario`, dans leurs modules de scénario respectifs. Ces données ne contiennent ni objets Three.js ni état Core mutable. `createPilotMatch()` construit l'état Core à partir du scénario du biome choisi ; le rendu utilise les coordonnées de refuge et de zones utiles à la scène. Les deux configurations sont déterministes. Aucun nouveau paquet n'est ajouté.
