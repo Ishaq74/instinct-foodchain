@@ -3,6 +3,7 @@ import { createPilotMatch } from "@/client/create-pilot-match";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
+import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
@@ -52,6 +53,21 @@ describe("createPilotMatch", () => {
     expect(match.player).toMatchObject({ x: 0, z: 0 });
     expect(match.ai).toMatchObject({ x: 0, z: -25 });
     expect(match.refuge).toBe(forestPilotScenario.refuge);
+  });
+
+  it("creates a desert match with jerboa prey and fennec predator definitions", () => {
+    const match = createPilotMatch(
+      { playerSpeciesId: "jerboa", aiSpeciesId: "fennec" },
+      desertPilotScenario,
+    );
+
+    expect(match.playerDefinition.id).toBe("jerboa");
+    expect(match.aiDefinition.id).toBe("fennec");
+    expect(match.playerDefinition.biome).toBe("desert");
+    expect(match.aiDefinition.biome).toBe("desert");
+    expect(match.player).toMatchObject({ x: 0, z: 0 });
+    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.refuge).toBe(desertPilotScenario.refuge);
   });
 
   it("scales only the AI movement speeds according to the selected difficulty", () => {
