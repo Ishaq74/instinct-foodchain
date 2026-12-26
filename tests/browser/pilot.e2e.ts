@@ -561,7 +561,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       isPrimary: true,
     });
     await expect(page.getByTestId("pilot-message")).toHaveText(
-      "Votre cri révèle votre position au prédateur.",
+      "Votre cri révèle votre position à votre adversaire.",
     );
 
     await page.getByTestId("touch-flair").dispatchEvent("pointerdown", {
