@@ -53,7 +53,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `cry()` | `core/game/apply-cry.ts`, `client/effects/create-flair-trail.ts`, `client/audio/create-match-audio.ts` | Équivalent logique et présentation partielle | Cooldown, mémoire adverse, flair et gel de la lionne dans le Core ; le Client anime 14 particules et joue le son synthétisé du cri. |
 | `move()` | `advance-animal-movement.ts` et sous-modules | Équivalent simulation | Déplacement, dash, altitude, limites, endurance et pénalité. Mesh, phase d'animation et sons sont volontairement exclus du Core. |
 | `think()` | `decide-animal-behavior.ts`, `advance-animal-ai-frame.ts` | Équivalent logique | Décision, mémoire, poursuite/fuite, opportunités et ordre conditionnel des tirages. |
-| `update()` | `advance-match-frame.ts`, Application, `pilot.ts`, `client/audio/create-match-audio.ts` | Partiel | Simulation branchée ; flair directionnel et audio de proximité/course/ambiance migrés. Les secousses de caméra, le HUD historique et d'autres effets de présentation restent différents. |
+| `update()` | `advance-match-frame.ts`, Application, `pilot.ts`, `client/audio/create-match-audio.ts` | Partiel | Simulation branchée ; flair directionnel et audio de proximité/course/ambiance migrés. Le HUD signale maintenant aussi, via `canDetect()`, si l'IA détecte actuellement le joueur, comme l'indicateur historique `senses(o, me)`. Les secousses de caméra et d'autres effets de présentation restent différents. |
 | conditions de fin dans `update()` | `evaluate-victory.ts` | Équivalent | Quatre conditions et priorité historique. |
 | progression des timers | `advance-match-timers.ts` | Équivalent | Temps, faim et flair. |
 | `start()` | `create-match-state.ts`, `create-pilot-match.ts`, `startMatch()` | Partiel | État Core et cycle de vie présents ; le scénario savane, prairie, forêt ou désert est injecté selon le biome choisi. Les scénarios restent déterministes et ne reproduisent pas encore la génération aléatoire historique. |
@@ -153,6 +153,10 @@ Le Core de simulation de base est suffisamment structuré et déjà utilisé par
 
 `index.html` reste la référence historique. `pilot.html` reste le point d'entrée expérimental. Aucun des deux ne doit être renommé ou supprimé à ce stade.
 
+
+### Retour de détection dans le HUD
+
+Le HUD du pilote appelle `canDetect()` avec la définition et la position de l'IA, la position/vitesse du joueur, le vent et les zones de camouflage. Il affiche l'avertissement localisé « vous êtes repéré » lorsque l'IA détecte actuellement le joueur. Cela reproduit l'indicateur du prototype, sans confondre la mémoire de poursuite `knownTarget` de l'IA avec une détection dans la frame courante. Le test E2E vérifie le cas initial de la savane où le joueur est dans le champ de vision de la lionne.
 
 ### Configuration de sélection persistée
 
