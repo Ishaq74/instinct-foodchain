@@ -133,7 +133,7 @@ const renderQualityOutput = requiredElement<HTMLElement>("render-quality");
 const renderQualitySelect = requiredElement<HTMLSelectElement>("render-quality-mode");
 const languageSelect = requiredElement<HTMLSelectElement>("language");
 const keyboardBindingsList = requiredElement<HTMLElement>("keyboard-bindings");
-const resetKeyboardBindingsButton = requiredElement<HTMLButtonElement>("reset-keyboard-bindings");
+const resetPreferencesButton = requiredElement<HTMLButtonElement>("reset-preferences");
 const playerSpeciesLabel = requiredElement<HTMLElement>("player-species-label");
 const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
@@ -1954,13 +1954,19 @@ keyboardBindingsList.addEventListener("click", (event: MouseEvent) => {
   }
 });
 
-resetKeyboardBindingsButton.addEventListener("click", () => {
+resetPreferencesButton.addEventListener("click", () => {
   keyboardBindings = createDefaultKeyboardBindings();
   pendingKeyboardAction = null;
   saveKeyboardBindings();
   rebuildKeyboardInput();
   renderKeyboardBindings();
   updateKeyboardHelp();
+
+  // Match the prototype reset scope without changing language or graphics modes.
+  applyAudioVolume(1);
+  applyCameraSensitivity(1);
+  applyDifficulty("normal");
+  applyExposure(1.15);
 });
 
 biomeChoices.addEventListener("click", (event: MouseEvent) => {
