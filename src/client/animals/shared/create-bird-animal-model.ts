@@ -18,13 +18,21 @@ export function buildBirdAnimalModel(
   const birdCoat = birdPresentation.coat;
   const birdBelly = birdPresentation.belly;
   const birdScale = birdPresentation.scale;
+  const headAccentStartZ = birdPresentation.headAccentStartZ ?? 0.35;
   const body = createLoftGeometry(
     [
       [-0.62, 0, 0.01], [-0.4, 0, 0.09, 0.07], [0, 0, 0.2, 0.21],
       [0.28, 0.05, 0.17, 0.18], [0.44, 0.1, 0.11], [0.55, 0.11, 0.11],
       [0.66, 0.09, 0.05], [0.7, 0.08, 0.01],
     ],
-    (x, y, z, normalY) => shade(normalY < -0.2 && z < 0.4 ? birdBelly : birdPresentation.headAccent && z > (birdPresentation.headAccentStartZ ?? 0.35) ? birdPresentation.headAccent : birdCoat, x, y, z),
+    (x, y, z, normalY) => {
+      const color = normalY < -0.2 && z < 0.4
+        ? birdBelly
+        : birdPresentation.headAccent && z > headAccentStartZ
+          ? birdPresentation.headAccent
+          : birdCoat;
+      return shade(color, x, y, z);
+    },
   );
   addMesh(group, "animal-body", body, coat);
 
@@ -78,5 +86,5 @@ export function buildBirdAnimalModel(
     wingPivots.push({ pivot: wing, direction: side });
   }
   group.scale.setScalar(birdScale);
-  
+
 }
