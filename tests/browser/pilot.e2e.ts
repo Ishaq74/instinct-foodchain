@@ -68,15 +68,26 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await page.reload();
   await expect(page.getByTestId("language")).toHaveValue("en");
   await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+  await page.getByTestId("biome").selectOption("prairie");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon"]);
+
+  await page.reload();
+  await expect(page.getByTestId("biome")).toHaveValue("prairie");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
 
   await page.getByTestId("language").selectOption("es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByTestId("start-button")).toHaveText("Iniciar piloto");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Conejo"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Halcón"]);
 
   await page.getByTestId("language").selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByTestId("start-button")).toHaveText("ابدأ التجربة");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveText(["أرنب"]);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["صقر"]);
 });
 
 test("keyboard bindings can be changed, persisted and used in a match", async ({ page }) => {
