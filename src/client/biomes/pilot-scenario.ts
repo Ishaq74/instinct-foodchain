@@ -13,6 +13,8 @@ export interface PilotScenario {
   readonly refuge: Readonly<{ x: number; z: number }>;
   readonly windAngle: number;
   readonly concealmentZones: readonly ConcealmentZone[];
+  /** Generate the prototype's 30 random cover patches for this biome on match setup. */
+  readonly randomizeConcealmentZones?: boolean;
 }
 
 function randomScenarioValue(): number {
@@ -22,15 +24,15 @@ function randomScenarioValue(): number {
 }
 
 /**
- * Reproduces the prototype's independent horizontal animal spawns and refuge placement.
- * Web Crypto keeps presentation randomness separate from the AI's Math.random stream.
+ * Reproduces the prototype's independent animal spawns, refuge and 30 cover patches.
+ * Web Crypto keeps scenario generation separate from the AI's Math.random stream.
  * The source scenario and all biome-specific Z coordinates remain unchanged.
  */
 export function randomizePilotScenario(
   scenario: PilotScenario,
   random: () => number = randomScenarioValue,
 ): PilotScenario {
-  const randomX = (minimum: number, maximum: number): number => {
+  const randomBetween = (minimum: number, maximum: number): number => {
     const value = random();
     if (!Number.isFinite(value) || value < 0 || value >= 1) {
       throw new RangeError("The scenario random source must return a value in [0, 1).");
@@ -40,8 +42,16 @@ export function randomizePilotScenario(
 
   return {
     ...scenario,
-    playerSpawn: { ...scenario.playerSpawn, x: randomX(-15, 15) },
-    aiSpawn: { ...scenario.aiSpawn, x: randomX(-15, 15) },
-    refuge: { ...scenario.refuge, x: randomX(-30, 30) },
+    playerSpawn: { ...scenario.playerSpawn, x: randomBetween(-15, 15) },
+    aiSpawn: { ...scenario.aiSpawn, x: randomBetween(-15, 15) },
+    refuge: { ...scenario.refuge, x: randomBetween(-30, 30) },
+    randomizeConcealmentZones: false,
+    concealmentZones: scenario.randomizeConcealmentZones
+      ? Array.from({ length: 30 }, () => ({
+          x: randomBetween(-80, 80),
+          z: randomBetween(-80, 80),
+          radius: randomBetween(5, 11),
+        }))
+      : scenario.concealmentZones,
   };
 }
