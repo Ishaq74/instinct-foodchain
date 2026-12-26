@@ -7,14 +7,6 @@ import { createLoftGeometry } from "./geometry/create-loft-geometry";
 import type { AnimalModel } from "./animal-model";
 import type { QuadrupedShape } from "./animal-shape";
 import type { AnimalHeadDetailsBuilder } from "./animal-head-details-context";
-import { createLionessHeadDetails } from "../lioness/create-head-details";
-import { createCheetahHeadDetails } from "../cheetah/create-head-details";
-import { createGazelleHeadDetails } from "../gazelle/create-head-details";
-import { createDeerHeadDetails } from "../deer/create-head-details";
-import { createFoxHeadDetails } from "../fox/create-head-details";
-import { createWolfHeadDetails } from "../wolf/create-head-details";
-import { createLynxHeadDetails } from "../lynx/create-head-details";
-import { createFennecHeadDetails } from "../fennec/create-head-details";
 import { falconPresentation } from "../falcon/model";
 import { goldenEaglePresentation } from "../golden-eagle/model";
 
@@ -25,7 +17,10 @@ function shade(hex: string, x: number, y: number, z: number): THREE.Color {
   );
 }
 
-export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
+export function createSharedAnimalModel(
+  speciesId: AnimalSpeciesId,
+  buildHeadDetails?: AnimalHeadDetailsBuilder,
+): AnimalModel {
   if (
     speciesId !== "falcon" &&
     speciesId !== "golden-eagle" &&
@@ -262,17 +257,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
         shape.headRadius * 0.05, shape.headRadius * 0.19);
     }
 
-    const headDetailsBuilders: Partial<Record<AnimalSpeciesId, AnimalHeadDetailsBuilder>> = {
-      lioness: createLionessHeadDetails,
-      cheetah: createCheetahHeadDetails,
-      gazelle: createGazelleHeadDetails,
-      deer: createDeerHeadDetails,
-      fox: createFoxHeadDetails,
-      wolf: createWolfHeadDetails,
-      lynx: createLynxHeadDetails,
-      fennec: createFennecHeadDetails,
-    };
-    headDetailsBuilders[speciesId]?.(head, {
+    buildHeadDetails?.(head, {
       shape,
       dark,
       pale,
