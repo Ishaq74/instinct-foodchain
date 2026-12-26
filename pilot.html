@@ -144,8 +144,11 @@
         .menu-footer { padding-top:8px; }
       }
       @media (max-width:390px) {
-        .menu-brand h1 { font-size:40px; }
-        .menu-header button { max-width:108px; white-space:nowrap; }
+        .menu-header { justify-content:space-between; gap:8px; }
+        .menu-brand { min-width:0; text-align:left; }
+        .menu-brand h1 { font-size:clamp(34px,10vw,40px); }
+        .menu-brand p { font-size:9px; letter-spacing:.12em; }
+        .menu-header button { position:static; top:auto; right:auto; max-width:108px; padding:6px 8px; white-space:nowrap; }
         .side-heading p { font-size:9px; }
         #start-button { min-width:100%; }
       }
