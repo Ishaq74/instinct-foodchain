@@ -46,6 +46,7 @@ export function createSharedAnimalModel(
   const headPivots: THREE.Group[] = [];
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
+  const quadrupedShape = config.quadrupedShape;
   let animationPhase = 0;
   let animationTime = 0;
 
@@ -189,7 +190,7 @@ export function createSharedAnimalModel(
     }
     group.scale.setScalar(birdScale);
   } else {
-    const shape = config.quadrupedShape!;
+    const shape = quadrupedShape!;
     const isHopper = shape.locomotion === "bound";
     const coatColor = shape.coat;
     const bellyColor = shape.belly;
@@ -409,7 +410,7 @@ export function createSharedAnimalModel(
     updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
       animationTime += deltaSeconds;
       animationPhase += Math.max(0, speed) * deltaSeconds *
-        (shape.locomotion === "bound" ? (shape.gaitMultiplier ?? 2.5) : 1.4);
+        (quadrupedShape?.locomotion === "bound" ? (quadrupedShape.gaitMultiplier ?? 2.5) : 1.4);
       const gait = Math.min(0.8, Math.max(0, speed) / 10);
       for (const { pivot, direction } of legPivots) {
         pivot.rotation.x = Math.sin(animationPhase * 2) * direction * gait;
@@ -420,8 +421,8 @@ export function createSharedAnimalModel(
           : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
       }
       group.position.y = groundHeight +
-        (shape.locomotion === "bound" && speed > 1
-          ? Math.abs(Math.sin(animationPhase)) * (shape.hopHeight ?? 0.35)
+        (quadrupedShape?.locomotion === "bound" && speed > 1
+          ? Math.abs(Math.sin(animationPhase)) * (quadrupedShape.hopHeight ?? 0.35)
           : 0);
     },
     dispose() {
