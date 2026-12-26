@@ -20,9 +20,15 @@ function getVisualSnapshot(scene: THREE.Scene): unknown[] {
   scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
 
-    const geometryAttributes = Object.entries(object.geometry.attributes)
-      .sort(([first], [second]) => first.localeCompare(second))
-      .map(([name, attribute]) => [name, Array.from(attribute.array)]);
+    const geometryAttributes = Object.keys(object.geometry.attributes)
+      .sort()
+      .map((name) => {
+        const attribute = object.geometry.getAttribute(name);
+        const values = attribute instanceof THREE.InterleavedBufferAttribute
+          ? attribute.data.array
+          : attribute.array;
+        return [name, Array.from(values)];
+      });
 
     const materials = (Array.isArray(object.material)
       ? object.material
