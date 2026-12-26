@@ -685,6 +685,11 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
 test("camera field of view widens while sprinting and returns when slowing down", async ({ page }) => {
   await page.goto("/pilot.html");
+
+  // Keep the AI from ending the test by selecting a player-controlled predator.
+  // The prey AI cannot capture the player, so this test isolates camera behavior.
+  await page.getByTestId("player-role").selectOption("predator");
+  await page.getByTestId("player-species").selectOption("cheetah");
   await startPilotMatch(page);
 
   const canvas = page.locator("canvas");
@@ -693,8 +698,8 @@ test("camera field of view widens while sprinting and returns when slowing down"
     { timeout: 5_000 },
   ).toBeGreaterThan(71);
 
-  await page.keyboard.down("w");
-  // Use the physical code handled by the input adapter instead of a layout-dependent alias.
+  // ArrowUp and ShiftLeft are physical codes handled by the input adapter.
+  await page.keyboard.down("ArrowUp");
   await page.keyboard.down("ShiftLeft");
   try {
     await expect.poll(
@@ -703,7 +708,7 @@ test("camera field of view widens while sprinting and returns when slowing down"
     ).toBeGreaterThan(75);
   } finally {
     await page.keyboard.up("ShiftLeft");
-    await page.keyboard.up("w");
+    await page.keyboard.up("ArrowUp");
   }
 
   await expect.poll(
