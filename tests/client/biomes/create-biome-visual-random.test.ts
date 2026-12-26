@@ -34,7 +34,6 @@ describe("createBiomeVisualRandom", () => {
       expect(value).toBeLessThan(1);
     }
   });
-});
 
   it("does not consume gameplay Math.random while building any biome", () => {
     const randomSpy = vi.spyOn(Math, "random");
@@ -62,3 +61,4 @@ describe("createBiomeVisualRandom", () => {
       }
     }
   });
+});
