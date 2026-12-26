@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createDesertEnvironment } from "@/client/biomes/create-desert-environment";
 import { desertPresentation } from "@/client/biomes/desert-presentation";
 import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
@@ -25,6 +25,23 @@ describe("createDesertEnvironment", () => {
     const rocks = scene.getObjectByName("desert-rock-instances") as THREE.InstancedMesh;
     expect(rocks.count).toBe(desertPresentation.rocks.count);
     expect(rocks.frustumCulled).toBe(false);
+
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.geometry.dispose();
+      const materials = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
+      for (const material of materials) material.dispose();
+    });
+  });
+
+  it("uses a local visual random stream by default", () => {
+    const globalRandom = vi.spyOn(Math, "random");
+    const scene = createDesertEnvironment();
+
+    expect(globalRandom).not.toHaveBeenCalled();
+    globalRandom.mockRestore();
 
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
