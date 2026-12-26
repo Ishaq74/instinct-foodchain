@@ -202,6 +202,7 @@ function updateKeyboardHelp(): void {
 function applyLanguage(): void {
   languageSelect.value = language;
   applyDocumentLanguage(document.body, language);
+  updateSpeciesOptionsForBiome();
   showMessage(currentMessageText);
   renderKeyboardBindings();
   updateKeyboardHelp();
@@ -648,14 +649,23 @@ function selectBiome(biome: PilotBiome): void {
 }
 
 function updateSpeciesOptionsForBiome(): void {
+  const selectedPlayerSpecies = playerSpeciesSelect.value as AnimalSpeciesId;
+  const selectedAiSpecies = aiSpeciesSelect.value as AnimalSpeciesId;
   const playerSpecies = currentBiome === "prairie"
     ? ["rabbit"] as const
     : ["gazelle", "zebra"] as const;
   const predatorSpecies = currentBiome === "prairie"
     ? ["falcon"] as const
     : ["lioness", "cheetah"] as const;
+
   replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
   replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
+  if (playerSpecies.includes(selectedPlayerSpecies as (typeof playerSpecies)[number])) {
+    playerSpeciesSelect.value = selectedPlayerSpecies;
+  }
+  if (predatorSpecies.includes(selectedAiSpecies as (typeof predatorSpecies)[number])) {
+    aiSpeciesSelect.value = selectedAiSpecies;
+  }
   biomeSelect.value = currentBiome;
   ambienceSelect.disabled = currentBiome !== "savanna";
 }
