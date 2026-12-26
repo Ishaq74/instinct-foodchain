@@ -119,8 +119,8 @@ Les quatre biomes utilisent maintenant `apply-biome-wind.ts`, un unique ajout de
 Chaque biome possède maintenant son propre dossier, qui regroupe son scénario, sa présentation et ses constructeurs de scène :
 
 - `src/client/biomes/savanna/` : ambiance, décor, sol, ciel, environnement, présentation et scénario de savane.
-- `src/client/biomes/prairie/` : environnement, présentation et scénario de prairie.
-- `src/client/biomes/forest/` : environnement, présentation et scénario de forêt.
-- `src/client/biomes/desert/` : environnement, présentation et scénario de désert.
+- `src/client/biomes/prairie/` : assembleur de scène, ciel, sol, végétation, présentation et scénario de prairie.
+- `src/client/biomes/forest/` : assembleur de scène, ciel, sol, végétation (arbres, sous-bois, fougères, rochers et troncs), présentation et scénario de forêt.
+- `src/client/biomes/desert/` : assembleur de scène, ciel, sol/dunes, décor (rochers, broussailles et cactus), présentation et scénario de désert.
 
-La racine `src/client/biomes/` ne contient que les mécanismes réellement communs : `create-biome-atmosphere.ts`, `apply-biome-wind.ts` et le contrat/générateur de scénario `pilot-scenario.ts`. Les tests propres à chaque biome suivent la même organisation sous `tests/client/biomes/`; les tests atmosphère et vent restent au niveau commun.
+La racine `src/client/biomes/` ne contient que les mécanismes réellement communs : `create-biome-atmosphere.ts`, `apply-biome-wind.ts` et le contrat/générateur de scénario `pilot-scenario.ts`. Les tests propres à chaque biome suivent la même organisation sous `tests/client/biomes/{savanna,prairie,forest,desert}/`; les tests des mécanismes communs atmosphère et vent sont directement sous `tests/client/biomes/`.
