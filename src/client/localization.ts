@@ -819,6 +819,7 @@ const translationKeys = [...translationMap.keys()].sort((left,right)=>right.leng
 const escapedKeys = translationKeys.map((key)=>key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
 const translationPattern = new RegExp(escapedKeys.join("|"),"g");
 const originalText = new WeakMap<Text,string>();
+const originalAttributes = new WeakMap<Element, Map<string,string>>();
 
 export function translateText(value: string, language: PilotLanguage): string {
   if (language === "fr") return value;
@@ -842,5 +843,19 @@ export function applyDocumentLanguage(root: HTMLElement, language: PilotLanguage
     originalText.set(textNode,original);
     const translated=translateText(original,language);
     if(textNode.nodeValue!==translated) textNode.nodeValue=translated;
+  }
+  for (const element of root.querySelectorAll("[aria-label], [title]")) {
+    let attributes = originalAttributes.get(element);
+    if (!attributes) {
+      attributes = new Map<string,string>();
+      originalAttributes.set(element, attributes);
+    }
+    for (const name of ["aria-label", "title"]) {
+      const current = element.getAttribute(name);
+      if (current === null) continue;
+      const original = attributes.get(name) ?? current;
+      attributes.set(name, original);
+      element.setAttribute(name, translateText(original, language));
+    }
   }
 }
