@@ -21,6 +21,22 @@ function readRefugeDistance(statusText: string): number | null {
   return match === null ? null : Number(match[1]);
 }
 
+async function openMenuOptions(page: Page): Promise<void> {
+  const panel = page.getByTestId("menu-options-panel");
+  if (await panel.isHidden()) {
+    await page.getByTestId("menu-options-button").click();
+  }
+  await expect(panel).toBeVisible();
+}
+
+async function closeMenuOptions(page: Page): Promise<void> {
+  const panel = page.getByTestId("menu-options-panel");
+  if (await panel.isVisible()) {
+    await page.getByTestId("menu-options-done").click();
+  }
+  await expect(panel).toBeHidden();
+}
+
 async function centerPilotSpawnRandomness(page: Page): Promise<void> {
   await page.evaluate(() => {
     const cryptoObject = window.crypto as unknown as {
@@ -295,6 +311,7 @@ test("the selected animal card follows species, biome, role and language changes
   await expect(page.getByTestId("selected-animal-description")).toHaveText("Vol, vue perçante, piqué");
   await expect(page.getByTestId("animal-stat-perception")).toHaveAttribute("data-rating", "5");
 
+  await openMenuOptions(page);
   await page.getByTestId("language").selectOption("en");
   await expect(page.getByTestId("selected-animal-description")).toHaveText("Flight, sharp sight, dive");
   await expect(page.locator("#selected-animal-card .animal-stat-row")).toContainText(["Speed", "Stamina", "Senses"]);
@@ -367,17 +384,20 @@ test("developer diagnostics toggle with F2 and F3 and keep the last nine journal
 
 test("developer mode can also be enabled from the shared settings and persists", async ({ page }) => {
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("on");
   await expect(page.getByTestId("developer-overlay")).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("instinct.client.developer-mode"))).toBe("true");
   await page.reload();
   await expect(page.getByTestId("developer-overlay")).toBeVisible();
+  await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("off");
   await expect(page.getByTestId("developer-overlay")).toBeHidden();
 });
 
 test("developer diagnostics report the live animal mesh and vertex budget", async ({ page }) => {
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("on");
 
   const metrics = page.getByTestId("developer-metrics");
@@ -426,6 +446,7 @@ test("the danger vignette stays neutral for prey when the predator is beyond 30 
 
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
 
   await page.getByTestId("language").selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -436,6 +457,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await page.reload();
   await expect(page.getByTestId("language")).toHaveValue("en");
   await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+  await openMenuOptions(page);
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon", "Fox"]);
@@ -508,6 +530,7 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
   await page.getByTestId("key-binding-forward").click();
   await page.keyboard.press("i");
   await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
@@ -517,7 +540,9 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   })).toEqual({ code: "KeyI", label: "I" });
 
   await page.reload();
+  await openMenuOptions(page);
   await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
+  await closeMenuOptions(page);
   await startPilotMatch(page);
 
   const status = page.getByTestId("pilot-status");
@@ -556,6 +581,7 @@ test("render quality imports the prototype's saved quality mode", async ({ page 
 
 test("render quality can be set manually and persists after reload", async ({ page }) => {
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
 
   const quality = page.getByTestId("render-quality-mode");
   await quality.selectOption("low");
@@ -570,6 +596,7 @@ test("render quality can be set manually and persists after reload", async ({ pa
   )).toBe("low");
 
   await page.reload();
+  await openMenuOptions(page);
   await expect(quality).toHaveValue("low");
   await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "low");
 
@@ -618,6 +645,7 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
   const browserErrors = collectBrowserErrors(page);
 
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
   await page.getByTestId("camera-sensitivity").evaluate((element: HTMLInputElement) => {
     element.value = "1.5";
     element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -630,6 +658,7 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
   }))).toEqual({ sensitivity: "1.5", difficulty: "hard" });
 
   await page.reload();
+  await openMenuOptions(page);
   await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1.5");
   await expect(page.getByTestId("difficulty")).toHaveValue("hard");
   await expect(page.locator("#camera-sensitivity-value")).toHaveText("150 %");
@@ -638,6 +667,7 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
 
 test("graphics settings persist and restore after reload", async ({ page }) => {
   await page.goto("/pilot.html");
+  await openMenuOptions(page);
   await page.getByTestId("ambience").selectOption("night");
   await page.getByTestId("exposure").evaluate((element: HTMLInputElement) => {
     element.value = "1.5";
@@ -650,6 +680,7 @@ test("graphics settings persist and restore after reload", async ({ page }) => {
     shadows: localStorage.getItem("instinct.client.graphics.shadows"),
   }))).toEqual({ ambience: "night", exposure: "1.5", shadows: "off" });
   await page.reload();
+  await openMenuOptions(page);
   await expect(page.getByTestId("ambience")).toHaveValue("night");
   await expect(page.getByTestId("exposure")).toHaveValue("1.5");
   await expect(page.locator("#exposure-value")).toHaveText("150 %");
@@ -901,7 +932,9 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 
   try {
     await page.goto("/pilot.html");
+    await openMenuOptions(page);
     await page.getByTestId("difficulty").selectOption("easy");
+    await closeMenuOptions(page);
     await startPilotMatch(page);
     await expect(page.getByTestId("touch-controls")).toBeVisible();
     await expect(page.getByTestId("touch-run")).toBeVisible();
