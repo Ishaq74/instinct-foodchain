@@ -141,28 +141,6 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
       getAnimalDetailMaterial(0xe0a81e));
     beak.position.set(0, 0.08, 0.74);
     beak.rotation.x = 1.9;
-    const headDetailsBuilders: Partial<Record<AnimalSpeciesId, AnimalHeadDetailsBuilder>> = {
-      lioness: createLionessHeadDetails,
-      cheetah: createCheetahHeadDetails,
-      gazelle: createGazelleHeadDetails,
-      deer: createDeerHeadDetails,
-      fox: createFoxHeadDetails,
-      wolf: createWolfHeadDetails,
-      lynx: createLynxHeadDetails,
-      fennec: createFennecHeadDetails,
-    };
-    headDetailsBuilders[speciesId]?.(head, {
-      shape,
-      dark,
-      pale,
-      coat,
-      addCylinder,
-      addMesh,
-      addSphere,
-      getDetailMaterial: (color) => getAnimalDetailMaterial(color),
-      createLoftGeometry,
-    });
-
     mergeStaticAnimalGeometry(head, [], geometries);
     headPivots.push(head);
 
@@ -282,9 +260,29 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
         side * shape.headRadius * 0.72, shape.headRadius * 0.36,
         shape.headRadius * 0.42, shape.headRadius * 0.17,
         shape.headRadius * 0.05, shape.headRadius * 0.19);
-
-
     }
+
+    const headDetailsBuilders: Partial<Record<AnimalSpeciesId, AnimalHeadDetailsBuilder>> = {
+      lioness: createLionessHeadDetails,
+      cheetah: createCheetahHeadDetails,
+      gazelle: createGazelleHeadDetails,
+      deer: createDeerHeadDetails,
+      fox: createFoxHeadDetails,
+      wolf: createWolfHeadDetails,
+      lynx: createLynxHeadDetails,
+      fennec: createFennecHeadDetails,
+    };
+    headDetailsBuilders[speciesId]?.(head, {
+      shape,
+      dark,
+      pale,
+      coat,
+      addCylinder,
+      addMesh,
+      addSphere,
+      getDetailMaterial: (color) => getAnimalDetailMaterial(color),
+      createLoftGeometry,
+    });
 
     mergeStaticAnimalGeometry(head, [], geometries);
     headPivots.push(head);
