@@ -76,6 +76,7 @@
           <option value="forest">Forêt</option>
           <option value="desert">Désert</option>
         </select>
+        <div id="settings-controls" data-test="settings-controls">
         <label for="language">Langue</label>
         <select id="language" data-test="language">
           <option value="fr">Français</option>
@@ -141,6 +142,8 @@
         </select>
         <p id="render-quality" data-test="render-quality" data-render-scale="1" data-render-mode="auto">Échelle de rendu : 100 %</p>
         <p id="keyboard-menu-help"></p>
+        </div>
+        <div id="settings-controls-anchor"></div>
         <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
       </section>
@@ -178,9 +181,17 @@
 
     <section id="pause-panel" class="panel" data-test="pause-panel" hidden>
       <div class="panel-card">
-        <h2>Pause</h2>
+        <div id="pause-menu-view" data-test="pause-menu-view">
+        <h2 id="pause-title">Pause</h2>
         <p>La simulation est suspendue. Le temps passé dans ce menu n'est pas comptabilisé.</p>
+        <button id="pause-options-button" data-test="pause-options-button" type="button">Options</button>
         <button id="resume-button" data-test="resume-button" type="button">Reprendre</button>
+        </div>
+        <section id="pause-options-view" data-test="pause-options-view" hidden>
+          <h2 id="pause-options-title">Options</h2>
+          <div id="pause-options-content"></div>
+          <button id="pause-options-back-button" data-test="pause-options-back-button" type="button">Retour à la pause</button>
+        </section>
       </div>
     </section>
 
