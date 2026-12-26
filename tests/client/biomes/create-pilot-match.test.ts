@@ -39,6 +39,8 @@ describe("randomizePilotScenario", () => {
       scenario,
     );
     expect(match.concealmentZones).toBe(scenario.concealmentZones);
+    expect(match.player.y).toBe(0);
+    expect(match.ai.y).toBe(14);
   });
 
   it("preserves the authored cover layout for the new forest and desert biomes", () => {
@@ -126,6 +128,18 @@ describe("createPilotMatch", () => {
       desertPilotScenario,
     );
     expect(eagleMatch.aiDefinition.canFly).toBe(true);
+    expect(eagleMatch.ai.y).toBe(14);
+  });
+
+  it("starts a player-controlled flying predator at the historical altitude", () => {
+    const match = createPilotMatch(
+      { playerSpeciesId: "falcon", aiSpeciesId: "rabbit" },
+      prairiePilotScenario,
+    );
+
+    expect(match.playerDefinition.canFly).toBe(true);
+    expect(match.player.y).toBe(14);
+    expect(match.ai.y).toBe(0);
   });
 
   it("scales only the AI movement speeds according to the selected difficulty", () => {
