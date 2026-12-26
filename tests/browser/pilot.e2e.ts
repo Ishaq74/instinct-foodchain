@@ -133,7 +133,6 @@ test("prairie restores the fox for both roles and uses its historical eye height
   // slot when that species is valid for the new role; fox is now a prairie predator.
   await expect(page.getByTestId("player-species")).toHaveValue("fox");
   await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
-  await page.getByTestId("player-species").selectOption("fox");
 
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "fox");
   await expect(page.getByTestId("animal-stat-stealth")).toHaveAttribute("data-rating", "3");
