@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
+import { mergeStaticAnimalGeometry } from "@/client/animals/shared/merge-static-animal-geometry";
 function staticParts(model: AnimalModel): string[] {
  const parts: string[] = [];
  model.group.traverse((object) => {
@@ -192,6 +193,37 @@ describe("createAnimalModel", () => {
     quadruped.dispose();
     expect(wing.material).toBe(birdStatic.material);
     bird.dispose();
+  });
+
+
+  it("preserves source meshes and owned geometry when a static merge fails", () => {
+    const group = new THREE.Group();
+    const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const firstGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const secondGeometry = new THREE.BoxGeometry(1, 1, 1);
+    secondGeometry.setAttribute(
+      "customOnlyOnSecondMesh",
+      new THREE.Float32BufferAttribute([0, 0, 0], 1),
+    );
+    const firstMesh = new THREE.Mesh(firstGeometry, material);
+    const secondMesh = new THREE.Mesh(secondGeometry, material);
+    group.add(firstMesh, secondMesh);
+    const ownedGeometries = new Set([firstGeometry, secondGeometry]);
+    const disposeFirst = vi.spyOn(firstGeometry, "dispose");
+    const disposeSecond = vi.spyOn(secondGeometry, "dispose");
+
+    expect(() => mergeStaticAnimalGeometry(group, [], ownedGeometries)).toThrow(
+      "Unable to merge static animal geometry: incompatible vertex attributes.",
+    );
+    expect(firstMesh.parent).toBe(group);
+    expect(secondMesh.parent).toBe(group);
+    expect(ownedGeometries).toEqual(new Set([firstGeometry, secondGeometry]));
+    expect(disposeFirst).not.toHaveBeenCalled();
+    expect(disposeSecond).not.toHaveBeenCalled();
+
+    firstGeometry.dispose();
+    secondGeometry.dispose();
+    material.dispose();
   });
 
   it("rejects an unknown species without a presentation model", () => {
