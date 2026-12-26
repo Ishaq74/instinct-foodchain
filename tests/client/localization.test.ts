@@ -27,6 +27,7 @@ describe("pilot localization", () => {
     expect(translateText("Votre camp", "en")).toBe("Your side");
     expect(translateText("Votre prédateur", "es")).toBe("Tu depredador");
     expect(translateText("Proie contrôlée par l'IA", "ar")).toBe("فريسة يتحكم بها الذكاء الاصطناعي");
+    expect(translateText("Adversaire contrôlé par l'IA", "en")).toBe("AI-controlled opponent");
     expect(translateText("Traquez la proie et empêchez-la d'atteindre le refuge.", "en"))
       .toBe("Hunt the prey and stop it reaching the refuge.");
   });
