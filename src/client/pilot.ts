@@ -138,6 +138,12 @@ const hungerBar = requiredElement<HTMLElement>("hunger");
 const statusText = requiredElement<HTMLElement>("status");
 const instinctIndicator = requiredElement<HTMLElement>("instinct-indicator");
 const instinctArrow = requiredElement<HTMLElement>("instinct-arrow");
+const dangerVignette = requiredElement<HTMLElement>("danger-vignette");
+const developerOverlay = requiredElement<HTMLElement>("developer-overlay");
+const developerMetrics = requiredElement<HTMLElement>("developer-metrics");
+const developerJournalTitle = requiredElement<HTMLElement>("developer-journal-title");
+const developerJournal = requiredElement<HTMLElement>("developer-journal");
+const developerModeSelect = requiredElement<HTMLSelectElement>("developer-mode");
 const touchControls = requiredElement<HTMLElement>("touch-controls");
 const touchJoystick = requiredElement<HTMLElement>("touch-joystick");
 const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
@@ -154,10 +160,67 @@ const AMBIENCE_STORAGE_KEY = "instinct.client.graphics.ambience";
 const EXPOSURE_STORAGE_KEY = "instinct.client.graphics.exposure";
 const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
 const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
+const DEVELOPER_MODE_STORAGE_KEY = "instinct.client.developer-mode";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
 type PilotBiome = "savanna" | "prairie" | "forest" | "desert";
 const PILOT_SELECTION_STORAGE_KEY = "instinct.client.selection";
+
+function readStoredDeveloperMode(): boolean {
+  try {
+    return localStorage.getItem(DEVELOPER_MODE_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+let developerMode = readStoredDeveloperMode();
+const journalEntries: string[] = [];
+
+function recordJournalEntry(text: string): void {
+  const timestamp = (performance.now() / 1000).toFixed(1);
+  journalEntries.push(`${timestamp}s ${text}`);
+  if (journalEntries.length > 9) journalEntries.shift();
+  developerJournal.dataset.entryCount = String(journalEntries.length);
+  developerJournal.textContent = journalEntries.join("\n");
+}
+
+window.addEventListener("error", (event: ErrorEvent) => {
+  recordJournalEntry(`ERREUR ${event.message} L${event.lineno}`);
+});
+
+window.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => {
+  const reason = event.reason;
+  recordJournalEntry(`ERREUR ${reason instanceof Error ? reason.message : String(reason)}`);
+});
+
+function applyDeveloperMode(enabled: boolean, persist = true): void {
+  developerMode = enabled;
+  developerModeSelect.value = enabled ? "on" : "off";
+  developerOverlay.hidden = !enabled;
+  renderer.domElement.dataset.developerMode = String(enabled);
+  if (persist) {
+    try {
+      localStorage.setItem(DEVELOPER_MODE_STORAGE_KEY, String(enabled));
+    } catch {
+      // The diagnostic overlay remains available for this session.
+    }
+  }
+}
+
+function updateDangerVignette(distance: number | null, playerRole?: AnimalRole): void {
+  const finiteDistance = distance !== null && Number.isFinite(distance);
+  const alert = finiteDistance && playerRole === "prey" && distance < 30;
+  const blur = finiteDistance && distance < 30
+    ? 220 - Math.round(distance / 5) * 25
+    : 60;
+  const color = alert ? "#a00" : "#000";
+  dangerVignette.dataset.vignetteAlert = String(alert);
+  dangerVignette.dataset.vignetteDistance = finiteDistance ? distance.toFixed(2) : "";
+  dangerVignette.dataset.vignetteBlur = String(blur);
+  dangerVignette.dataset.vignetteColor = color;
+  dangerVignette.style.boxShadow = `inset 0 0 ${blur}px ${color}`;
+}
 
 interface StoredPilotSelection {
   readonly playerRole: AnimalRole;
@@ -533,6 +596,11 @@ function createBiomeScene(
   biome: PilotBiome,
   scenarioOverride?: PilotScenario,
 ): THREE.Scene {
+  const startedAtMilliseconds = performance.now();
+  const finishScene = (createdScene: THREE.Scene): THREE.Scene => {
+    recordJournalEntry(`Décor ${Math.round(performance.now() - startedAtMilliseconds)} ms`);
+    return createdScene;
+  };
   biomeAtmosphere = null;
   biomeAtmosphereConfig = null;
   atmosphereParticleCount = 0;
@@ -561,7 +629,7 @@ function createBiomeScene(
     );
     biomeAtmosphere = createBiomeAtmosphere("desert", atmosphereConfig);
     desertScene.add(biomeAtmosphere);
-    return desertScene;
+    return finishScene(desertScene);
   }
 
   if (biome === "forest") {
@@ -576,7 +644,7 @@ function createBiomeScene(
     );
     biomeAtmosphere = createBiomeAtmosphere("forest", atmosphereConfig);
     forestScene.add(biomeAtmosphere);
-    return forestScene;
+    return finishScene(forestScene);
   }
 
   if (biome === "prairie") {
@@ -591,7 +659,7 @@ function createBiomeScene(
     );
     biomeAtmosphere = createBiomeAtmosphere("prairie", atmosphereConfig);
     prairieScene.add(biomeAtmosphere);
-    return prairieScene;
+    return finishScene(prairieScene);
   }
 
   const atmosphereConfig = savannaPresentation.atmosphere;
@@ -604,7 +672,7 @@ function createBiomeScene(
   );
   biomeAtmosphere = createBiomeAtmosphere("savanna", atmosphereConfig);
   savannaScene.add(biomeAtmosphere);
-  return savannaScene;
+  return finishScene(savannaScene);
 }
 scene = createBiomeScene(currentBiome);
 renderer.domElement.dataset.biome = currentBiome;
@@ -615,6 +683,7 @@ applyRenderQualityMode(readStoredRenderQuality());
 applyAmbience(readStoredAmbience());
 applyExposure(readStoredNumber(EXPOSURE_STORAGE_KEY, readLegacyNumber("expo", 1.15), 0.6, 1.8));
 applyShadows(readStoredShadows());
+applyDeveloperMode(developerMode, false);
 
 const camera = new THREE.PerspectiveCamera(
   68,
@@ -944,6 +1013,7 @@ let currentMessageText = "";
 function showMessage(text: string): void {
   currentMessageText = text;
   message.textContent = translateText(text, language);
+  if (text !== "") recordJournalEntry(text);
 }
 
 function updatePanels(): void {
@@ -966,6 +1036,7 @@ function updatePanels(): void {
   if (applicationState.status !== "playing") releaseTouchHeldControls();
 
   const match = currentMatch();
+  if (match === null) updateDangerVignette(null);
   if (match !== null) {
     const playerRoleLabel = match.playerDefinition.role === "prey" ? "proie" : "prédateur";
     const aiRoleLabel = match.aiDefinition.role === "prey" ? "proie" : "prédateur";
@@ -1216,6 +1287,7 @@ function updateHud(): void {
     player.x - match.ai.x,
     player.z - match.ai.z,
   );
+  updateDangerVignette(opponentDistance, match.playerDefinition.role);
   const danger = match.playerDefinition.role === "prey" &&
     (opponentDistance < 40 ||
       (match.ai.dashRemainingSeconds > 0 && opponentDistance < 60));
@@ -1444,12 +1516,63 @@ function createInputSnapshot() {
   };
 }
 
+let diagnosticWindowStartedAt: number | null = null;
+let previousDiagnosticFrameAt: number | null = null;
+let diagnosticFrameCount = 0;
+let diagnosticWorstFrameMilliseconds = 0;
+
+function updateDeveloperOverlay(timestamp: number): void {
+  developerJournalTitle.textContent = translateText("Journal", language);
+  if (!developerMode) {
+    diagnosticWindowStartedAt = null;
+    previousDiagnosticFrameAt = null;
+    diagnosticFrameCount = 0;
+    diagnosticWorstFrameMilliseconds = 0;
+    return;
+  }
+
+  if (previousDiagnosticFrameAt !== null) {
+    const frameMilliseconds = timestamp - previousDiagnosticFrameAt;
+    diagnosticFrameCount += 1;
+    diagnosticWorstFrameMilliseconds = Math.max(diagnosticWorstFrameMilliseconds, frameMilliseconds);
+  }
+  previousDiagnosticFrameAt = timestamp;
+  if (diagnosticWindowStartedAt === null) diagnosticWindowStartedAt = timestamp;
+  const elapsedMilliseconds = timestamp - diagnosticWindowStartedAt;
+  if (elapsedMilliseconds < 500) return;
+
+  const averageFrameMilliseconds = diagnosticFrameCount > 0 ? elapsedMilliseconds / diagnosticFrameCount : 0;
+  const framesPerSecond = diagnosticFrameCount * 1000 / Math.max(1, elapsedMilliseconds);
+  const info = renderer.info;
+  const lines = [
+    `${translateText("FPS", language)} ${Math.round(framesPerSecond)} · ${translateText("image", language)} ${averageFrameMilliseconds.toFixed(1)} ms · ${translateText("pire", language)} ${Math.round(diagnosticWorstFrameMilliseconds)} ms`,
+    `${translateText("rendus", language)} ${info.render.calls} · ${translateText("triangles", language)} ${info.render.triangles}`,
+    `${translateText("géométries", language)} ${info.memory.geometries} · ${translateText("textures", language)} ${info.memory.textures} · ${translateText("shaders", language)} ${info.programs?.length ?? 0}`,
+    `${translateText("résolution", language)} x${renderer.getPixelRatio().toFixed(2)}`,
+  ];
+  const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+  if (memory !== undefined) lines.push(`${translateText("mémoire JS", language)} ${Math.round(memory.usedJSHeapSize / 1_048_576)} Mo`);
+
+  const match = currentMatch();
+  if (match !== null) {
+    const distance = Math.hypot(match.player.x - match.ai.x, match.player.z - match.ai.z);
+    lines.push(`${translateText("distance", language)} ${distance.toFixed(1)} m · ${translateText(match.ai.knownTarget !== null ? "IA : vous piste" : "IA : cherche", language)} · ${translateText("endurance IA", language)} ${Math.round(match.ai.stamina)}`);
+  }
+  developerMetrics.textContent = lines.join("\n");
+  diagnosticWindowStartedAt = timestamp;
+  diagnosticFrameCount = 0;
+  diagnosticWorstFrameMilliseconds = 0;
+}
+
 function animate(timestamp: number): void {
   biomeWindTime.value = timestamp / 600;
   if (document.visibilityState === "hidden") {
     lastQualityFrameTimestamp = null;
+    previousDiagnosticFrameAt = null;
     return;
   }
+
+  updateDeveloperOverlay(timestamp);
 
   if (renderQualityMode === "auto" && lastQualityFrameTimestamp !== null) {
     const nextScale = adaptiveRenderQuality.recordFrame(
@@ -1506,6 +1629,15 @@ function animate(timestamp: number): void {
       }
       applicationState = startMatch({ status: "menu" }, pendingMatch);
       const startedMatch = currentMatch();
+      if (startedMatch !== null) {
+        const predator = startedMatch.playerDefinition.role === "predator"
+          ? startedMatch.playerDefinition.id
+          : startedMatch.aiDefinition.id;
+        const prey = startedMatch.playerDefinition.role === "prey"
+          ? startedMatch.playerDefinition.id
+          : startedMatch.aiDefinition.id;
+        recordJournalEntry(`Combat ${speciesName(predator)} / ${speciesName(prey)}`);
+      }
       minimumAnimalDistance = startedMatch === null
         ? Number.POSITIVE_INFINITY
         : Math.hypot(
@@ -1549,7 +1681,16 @@ function animate(timestamp: number): void {
       random: Math.random,
     });
 
+    const wasPlaying = applicationState.status === "playing";
     applicationState = result.state;
+    if (wasPlaying && applicationState.status === "finished") {
+      recordJournalEntry(
+        `Fin : ${translateText(
+          applicationState.match.victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné",
+          language,
+        )} (${applicationState.match.victory.reason})`,
+      );
+    }
     accumulatorSeconds = result.accumulatorSeconds;
     const trackedMatch = currentMatch();
     if (trackedMatch !== null) {
@@ -1667,6 +1808,7 @@ ambienceSelect.addEventListener("change", () => applyAmbience(ambienceSelect.val
 exposureInput.addEventListener("input", () => applyExposure(Number(exposureInput.value)));
 shadowsSelect.addEventListener("change", () => applyShadows(shadowsSelect.value));
 renderQualitySelect.addEventListener("change", () => applyRenderQualityMode(renderQualitySelect.value));
+developerModeSelect.addEventListener("change", () => applyDeveloperMode(developerModeSelect.value === "on"));
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
 pauseOptionsButton.addEventListener("click", openPauseOptions);
@@ -1776,6 +1918,11 @@ bindTouchButton("touch-view", () => touch.pressCommand("view"));
 
 window.addEventListener("keydown", (event: KeyboardEvent) => {
   if (completeKeyboardRebind(event)) return;
+  if (event.code === "F2" || event.code === "F3") {
+    event.preventDefault();
+    applyDeveloperMode(!developerMode);
+    return;
+  }
   if (event.code === "Escape") {
     event.preventDefault();
     if (applicationState.status === "playing") pausePilot();
