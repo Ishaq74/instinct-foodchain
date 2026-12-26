@@ -258,6 +258,62 @@ test("pause options reuse live settings, keep the match paused and return safely
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
 });
 
+test("developer diagnostics toggle with F2 and F3 and keep the last nine journal entries", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const overlay = page.getByTestId("developer-overlay");
+  const metrics = page.getByTestId("developer-metrics");
+  const journal = page.getByTestId("developer-journal");
+  await expect(overlay).toBeHidden();
+  await page.keyboard.press("F2");
+  await expect(overlay).toBeVisible();
+  await expect.poll(() => metrics.textContent()).toContain("FPS");
+  await expect(journal).toContainText("Combat");
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "diagnostic sentinel", lineno: 321 }));
+    for (let index = 0; index < 12; index += 1) {
+      window.dispatchEvent(new ErrorEvent("error", { message: `overflow-${index}` }));
+    }
+  });
+  await expect(journal).toContainText("overflow-11");
+  await expect(journal).not.toContainText("overflow-0");
+  await expect(journal).toHaveAttribute("data-entry-count", "9");
+  await page.keyboard.press("F3");
+  await expect(overlay).toBeHidden();
+  await expect(page.locator("canvas")).toHaveAttribute("data-developer-mode", "false");
+});
+
+test("developer mode can also be enabled from the shared settings and persists", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("developer-mode").selectOption("on");
+  await expect(page.getByTestId("developer-overlay")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("instinct.client.developer-mode"))).toBe("true");
+  await page.reload();
+  await expect(page.getByTestId("developer-overlay")).toBeVisible();
+  await page.getByTestId("developer-mode").selectOption("off");
+  await expect(page.getByTestId("developer-overlay")).toBeHidden();
+});
+
+test("the danger vignette follows the prototype distance and player-role thresholds", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await page.getByTestId("biome").selectOption("forest");
+  await page.getByTestId("player-role").selectOption("prey");
+  await startPilotMatch(page);
+  const vignette = page.getByTestId("danger-vignette");
+  await expect(vignette).toHaveAttribute("data-vignette-alert", "true");
+  await expect(vignette).toHaveAttribute("data-vignette-color", "#a00");
+  await expect.poll(async () => Number(await vignette.getAttribute("data-vignette-distance"))).toBeLessThan(30);
+
+  await page.reload();
+  await page.getByTestId("biome").selectOption("forest");
+  await page.getByTestId("player-role").selectOption("predator");
+  await startPilotMatch(page);
+  await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
+  await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
+});
+
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
   await page.goto("/pilot.html");
 
