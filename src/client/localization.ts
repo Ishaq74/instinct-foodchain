@@ -875,6 +875,8 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["image","frame","imagen","إطار"],
   ["pire","worst","peor","الأسوأ"],
   ["rendus","draw calls","llamadas de dibujo","عمليات الرسم"],
+  ["maillages","meshes","mallas","شبكات هندسية"],
+  ["sommets","vertices","vértices","رؤوس"],
   ["triangles","triangles","triángulos","مثلثات"],
   ["géométries","geometries","geometrías","أشكال هندسية"],
   ["textures","textures","texturas","أنسجة"],
