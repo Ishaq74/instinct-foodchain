@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import type { PrairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
 import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
+import type { ConcealmentZone } from "@/core/perception/is-hidden";
+import { createPrairieTrees } from "@/client/biomes/prairie/create-prairie-trees";
 
 export function createPrairieVegetation(
   scene: THREE.Scene,
   presentation: PrairiePresentation,
   random: () => number,
   windTime: { readonly value: number },
+  concealmentZones: readonly ConcealmentZone[],
 ): void {
   const rocks = presentation.rocks;
   const rockInstances = new THREE.InstancedMesh(
@@ -31,7 +34,7 @@ export function createPrairieVegetation(
   scene.add(rockInstances);
 
   const grass = presentation.grass;
-  const bladeGeometry = new THREE.ConeGeometry(0.07, 1, 3, 1, true);
+  const bladeGeometry = new THREE.ConeGeometry(0.09, 1, 4);
   bladeGeometry.translate(0, 0.5, 0);
   const grassMaterial = new THREE.MeshLambertMaterial({
     color: grass.color,
@@ -45,28 +48,39 @@ export function createPrairieVegetation(
   );
   grassInstances.name = "prairie-grass-instances";
   grassInstances.frustumCulled = false;
-  let clumpX = 0;
-  let clumpZ = 0;
   for (let index = 0; index < grass.count; index += 1) {
-    if (index % grass.clumpSize === 0) {
+    const tall = index < grass.tallBladeCount;
+    if (tall && concealmentZones.length > 0) {
+      const zone = concealmentZones[index % concealmentZones.length];
       const angle = random() * Math.PI * 2;
-      const radius = 9 + Math.sqrt(random()) * grass.spreadRadius;
-      clumpX = Math.cos(angle) * radius;
-      clumpZ = Math.sin(angle) * radius;
+      const radius = Math.sqrt(random()) * zone.radius;
+      transform.position.set(
+        zone.x + Math.cos(angle) * radius,
+        0,
+        zone.z + Math.sin(angle) * radius,
+      );
+    } else {
+      transform.position.set(
+        random() * grass.spreadRadius * 2 - grass.spreadRadius,
+        0,
+        random() * grass.spreadRadius * 2 - grass.spreadRadius,
+      );
     }
-    transform.position.set(clumpX, 0, clumpZ);
     transform.rotation.set(
-      (random() * 2 - 1) * 0.5,
-      random() * Math.PI * 2,
-      (random() * 2 - 1) * 0.5,
+      (random() * 2 - 1) * 0.2,
+      0,
+      (random() * 2 - 1) * 0.2,
     );
-    const height = grass.height * (0.6 + random() * 0.6);
-    transform.scale.set(grass.width, height, grass.width * 0.3);
+    const height = tall
+      ? grass.tallScale * (0.7 + random() * 0.6)
+      : grass.shortScale;
+    transform.scale.set(grass.width, height, grass.width);
     transform.updateMatrix();
     grassInstances.setMatrixAt(index, transform.matrix);
   }
   grassInstances.instanceMatrix.needsUpdate = true;
   scene.add(grassInstances);
+  scene.add(createPrairieTrees(presentation, random));
 
   const hedgerow = presentation.hedgerow;
   const hedgeInstances = new THREE.InstancedMesh(
