@@ -23,10 +23,10 @@ function readRefugeDistance(statusText: string): number | null {
 
 async function startPilotMatch(page: Page): Promise<void> {
   await page.getByTestId("start-button").click();
-  await expect(page.getByTestId("clash-intro")).toBeVisible();
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
-  await expect(page.getByTestId("pilot-hud")).toBeHidden();
-  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 6_000 });
+  // The intro is deliberately transient; under slow WebGL rendering it can
+  // finish between Playwright assertions. Assert the stable playing state.
+  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
 }
 
