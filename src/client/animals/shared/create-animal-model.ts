@@ -38,7 +38,7 @@ export function createSharedAnimalModel(
 
   return {
     group,
-    updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
+    updateAnimation(speed, deltaSeconds, isDashing, groundHeight, wingAnimationAmplitude = 0.45) {
       animationTime += deltaSeconds;
       animationPhase += Math.max(0, speed) * deltaSeconds *
         (quadrupedShape?.locomotion === "bound" ? (quadrupedShape.gaitMultiplier ?? 2.5) : 1.4);
@@ -49,7 +49,7 @@ export function createSharedAnimalModel(
       for (const { pivot, direction } of wingPivots) {
         pivot.rotation.z = isDashing
           ? -direction * 0.7
-          : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
+          : direction * Math.sin(animationTime * (1000 / 150)) * wingAnimationAmplitude;
       }
       group.position.y = groundHeight +
         (quadrupedShape?.locomotion === "bound" && speed > 1
