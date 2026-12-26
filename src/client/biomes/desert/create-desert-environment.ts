@@ -8,6 +8,7 @@ import {
 import { createDesertSky } from "@/client/biomes/desert/create-desert-sky";
 import { createDesertGround } from "@/client/biomes/desert/create-desert-ground";
 import { createDesertDecor } from "@/client/biomes/desert/create-desert-decor";
+import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 export type DesertRandomSource = () => number;
 
@@ -30,7 +31,7 @@ function createDesertVisualRandom(seed = 0xD35E47): DesertRandomSource {
 export function createDesertEnvironment(
   scenario: PilotScenario = desertPilotScenario,
   presentation: DesertPresentation = desertPresentation,
-  random: DesertRandomSource = createDesertVisualRandom(),
+  random: DesertRandomSource = createBiomeVisualRandom(0xd35e47),
   windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "desert") {
