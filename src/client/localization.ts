@@ -814,6 +814,11 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Échelle de rendu : ","Render scale: ","Escala de renderizado: ","مقياس العرض: "],
 ];
 
+  ["Activées","Enabled","Activadas","مفعّلة"],
+  ["Désactivées","Disabled","Desactivadas","معطّلة"],
+  ["Échap pause","Escape: pause","Escape: pausa","Escape: إيقاف مؤقت"],
+  ["Instinct — Pilote navigateur","Instinct — Browser pilot","Instinct — Piloto de navegador","Instinct — تجربة المتصفح"],
+
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
 const translationKeys = [...translationMap.keys()].sort((left,right)=>right.length-left.length);
 const escapedKeys = translationKeys.map((key)=>key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
