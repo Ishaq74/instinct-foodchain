@@ -1,3 +1,5 @@
+import type { BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
+
 /**
  * Desert rendering values only. Core gameplay and scene objects stay elsewhere.
  */
@@ -40,6 +42,7 @@ export interface DesertPresentation {
     readonly count: number;
     readonly color: number;
   };
+  readonly atmosphere: BiomeAtmosphereConfig;
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -72,5 +75,15 @@ export const desertPresentation = {
   rocks: { count: 170, color: 0x987653 },
   scrub: { count: 260, colors: [0x788047, 0x59683c, 0x9a8b4e] },
   cacti: { count: 32, color: 0x527348 },
+  atmosphere: {
+    count: 180,
+    color: 0xe9c58f,
+    size: 0.1,
+    opacity: 0.28,
+    horizontalRange: 24,
+    height: 7,
+    driftSpeed: 1.15,
+    fallSpeed: 0.025,
+  },
   refuge: { ringColor: 0xffe28a, beaconColor: 0xfff0c2 },
 } as const satisfies DesertPresentation;
