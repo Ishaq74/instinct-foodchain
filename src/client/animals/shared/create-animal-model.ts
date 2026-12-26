@@ -265,6 +265,32 @@ export function createSharedAnimalModel(
         side * shape.headRadius * 0.72, shape.headRadius * 0.36,
         shape.headRadius * 0.42, shape.headRadius * 0.17,
         shape.headRadius * 0.05, shape.headRadius * 0.19);
+
+      const ear = new THREE.Group();
+      ear.name = `animal-ear-pivot-${side}`;
+      ear.position.set(
+        side * shape.headRadius * 0.55,
+        shape.headRadius * 0.65,
+        -shape.headRadius * 0.15,
+      );
+      ear.rotation.z = -side * 0.3;
+      head.add(ear);
+      const outerEar = addMesh(
+        ear,
+        `animal-ear-${side}`,
+        new THREE.ConeGeometry(shape.earWidth, shape.earHeight, 8),
+        coat,
+      );
+      outerEar.position.y = shape.earHeight * 0.42;
+      outerEar.scale.z = 0.45;
+      const inner = addMesh(
+        ear,
+        `animal-ear-inner-${side}`,
+        new THREE.ConeGeometry(shape.earWidth * 0.6, shape.earHeight * 0.7, 8),
+        innerEar,
+      );
+      inner.position.set(0, shape.earHeight * 0.36, shape.earWidth * 0.2);
+      inner.scale.z = 0.3;
     }
 
     config.buildHeadDetails?.(head, {
