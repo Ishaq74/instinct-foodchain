@@ -44,6 +44,7 @@ async function startPilotMatch(page: Page): Promise<void> {
   // finish between Playwright assertions. Assert the stable playing state.
   await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveAttribute("data-refuge-x", "0");
 }
 
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
