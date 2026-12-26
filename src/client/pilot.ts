@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { createMatchAudio } from "@/client/audio/create-match-audio";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
-import type { AnimalSpeciesId } from "@/core/types/animal";
+import { animalCatalog } from "@/core/data/animals";
+import type { AnimalRole, AnimalSpeciesId } from "@/core/types/animal";
 import type { AdvanceMatchFrameResult } from "@/core/game/advance-match-frame";
 import {
   pauseMatch,
@@ -83,6 +84,9 @@ function requiredElement<T extends HTMLElement>(id: string): T {
 
 const menu = requiredElement<HTMLElement>("menu");
 const biomeSelect = requiredElement<HTMLSelectElement>("biome");
+const playerRoleSelect = requiredElement<HTMLSelectElement>("player-role");
+const playerSpeciesFieldLabel = requiredElement<HTMLElement>("player-species-field-label");
+const aiSpeciesFieldLabel = requiredElement<HTMLElement>("ai-species-field-label");
 const playerSpeciesSelect = requiredElement<HTMLSelectElement>("player-species");
 const aiSpeciesSelect = requiredElement<HTMLSelectElement>("ai-species");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
@@ -131,6 +135,7 @@ const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
 type PilotBiome = "savanna" | "prairie" | "forest" | "desert";
+let playerRole: AnimalRole = "prey";
 
 function readStoredBiome(): PilotBiome {
   try {
@@ -210,6 +215,7 @@ function applyLanguage(): void {
   languageSelect.value = language;
   applyDocumentLanguage(document.body, language);
   updateSpeciesOptionsForBiome();
+  updateSelectionLabels();
   showMessage(currentMessageText);
   renderKeyboardBindings();
   updateKeyboardHelp();
@@ -582,6 +588,7 @@ const FRENCH_SPECIES_NAMES: Partial<Record<AnimalSpeciesId, string>> = {
   lioness: "Lionne",
   cheetah: "Guépard",
   rabbit: "Lapin",
+  fox: "Renard",
   falcon: "Faucon",
   wolf: "Loup",
   lynx: "Lynx",
@@ -664,6 +671,7 @@ function selectBiome(biome: PilotBiome): void {
   camera.lookAt(0, 0, 0);
 
   updateSpeciesOptionsForBiome();
+  updateSelectionLabels();
   applyRenderQualityMode(renderQualityMode);
   if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
 
@@ -674,38 +682,61 @@ function selectBiome(biome: PilotBiome): void {
   }
 }
 
-function updateSpeciesOptionsForBiome(): void {
-  const selectedPlayerSpecies = playerSpeciesSelect.value as AnimalSpeciesId;
-  const selectedAiSpecies = aiSpeciesSelect.value as AnimalSpeciesId;
-  const playerSpecies = currentBiome === "prairie"
-    ? ["rabbit"] as const
-    : currentBiome === "forest"
-      ? ["deer", "hare"] as const
-      : currentBiome === "desert"
-        ? ["jerboa"] as const
-        : ["gazelle", "zebra"] as const;
-  const predatorSpecies = currentBiome === "prairie"
-    ? ["falcon"] as const
-    : currentBiome === "forest"
-      ? ["wolf", "lynx"] as const
-      : currentBiome === "desert"
-        ? ["fennec", "golden-eagle"] as const
-        : ["lioness", "cheetah"] as const;
+function updateSpeciesOptionsForBiome(
+  preferredPlayerSpecies?: AnimalSpeciesId,
+  preferredAiSpecies?: AnimalSpeciesId,
+): void {
+  const selectedPlayerSpecies =
+    preferredPlayerSpecies ?? playerSpeciesSelect.value as AnimalSpeciesId;
+  const selectedAiSpecies =
+    preferredAiSpecies ?? aiSpeciesSelect.value as AnimalSpeciesId;
+  const biomeSpecies = Object.values(animalCatalog).filter(
+    (animal) => animal.biome === currentBiome,
+  );
+  const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
+  const playerSpecies = biomeSpecies
+    .filter((animal) => animal.role === playerRole)
+    .map((animal) => animal.id);
+  const aiSpecies = biomeSpecies
+    .filter((animal) => animal.role === aiRole)
+    .map((animal) => animal.id);
 
   replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
-  replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
-  if (new Set<AnimalSpeciesId>(playerSpecies).has(selectedPlayerSpecies)) {
-    playerSpeciesSelect.value = selectedPlayerSpecies;
-  }
-  if (new Set<AnimalSpeciesId>(predatorSpecies).has(selectedAiSpecies)) {
-    aiSpeciesSelect.value = selectedAiSpecies;
-  }
+  replaceSpeciesOptions(aiSpeciesSelect, aiSpecies);
+  playerSpeciesSelect.value = playerSpecies.includes(selectedPlayerSpecies)
+    ? selectedPlayerSpecies
+    : playerSpecies[0] ?? "";
+  aiSpeciesSelect.value = aiSpecies.includes(selectedAiSpecies)
+    ? selectedAiSpecies
+    : aiSpecies[0] ?? "";
+  playerRoleSelect.value = playerRole;
   biomeSelect.value = currentBiome;
   ambienceSelect.disabled = currentBiome !== "savanna";
 }
 
+function updateSelectionLabels(): void {
+  const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
+  const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
+  const aiRoleText = aiRole === "prey" ? "proie" : "prédateur";
+
+  playerSpeciesFieldLabel.textContent = translateText(
+    playerRole === "prey" ? "Votre proie" : "Votre prédateur",
+    language,
+  );
+  aiSpeciesFieldLabel.textContent = translateText(
+    aiRole === "prey" ? "Proie contrôlée par l'IA" : "Prédateur contrôlé par l'IA",
+    language,
+  );
+  playerSpeciesLabel.textContent =
+    `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
+  aiSpeciesLabel.textContent =
+    `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
+}
+
 biomeSelect.value = currentBiome;
+playerRoleSelect.value = playerRole;
 updateSpeciesOptionsForBiome();
+updateSelectionLabels();
 
 let currentMessageText = "";
 
@@ -727,21 +758,26 @@ function updatePanels(): void {
 
   const match = currentMatch();
   if (match !== null) {
-    playerSpeciesLabel.textContent = `${speciesName(match.playerDefinition.id)} — ${translateText("proie", language)}`;
-    aiSpeciesLabel.textContent = `${speciesName(match.aiDefinition.id)} — ${translateText("prédateur", language)}`;
+    playerSpeciesLabel.textContent =
+      `${speciesName(match.playerDefinition.id)} — ${translateText(match.playerDefinition.role, language)}`;
+    aiSpeciesLabel.textContent =
+      `${speciesName(match.aiDefinition.id)} — ${translateText(match.aiDefinition.role, language)}`;
   }
 
   if (applicationState.status === "finished") {
     const victory = applicationState.match.victory;
-    const playerName = speciesName(applicationState.match.playerDefinition.id);
-    const aiName = speciesName(applicationState.match.aiDefinition.id);
+    const match = applicationState.match;
+    const playerName = speciesName(match.playerDefinition.id);
+    const aiName = speciesName(match.aiDefinition.id);
+    const predatorName = match.playerDefinition.role === "predator" ? playerName : aiName;
+    const preyName = match.playerDefinition.role === "prey" ? playerName : aiName;
     resultTitle.textContent =
       translateText(victory.winner === "prey" ? "La proie a gagné" : "Le prédateur a gagné", language);
     const description = {
-      "prey-captured": `${aiName} a capturé ${playerName}.`,
-      "prey-reached-refuge": `${playerName} a rejoint le refuge.`,
-      "time-expired": `${playerName} a survécu jusqu'à la fin du temps.`,
-      "predator-starved": `${aiName} a abandonné, à bout de forces.`,
+      "prey-captured": `${predatorName} a capturé ${preyName}.`,
+      "prey-reached-refuge": `${preyName} a rejoint le refuge.`,
+      "time-expired": `${preyName} a survécu jusqu'à la fin du temps.`,
+      "predator-starved": `${predatorName} a abandonné, à bout de forces.`,
     }[victory.reason];
     resultDescription.textContent = translateText(description, language);
   }
@@ -928,7 +964,7 @@ function handleFrameEvents(
     matchAudio.playAction(frame.aiAction);
 
     if (frame.cryEmitted) {
-      showMessage("Votre cri révèle votre position au prédateur.");
+      showMessage("Votre cri révèle votre position à votre adversaire.");
       if (match !== null) matchAudio.playCry(match.playerDefinition.role);
     }
 
@@ -1046,7 +1082,11 @@ function animate(timestamp: number): void {
       clashImpactPlayed = false;
       clashIntroElement.hidden = true;
       lastFrameTimestamp = null;
-      showMessage("Échappez au prédateur et rejoignez le refuge lumineux.");
+      showMessage(
+        currentMatch()?.playerDefinition.role === "predator"
+          ? "Traquez la proie et empêchez-la d'atteindre le refuge."
+          : "Échappez au prédateur et rejoignez le refuge lumineux.",
+      );
       updatePanels();
     }
     renderer.render(scene, camera);
@@ -1140,12 +1180,18 @@ resetKeyboardBindingsButton.addEventListener("click", () => {
   updateKeyboardHelp();
 });
 
-playerSpeciesSelect.addEventListener("change", () => {
-  playerSpeciesLabel.textContent = `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText("proie", language)}`;
+playerRoleSelect.addEventListener("change", () => {
+  const nextRole: AnimalRole = playerRoleSelect.value === "predator" ? "predator" : "prey";
+  if (nextRole === playerRole) return;
+
+  const previousPlayerSpecies = playerSpeciesSelect.value as AnimalSpeciesId;
+  const previousAiSpecies = aiSpeciesSelect.value as AnimalSpeciesId;
+  playerRole = nextRole;
+  updateSpeciesOptionsForBiome(previousAiSpecies, previousPlayerSpecies);
+  updateSelectionLabels();
 });
-aiSpeciesSelect.addEventListener("change", () => {
-  aiSpeciesLabel.textContent = `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText("prédateur", language)}`;
-});
+playerSpeciesSelect.addEventListener("change", updateSelectionLabels);
+aiSpeciesSelect.addEventListener("change", updateSelectionLabels);
 audioVolumeInput.addEventListener("input", () => {
   applyAudioVolume(Number(audioVolumeInput.value) / 100);
 });
