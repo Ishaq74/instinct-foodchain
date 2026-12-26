@@ -333,6 +333,32 @@ test("the forest biome selects valid species, builds its scene and persists", as
   expect(browserErrors).toEqual([]);
 });
 
+test("the desert biome selects valid species, builds its scene and persists", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("biome").selectOption("desert");
+  await expect(page.getByTestId("player-species")).toHaveValue("jerboa");
+  await expect(page.getByTestId("ai-species")).toHaveValue("fennec");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveCount(1);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveCount(2);
+  await expect(page.getByTestId("ambience")).toBeDisabled();
+  await expect(page.locator("canvas")).toHaveAttribute("data-biome", "desert");
+
+  await page.reload();
+  await expect(page.getByTestId("biome")).toHaveValue("desert");
+  await expect(page.getByTestId("player-species")).toHaveValue("jerboa");
+  await expect(page.getByTestId("ai-species")).toHaveValue("fennec");
+
+  await page.getByTestId("ai-species").selectOption("golden-eagle");
+  await startPilotMatch(page);
+  await expect(page.getByTestId("player-species-label")).toHaveText("Gerboise — proie");
+  await expect(page.getByTestId("ai-species-label")).toHaveText("Aigle royal — prédateur");
+  await expect(page.locator("canvas")).toHaveAttribute("data-biome", "desert");
+
+  expect(browserErrors).toEqual([]);
+});
+
 test("the selected savanna species are used by the active match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
