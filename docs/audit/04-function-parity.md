@@ -53,7 +53,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `cry()` | `core/game/apply-cry.ts`, `client/effects/create-flair-trail.ts`, `client/audio/create-match-audio.ts` | Équivalent logique et présentation partielle | Cooldown, mémoire adverse, flair et gel de la lionne dans le Core ; le Client anime 14 particules et joue le son synthétisé du cri. |
 | `move()` | `advance-animal-movement.ts` et sous-modules | Équivalent simulation | Déplacement, dash, altitude, limites, endurance et pénalité. Mesh, phase d'animation et sons sont volontairement exclus du Core. |
 | `think()` | `decide-animal-behavior.ts`, `advance-animal-ai-frame.ts` | Équivalent logique | Décision, mémoire, poursuite/fuite, opportunités et ordre conditionnel des tirages. |
-| `update()` | `advance-match-frame.ts`, Application, `pilot.ts`, `client/audio/create-match-audio.ts` | Partiel | Simulation branchée ; flair directionnel et audio de proximité/course/ambiance migrés. Le HUD signale maintenant aussi, via `canDetect()`, si l'IA détecte actuellement le joueur, comme l'indicateur historique `senses(o, me)`. Les secousses de caméra et d'autres effets de présentation restent différents. |
+| `update()` | `advance-match-frame.ts`, Application, `pilot.ts`, `client/audio/create-match-audio.ts` | Partiel | Simulation branchée ; flair directionnel et audio de proximité/course/ambiance migrés. Le HUD signale via `canDetect()` si l'IA détecte actuellement le joueur et reprend le retour directionnel historique : flèche vers le prédateur, alerte de danger pour une proie proche, indication de confiance de l'odeur et distance qualitative. Les secousses de caméra et d'autres effets de présentation restent différents. |
 | conditions de fin dans `update()` | `evaluate-victory.ts` | Équivalent | Quatre conditions et priorité historique. |
 | progression des timers | `advance-match-timers.ts` | Équivalent | Temps, faim et flair. |
 | `start()` | `create-match-state.ts`, `create-pilot-match.ts`, `startMatch()` | Partiel | État Core et cycle de vie présents ; le scénario du biome choisi est copié au lancement puis ses deux X de départ et le X du refuge sont tirés indépendamment dans les plages historiques. |
@@ -109,6 +109,17 @@ L'IA reçoit bien la position et la vitesse du joueur après son déplacement, c
 La logique de décision IA conserve l'ordre des tirages conditionnels à l'intérieur du Core. En revanche, l'ancienne page consommait aussi `R()` pour des effets audio/visuels à chaque frame. Le Client possède maintenant un générateur de présentation privé pour l'audio ; ces tirages ne consomment donc pas la source aléatoire injectée au Core. Avec une même graine globale, la séquence aléatoire des décisions IA diverge toujours de l'ancien prototype, car les anciens tirages cosmétiques globaux ne sont pas réintroduits. La distribution des décisions n'est pas nécessairement modifiée, mais une parité exacte de replay à graine identique n'est pas établie.
 
 Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet effet de bord. Si le replay déterministe devient une exigence, séparer explicitement les flux aléatoires gameplay et présentation.
+
+### 3.6 Retour directionnel de l'instinct
+
+Le Client reprend la présentation historique de `index.html` sans ajouter de perception au Core :
+- une proie reçoit une alerte rouge lorsque le prédateur est à moins de 40 unités, ou lorsqu'il effectue un dash à moins de 60 ;
+- lorsque le flair est actif, la flèche pointe vers l'adversaire et le vent fournit le même seuil de confiance directionnelle (> 0,3) que le prototype ;
+- une direction incertaine est visuellement atténuée et légèrement brouillée ;
+- le texte distingue danger, odeur nette ou faible, et proximité ;
+- les libellés sont localisés en français, anglais, espagnol et arabe.
+
+La distance, le rôle, le dash et le vent proviennent de l'état du match. Cette indication est une présentation Client et ne change ni `canDetect()`, ni l'IA, ni les conditions de victoire.
 
 ## 4. Écarts produit et Client encore ouverts
 
