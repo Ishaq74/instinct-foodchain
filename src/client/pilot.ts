@@ -526,36 +526,39 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
   if (biome === "desert") {
     currentScenario = desertPilotScenario;
-    biomeAtmosphereConfig = {
+    const atmosphereConfig: BiomeAtmosphereConfig = {
       count: 180, color: 0xe9c58f, size: 0.1, opacity: 0.28,
       horizontalRange: 24, height: 7, driftSpeed: 1.15, fallSpeed: 0.025,
     };
+    biomeAtmosphereConfig = atmosphereConfig;
     const desertScene = createDesertEnvironment(desertPilotScenario, desertPresentation);
-    biomeMotes = createBiomeAtmosphere("desert", biomeAtmosphereConfig);
+    biomeMotes = createBiomeAtmosphere("desert", atmosphereConfig);
     desertScene.add(biomeMotes);
     return desertScene;
   }
 
   if (biome === "forest") {
     currentScenario = forestPilotScenario;
-    biomeAtmosphereConfig = {
+    const atmosphereConfig: BiomeAtmosphereConfig = {
       count: 140, color: 0xd5e5bd, size: 0.055, opacity: 0.32,
       horizontalRange: 18, height: 9, driftSpeed: 0.12, fallSpeed: 0.16,
     };
+    biomeAtmosphereConfig = atmosphereConfig;
     const forestScene = createForestEnvironment(forestPilotScenario, forestPresentation);
-    biomeMotes = createBiomeAtmosphere("forest", biomeAtmosphereConfig);
+    biomeMotes = createBiomeAtmosphere("forest", atmosphereConfig);
     forestScene.add(biomeMotes);
     return forestScene;
   }
 
   if (biome === "prairie") {
     currentScenario = prairiePilotScenario;
-    biomeAtmosphereConfig = {
+    const atmosphereConfig: BiomeAtmosphereConfig = {
       count: 220, color: 0xfff0b5, size: 0.045, opacity: 0.38,
       horizontalRange: 20, height: 6, driftSpeed: 0.32, fallSpeed: 0.035,
     };
+    biomeAtmosphereConfig = atmosphereConfig;
     const prairieScene = createPrairieEnvironment(prairiePilotScenario, prairiePresentation);
-    biomeMotes = createBiomeAtmosphere("prairie", biomeAtmosphereConfig);
+    biomeMotes = createBiomeAtmosphere("prairie", atmosphereConfig);
     prairieScene.add(biomeMotes);
     return prairieScene;
   }
