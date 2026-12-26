@@ -26,6 +26,7 @@ function createDesertVisualRandom(seed = 0xD35E47): DesertRandomSource {
 }
 
 
+/** Assembles the desert scene from its sky, dunes, decor and gameplay zones. */
 export function createDesertEnvironment(
   scenario: PilotScenario = desertPilotScenario,
   presentation: DesertPresentation = desertPresentation,
@@ -72,6 +73,7 @@ export function createDesertEnvironment(
   scene.add(createDesertGround(presentation, random));
 
   createDesertDecor(scene, presentation, random, windTime);
+  const concealment = new THREE.Group();
   concealment.name = "desert-concealment";
   for (const [index, zone] of scenario.concealmentZones.entries()) {
     const patch = new THREE.Group();
