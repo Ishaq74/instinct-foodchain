@@ -97,6 +97,7 @@ const resultTitle = requiredElement<HTMLElement>("result-title");
 const resultDescription = requiredElement<HTMLElement>("result-description");
 const message = requiredElement<HTMLElement>("message");
 const help = requiredElement<HTMLElement>("help");
+const keyboardMenuHelp = requiredElement<HTMLElement>("keyboard-menu-help");
 const staminaBar = requiredElement<HTMLElement>("stamina");
 const hungerBar = requiredElement<HTMLElement>("hunger");
 const statusText = requiredElement<HTMLElement>("status");
@@ -155,15 +156,18 @@ function renderKeyboardBindings(): void {
 
 function updateKeyboardHelp(): void {
   const binding = (id: KeyboardActionId) => keyboardBindings[id].label;
-  help.textContent = [
-    `${translateText("ZQSD / flèches", language)}`,
+  const helpText = [
+    translateText("ZQSD / flèches", language),
     `${translateText("Sprint", language)} (${binding("run")})`,
     `${translateText("Attaque / esquive", language)} (${binding("action")})`,
     `${translateText("Cri", language)} (${binding("cry")})`,
     `${translateText("Flair", language)} (${binding("flair")})`,
     `${translateText("Vue", language)} (${binding("view")})`,
+    translateText("Échap pause", language),
     translateText("clic dans la scène puis souris pour regarder", language),
   ].join(" · ");
+  help.textContent = helpText;
+  keyboardMenuHelp.textContent = helpText;
 }
 
 function applyLanguage(): void {
@@ -177,6 +181,7 @@ function applyLanguage(): void {
   if (match !== null) updateHud();
   if (applicationState.status === "finished") updatePanels();
   renderQualityOutput.textContent = `${translateText("Échelle de rendu : ", language)}${Math.round(appliedRenderQualityScale * 100)} %`;
+  document.title = translateText("Instinct — Pilote navigateur", language);
 }
 
 function keyboardLabel(event: KeyboardEvent): string {
