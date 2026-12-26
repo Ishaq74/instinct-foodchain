@@ -38,6 +38,14 @@ describe("pilot localization", () => {
     expect(translateText(", vous êtes repéré", "ar")).toBe("، تم رصدك");
   });
 
+  it("translates directional instinct and scent cues", () => {
+    expect(translateText("Instinct : danger", "en")).toBe("Instinct: danger");
+    expect(translateText("Flair : odeur nette", "es")).toBe("Olfato: rastro claro");
+    expect(translateText("Flair : odeur faible, direction incertaine", "ar"))
+      .toBe("الشم: رائحة ضعيفة والاتجاه غير مؤكد");
+    expect(translateText(", tout près", "en")).toBe(", very close");
+  });
+
   it("translates match result statistics", () => {
     expect(translateText("Durée : ", "en")).toBe("Duration: ");
     expect(translateText("Faim du prédateur : ", "es")).toBe("Hambre del depredador: ");
