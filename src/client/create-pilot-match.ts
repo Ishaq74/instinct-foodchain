@@ -31,7 +31,7 @@ const DEFAULT_SETUP: Required<PilotMatchSetup> = {
 /**
  * Builds the Core match from species choices and a gameplay scenario.
  * The Client chooses which scenario is currently playable; this function
- * validates species roles and biome consistency without depending on Three.js.
+ * validates opposing roles and biome consistency without depending on Three.js.
  */
 export function createPilotMatch(
   setup: PilotMatchSetup = {},
@@ -47,11 +47,8 @@ export function createPilotMatch(
     sprintSpeed: baseAiDefinition.sprintSpeed * speedMultiplier,
   };
 
-  if (playerDefinition.role !== "prey") {
-    throw new Error("The pilot player must select a prey species.");
-  }
-  if (aiDefinition.role !== "predator") {
-    throw new Error("The pilot AI must select a predator species.");
+  if (playerDefinition.role === aiDefinition.role) {
+    throw new Error("The pilot match requires one predator and one prey.");
   }
   if (playerDefinition.biome !== scenario.biome || aiDefinition.biome !== scenario.biome) {
     throw new Error(`The selected species must belong to the "${scenario.biome}" pilot scenario.`);
@@ -76,9 +73,16 @@ export function createPilotMatch(
     knownTarget: null,
   });
 
+  const playerSpawn = playerDefinition.role === "prey"
+    ? scenario.playerSpawn
+    : scenario.aiSpawn;
+  const aiSpawn = aiDefinition.role === "predator"
+    ? scenario.aiSpawn
+    : scenario.playerSpawn;
+
   return createMatchState({
-    player: createAnimal(scenario.playerSpawn),
-    ai: createAnimal(scenario.aiSpawn),
+    player: createAnimal(playerSpawn),
+    ai: createAnimal(aiSpawn),
     playerDefinition,
     aiDefinition,
     refuge: scenario.refuge,
