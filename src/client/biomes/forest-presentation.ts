@@ -1,3 +1,5 @@
+import type { BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
+
 /**
  * Forest rendering values only. Gameplay coordinates remain in the scenario
  * and animal behavior remains in Core.
@@ -45,6 +47,7 @@ export interface ForestPresentation {
     readonly count: number;
     readonly color: number;
   };
+  readonly atmosphere: BiomeAtmosphereConfig;
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -93,6 +96,16 @@ export const forestPresentation = {
   logs: {
     count: 28,
     color: 0x513a2b,
+  },
+  atmosphere: {
+    count: 140,
+    color: 0xd5e5bd,
+    size: 0.055,
+    opacity: 0.32,
+    horizontalRange: 18,
+    height: 9,
+    driftSpeed: 0.12,
+    fallSpeed: 0.16,
   },
   refuge: {
     ringColor: 0xc7e4a0,
