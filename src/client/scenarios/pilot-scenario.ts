@@ -22,25 +22,26 @@ function randomScenarioValue(): number {
 }
 
 /**
- * Reproduces the prototype's independent horizontal spawn offsets.
+ * Reproduces the prototype's independent horizontal animal spawns and refuge placement.
  * Web Crypto keeps presentation randomness separate from the AI's Math.random stream.
- * The refuge and biome-specific presentation data remain unchanged.
+ * The source scenario and all biome-specific Z coordinates remain unchanged.
  */
-export function randomizePilotScenarioSpawns(
+export function randomizePilotScenario(
   scenario: PilotScenario,
   random: () => number = randomScenarioValue,
 ): PilotScenario {
-  const randomSpawnX = (): number => {
+  const randomX = (minimum: number, maximum: number): number => {
     const value = random();
     if (!Number.isFinite(value) || value < 0 || value >= 1) {
       throw new RangeError("The scenario random source must return a value in [0, 1).");
     }
-    return -15 + value * 30;
+    return minimum + value * (maximum - minimum);
   };
 
   return {
     ...scenario,
-    playerSpawn: { ...scenario.playerSpawn, x: randomSpawnX() },
-    aiSpawn: { ...scenario.aiSpawn, x: randomSpawnX() },
+    playerSpawn: { ...scenario.playerSpawn, x: randomX(-15, 15) },
+    aiSpawn: { ...scenario.aiSpawn, x: randomX(-15, 15) },
+    refuge: { ...scenario.refuge, x: randomX(-30, 30) },
   };
 }
