@@ -515,18 +515,31 @@ let biomeAtmosphereConfig: BiomeAtmosphereConfig | null = null;
 let atmosphereParticleCount = 0;
 let scene: THREE.Scene;
 
-function createBiomeScene(biome: PilotBiome): THREE.Scene {
+function createBiomeScene(
+  biome: PilotBiome,
+  scenarioOverride?: PilotScenario,
+): THREE.Scene {
   biomeAtmosphere = null;
   biomeAtmosphereConfig = null;
   atmosphereParticleCount = 0;
 
+  const scenario = scenarioOverride ?? (
+    biome === "desert"
+      ? desertPilotScenario
+      : biome === "forest"
+        ? forestPilotScenario
+        : biome === "prairie"
+          ? prairiePilotScenario
+          : savannaPilotScenario
+  );
+  currentScenario = scenario;
+
   if (biome === "desert") {
-    currentScenario = desertPilotScenario;
     const atmosphereConfig = desertPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const desertScene = createDesertEnvironment(
-      desertPilotScenario,
+      scenario,
       desertPresentation,
       undefined,
       biomeWindTime,
@@ -537,12 +550,11 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
   }
 
   if (biome === "forest") {
-    currentScenario = forestPilotScenario;
     const atmosphereConfig = forestPresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const forestScene = createForestEnvironment(
-      forestPilotScenario,
+      scenario,
       forestPresentation,
       undefined,
       biomeWindTime,
@@ -553,12 +565,11 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
   }
 
   if (biome === "prairie") {
-    currentScenario = prairiePilotScenario;
     const atmosphereConfig = prairiePresentation.atmosphere;
     biomeAtmosphereConfig = atmosphereConfig;
     atmosphereParticleCount = atmosphereConfig.count;
     const prairieScene = createPrairieEnvironment(
-      prairiePilotScenario,
+      scenario,
       prairiePresentation,
       undefined,
       biomeWindTime,
@@ -568,12 +579,11 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
     return prairieScene;
   }
 
-  currentScenario = savannaPilotScenario;
   const atmosphereConfig = savannaPresentation.atmosphere;
   biomeAtmosphereConfig = atmosphereConfig;
   atmosphereParticleCount = atmosphereConfig.count;
   const savannaScene = createSavannaEnvironment(
-    savannaPilotScenario,
+    scenario,
     savannaPresentation,
     biomeWindTime,
   );
@@ -581,7 +591,6 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
   savannaScene.add(biomeAtmosphere);
   return savannaScene;
 }
-
 scene = createBiomeScene(currentBiome);
 renderer.domElement.dataset.biome = currentBiome;
 renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
@@ -992,27 +1001,42 @@ function startPilot(): void {
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
   matchAudio.resume();
+
   const setup = selectedSetup();
   const scenario = randomizePilotScenario(currentScenario);
-  setRefugeMarkerX(scenario.refuge.x);
-  const match = createPilotMatch(
-    { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
-    scenario,
-  );
+  const previousScene = scene;
+
   if (flairTrail !== null) {
     scene.remove(flairTrail);
     disposeFlairTrail(flairTrail);
+    flairTrail = null;
   }
-  flairTrail = createFlairTrail(match.playerDefinition.role);
-  scene.add(flairTrail);
   if (playerModel !== null) {
     scene.remove(playerModel.group);
     playerModel.dispose();
+    playerModel = null;
   }
   if (aiModel !== null) {
     scene.remove(aiModel.group);
     aiModel.dispose();
+    aiModel = null;
   }
+
+  scene = createBiomeScene(currentBiome, scenario);
+  renderer.domElement.dataset.biome = currentBiome;
+  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
+  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+  applyRenderQualityMode(renderQualityMode);
+  if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
+  disposeScene(previousScene);
+  setRefugeMarkerX(scenario.refuge.x);
+
+  const match = createPilotMatch(
+    { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
+    scenario,
+  );
+  flairTrail = createFlairTrail(match.playerDefinition.role);
+  scene.add(flairTrail);
   playerModel = createAnimalModel(match.playerDefinition.id);
   aiModel = createAnimalModel(match.aiDefinition.id);
   scene.add(playerModel.group, aiModel.group);
@@ -1039,7 +1063,6 @@ function startPilot(): void {
   showMessage("");
   updatePanels();
 }
-
 function pausePilot(): void {
   if (applicationState.status !== "playing") return;
   applicationState = pauseMatch(applicationState);
