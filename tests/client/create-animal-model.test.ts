@@ -75,6 +75,20 @@ describe("createAnimalModel", () => {
     for (const model of [wolf, lynx, deer, hare]) model.dispose();
   });
 
+  it("creates desert animal models with fennec ears, eagle wings and jerboa hind legs", () => {
+    const fennec = createAnimalModel("fennec");
+    const eagle = createAnimalModel("golden-eagle");
+    const jerboa = createAnimalModel("jerboa");
+
+    expect(fennec.group.getObjectByName("animal-ear-1")).toBeInstanceOf(THREE.Mesh);
+    expect(eagle.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
+    expect(jerboa.group.getObjectByName("animal-leg-1--1")).toBeInstanceOf(THREE.Group);
+    jerboa.updateAnimation(8, 0.2, false, 0.25);
+    expect(jerboa.group.position.y).toBe(0.25);
+
+    for (const model of [fennec, eagle, jerboa]) model.dispose();
+  });
+
   it("rejects species without a presentation model", () => {
     expect(() => createAnimalModel("fennec")).toThrow(
       'No 3D model is defined for "fennec".',
