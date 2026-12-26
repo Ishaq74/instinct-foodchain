@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it } from "vitest";
-import { savannaPresentation } from "@/client/biomes/savanna-presentation";
-import { prairiePresentation } from "@/client/biomes/prairie-presentation";
-import { forestPresentation } from "@/client/biomes/forest-presentation";
-import { desertPresentation } from "@/client/biomes/desert-presentation";
+import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
+import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
+import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
+import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
 import {
   createBiomeAtmosphere,
   updateBiomeAtmosphere,
