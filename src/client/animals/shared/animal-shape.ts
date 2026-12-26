@@ -14,4 +14,18 @@ export interface QuadrupedShape {
   readonly tailLength: number;
   readonly tailRadius: number;
   readonly pattern?: "spot" | "flank" | "stripe" | "rump" | "tip";
+  readonly locomotion?: "bound";
+  readonly gaitMultiplier?: number;
+  readonly hopHeight?: number;
+  readonly rearLegScale?: number;
+  readonly darkSocks?: boolean;
+  readonly bodyAccent?: "stripe" | "spot";
+  readonly rumpPatches?: boolean;
+  readonly tailMidRadiusScale?: number;
+  readonly tailUpperRadiusScale?: number;
+  readonly tailTipRadiusScale?: number;
+  readonly tailTipOffsetScale?: number;
+  readonly tailTipDepthScale?: number;
+  readonly tailTipColor?: string;
+  readonly tailRotationOffset?: number;
 }
