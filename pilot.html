@@ -159,7 +159,7 @@
         position:fixed; z-index:4; inset:0; display:grid;
         grid-template-columns:minmax(0,1fr) clamp(58px,11vw,148px) minmax(0,1fr);
         align-items:end; gap:clamp(6px,1.5vw,20px);
-        padding:0 max(16px,4vw) calc(8vh + env(safe-area-inset-bottom));
+        padding:0 max(16px,4vw) calc(12vh + env(safe-area-inset-bottom));
         box-sizing:border-box; background:linear-gradient(#000 9%,#0000 9% 70%,#000d);
         font-family:Impact,"Arial Narrow",sans-serif; font-style:italic; font-weight:900;
         letter-spacing:.025em; text-align:center; text-shadow:3px 3px 0 #000,0 5px 22px #000b;
@@ -173,7 +173,7 @@
       .clash-name { display:block; max-width:100%; color:#fff; font:italic 900 clamp(20px,4.8vw,66px)/.9 Impact,"Arial Narrow",sans-serif; overflow-wrap:anywhere; }
       .clash-player-side .clash-name { animation:clash-in-left .5s both; }
       .clash-ai-side .clash-name { animation:clash-in-right .5s both; }
-      .clash-versus { justify-self:center; align-self:center; width:100%; color:#ffd35a; font:italic 900 clamp(38px,7vw,88px)/.9 Impact,"Arial Narrow",sans-serif; text-shadow:4px 4px 0 #8a1f0d,0 5px 22px #000b; animation:clash-boom .5s 1.8s both; }
+      .clash-versus { justify-self:center; align-self:end; width:100%; color:#ffd35a; font:italic 900 clamp(38px,7vw,88px)/.9 Impact,"Arial Narrow",sans-serif; text-shadow:4px 4px 0 #8a1f0d,0 5px 22px #000b; animation:clash-boom .5s 1.8s both; }
       @media (max-width:560px) {
         #clash-intro { grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr); gap:5px; padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); padding-bottom:calc(7vh + env(safe-area-inset-bottom)); }
         .clash-name { font-size:clamp(16px,4.5vw,28px); }
