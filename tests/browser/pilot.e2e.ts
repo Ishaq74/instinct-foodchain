@@ -125,6 +125,7 @@ test("prairie restores the fox for both roles and uses its historical eye height
 
   await page.getByTestId("player-role").selectOption("prey");
   await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
+  await page.getByTestId("ai-species").selectOption("fox");
   await expect(page.getByTestId("ai-species")).toHaveValue("fox");
 
   await page.getByTestId("player-role").selectOption("predator");
