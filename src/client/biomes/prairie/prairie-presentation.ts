@@ -29,10 +29,17 @@ export interface PrairiePresentation {
   readonly grass: {
     readonly count: number;
     readonly color: number;
-    readonly height: number;
+    readonly tallBladeCount: number;
+    readonly tallScale: number;
+    readonly shortScale: number;
     readonly width: number;
-    readonly clumpSize: number;
     readonly spreadRadius: number;
+  };
+  readonly trees: {
+    readonly count: number;
+    readonly trunkColor: number;
+    readonly canopyColor: number;
+    readonly canopyHeightScale: number;
   };
   readonly hedgerow: {
     readonly count: number;
@@ -82,13 +89,15 @@ export const prairiePresentation = {
   },
   ground: { size: 600, color: 0x5f8a3d, segments: 100 },
   grass: {
-    count: 900,
-    color: 0x9ccc5a,
-    height: 0.45,
+    count: 9000,
+    tallBladeCount: 6500,
+    color: 0x7faa45,
+    tallScale: 0.65,
+    shortScale: 0.1625,
     width: 1,
-    clumpSize: 9,
-    spreadRadius: 70,
+    spreadRadius: 90,
   },
+  trees: { count: 45, trunkColor: 0x5a3d24, canopyColor: 0x3f6b2e, canopyHeightScale: 1.8 },
   hedgerow: { count: 420, color: 0x3d6b2c, rowOffset: 48 },
   flowers: {
     countPerColor: 220,
