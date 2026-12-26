@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { translateText } from "@/client/localization";
+
+describe("pilot localization", () => {
+  it("keeps French as the source language", () => {
+    expect(translateText("Votre proie", "fr")).toBe("Votre proie");
+  });
+
+  it("translates pilot controls into English and Spanish", () => {
+    expect(translateText("Votre proie", "en")).toBe("Your prey");
+    expect(translateText("Lancer le pilote", "es")).toBe("Iniciar piloto");
+  });
+
+  it("translates the interface into Arabic", () => {
+    expect(translateText("Langue", "ar")).toBe("اللغة");
+    expect(translateText("Reprendre", "ar")).toBe("استئناف");
+  });
+
+  it("translates composed match messages without changing species names", () => {
+    expect(translateText("Gazelle a rejoint le refuge.", "en")).toBe("Gazelle reached the refuge.");
+  });
+});
