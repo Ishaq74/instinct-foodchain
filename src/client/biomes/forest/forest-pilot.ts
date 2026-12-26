@@ -8,7 +8,7 @@ export const forestPilotScenario = {
   id: "forest-pilot",
   biome: "forest",
   playerSpawn: { x: 0, z: 0, angle: 0 },
-  aiSpawn: { x: 0, z: -25, angle: Math.PI },
+  aiSpawn: { x: 0, z: -25, angle: 0 },
   refuge: { x: 0, z: 75 },
   windAngle: Math.PI / 4,
   concealmentZones: [
