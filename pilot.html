@@ -259,7 +259,57 @@
       <section id="menu-options-panel" class="menu-options-panel" data-test="menu-options-panel" hidden>
         <div class="menu-options-card">
           <header><h2 id="menu-options-title">Options</h2><button id="menu-options-close" data-test="menu-options-close" type="button">✕</button></header>
-          <div id="menu-options-content"></div>
+          <div id="menu-options-content">        <div id="settings-controls" data-test="settings-controls">
+        <label for="language">Langue</label>
+        <select id="language" data-test="language">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="ar">العربية</option>
+        </select>
+        <h2>Commandes</h2>
+        <div id="keyboard-bindings" data-test="keyboard-bindings"></div>
+        <button id="reset-keyboard-bindings" data-test="reset-keyboard-bindings" type="button">Réinitialiser les touches</button>
+        <p>Appuyez sur un bouton de commande puis sur la touche souhaitée. Échap annule la saisie.</p>
+        <label for="audio-volume">Volume sonore <output id="audio-volume-value" for="audio-volume">100 %</output></label>
+        <input id="audio-volume" data-test="audio-volume" type="range" min="0" max="150" step="1" value="100" />
+        <label for="camera-sensitivity">Sensibilité caméra <output id="camera-sensitivity-value" for="camera-sensitivity">100 %</output></label>
+        <input id="camera-sensitivity" data-test="camera-sensitivity" type="range" min="0.3" max="2.5" step="0.05" value="1" />
+        <label for="difficulty">Difficulté de l'IA</label>
+        <select id="difficulty" data-test="difficulty">
+          <option value="easy">Facile</option>
+          <option value="normal" selected>Normale</option>
+          <option value="hard">Difficile</option>
+        </select>
+        <label for="ambience">Ambiance</label>
+        <select id="ambience" data-test="ambience">
+          <option value="day" selected>Jour</option>
+          <option value="dusk">Crépuscule</option>
+          <option value="night">Nuit</option>
+        </select>
+        <label for="exposure">Luminosité <output id="exposure-value" for="exposure">115 %</output></label>
+        <input id="exposure" data-test="exposure" type="range" min="0.6" max="1.8" step="0.05" value="1.15" />
+        <label for="shadows">Ombres</label>
+        <select id="shadows" data-test="shadows">
+          <option value="on" selected>Activées</option>
+          <option value="off">Désactivées</option>
+        </select>
+        <label for="developer-mode">Mode développeur</label>
+        <select id="developer-mode" data-test="developer-mode">
+          <option value="off">Désactivé</option>
+          <option value="on">Activé</option>
+        </select>
+        <label for="render-quality-mode">Qualité</label>
+        <select id="render-quality-mode" data-test="render-quality-mode">
+          <option value="auto" selected>Auto</option>
+          <option value="low">Basse</option>
+          <option value="high">Haute</option>
+        </select>
+        <p id="render-quality" data-test="render-quality" data-render-scale="1" data-render-mode="auto">Échelle de rendu : 100 %</p>
+        <p id="keyboard-menu-help"></p>
+        </div>
+
+          </div>
           <button id="menu-options-done" data-test="menu-options-done" type="button">Terminé</button>
         </div>
       </section>
