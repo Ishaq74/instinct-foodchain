@@ -116,6 +116,27 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   expect(browserErrors).toEqual([]);
 });
 
+test("render quality can be set manually and persists after reload", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  const quality = page.getByTestId("render-quality-mode");
+  await quality.selectOption("low");
+  await expect(quality).toHaveValue("low");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "low");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-scale", "0.5");
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("instinct.client.graphics.quality"),
+  )).toBe("low");
+
+  await page.reload();
+  await expect(quality).toHaveValue("low");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "low");
+
+  await quality.selectOption("high");
+  await expect(quality).toHaveValue("high");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "high");
+});
+
 test("audio volume changes immediately and persists after reload", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
