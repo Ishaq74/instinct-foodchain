@@ -45,7 +45,7 @@ import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
 import { prairiePresentation } from "@/client/biomes/prairie-presentation";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import {
-  randomizePilotScenarioSpawns,
+  randomizePilotScenario,
   type PilotScenario,
 } from "@/client/scenarios/pilot-scenario";
 import {
@@ -548,6 +548,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
 
 scene = createBiomeScene(currentBiome);
 renderer.domElement.dataset.biome = currentBiome;
+renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
 ambienceSelect.disabled = currentBiome !== "savanna";
 applyRenderQualityMode(readStoredRenderQuality());
 applyAmbience(readStoredAmbience());
@@ -716,6 +717,7 @@ function selectBiome(biome: PilotBiome): void {
   currentBiome = biome;
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
+  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
   disposeScene(previousScene);
   camera.position.set(0, 4.2, -11);
   camera.lookAt(0, 1, 0);
@@ -919,6 +921,18 @@ function updatePanels(): void {
   }
 }
 
+function setRefugeMarkerX(x: number): void {
+  scene.traverse((object) => {
+    if (
+      object.name.endsWith("-refuge-ring") ||
+      object.name.endsWith("-refuge-beacon")
+    ) {
+      object.position.x = x;
+    }
+  });
+  renderer.domElement.dataset.refugeX = String(x);
+}
+
 function startPilot(): void {
   if (applicationState.status !== "menu" || clashIntro !== null) return;
   renderer.domElement.dataset.previewActive = "false";
@@ -928,9 +942,11 @@ function startPilot(): void {
   keyboard.consumeViewToggleRequest();
   matchAudio.resume();
   const setup = selectedSetup();
+  const scenario = randomizePilotScenario(currentScenario);
+  setRefugeMarkerX(scenario.refuge.x);
   const match = createPilotMatch(
     { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
-    randomizePilotScenarioSpawns(currentScenario),
+    scenario,
   );
   if (flairTrail !== null) {
     scene.remove(flairTrail);
@@ -1002,6 +1018,7 @@ function returnToMenuScreen(): void {
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   showMessage("");
+  setRefugeMarkerX(currentScenario.refuge.x);
   updatePanels();
   camera.position.set(0, 4.2, -11);
   camera.lookAt(0, 1, 0);
