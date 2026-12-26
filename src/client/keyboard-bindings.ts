@@ -38,12 +38,14 @@ export function normalizeKeyboardBindings(value: unknown): KeyboardBindings {
   const defaults=createDefaultKeyboardBindings();
   if(value===null||typeof value!=="object") return defaults;
   const source=value as Record<string,unknown>;
+  const usedCodes = new Set<string>();
   for(const action of KEYBOARD_ACTIONS){
     const candidate=source[action.id];
     if(candidate===null||typeof candidate!=="object") continue;
     const binding=candidate as Record<string,unknown>;
-    if(typeof binding.code==="string"&&binding.code.length>0&&typeof binding.label==="string"&&binding.label.length>0){
+    if(typeof binding.code==="string"&&binding.code.length>0&&typeof binding.label==="string"&&binding.label.length>0&&!usedCodes.has(binding.code)){
       defaults[action.id]={code:binding.code,label:binding.label};
+      usedCodes.add(binding.code);
     }
   }
   return defaults;
@@ -68,8 +70,9 @@ export function resolveKeyboardCode(physicalCode: string, bindings: KeyboardBind
 export function createKeyboardMovementKeys(bindings: KeyboardBindings): KeyboardMovementKeys {
   const inputCode=(id:KeyboardActionId)=>KEYBOARD_ACTIONS.find((action)=>action.id===id)!.inputCode;
   return {
-    forward:[inputCode("forward")], backward:[inputCode("backward")],
-    left:[inputCode("left")], right:[inputCode("right")], run:[inputCode("run")],
+    forward:[inputCode("forward"), "ArrowUp"], backward:[inputCode("backward"), "ArrowDown"],
+    left:[inputCode("left"), "ArrowLeft"], right:[inputCode("right"), "ArrowRight"],
+    run:[inputCode("run"), "ShiftRight"],
   };
 }
 
