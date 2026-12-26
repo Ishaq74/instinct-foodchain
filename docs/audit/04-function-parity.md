@@ -112,7 +112,7 @@ Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet e
 
 ### 3.7 Atmosphère des quatre biomes
 
-La savane conserve ses 300 poussières flottantes historiques ; la prairie, la forêt et le désert disposent respectivement de 220 particules de pollen, 140 particules de sous-bois et 180 grains de poussière. Les quatre configurations atmosphériques sont centralisées dans leurs modules `*-presentation.ts`, au même titre que les couleurs et les paramètres de décor. `src/client/biomes/create-biome-atmosphere.ts` est l'unique implémentation de création et de mise à jour : initialisation déterministe, dérive, retombée, rebouclage horizontal et suivi du joueur. Son générateur pseudo-aléatoire local ne consomme pas le flux du Core. La mise à jour utilise le temps de rendu, pas les ticks de simulation.
+La savane conserve ses 300 poussières flottantes historiques ; la prairie, la forêt et le désert disposent respectivement de 220 particules de pollen, 140 particules de sous-bois et 180 grains de poussière. Les quatre configurations atmosphériques sont centralisées dans leurs modules `*-presentation.ts`, au même titre que les couleurs et les paramètres de décor. `src/client/biomes/create-biome-atmosphere.ts` est l'unique implémentation de création et de mise à jour : initialisation déterministe, dérive, retombée, rebouclage horizontal et suivi du joueur. Son générateur pseudo-aléatoire local ne consomme pas le flux du Core. Les placements de décor des quatre biomes utilisent également `createBiomeVisualRandom()` avec des graines distinctes ; les constructeurs de scène ne consomment plus `Math.random`. La mise à jour utilise le temps de rendu, pas les ticks de simulation.
 
 ### 3.6 Retour directionnel de l'instinct
 
