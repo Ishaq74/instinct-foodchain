@@ -906,6 +906,9 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["DUEL","DUEL","DUELO","مواجهة"],
   ["Changer de camp","Switch sides","Cambiar de bando","تبديل الطرف"],
   ["contre","against","contra","ضد"],
+  ["Proie","Prey","Presa","فريسة"],
+  ["Choisir votre camp","Choose your side","Elige tu bando","اختر طرفك"],
+
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
