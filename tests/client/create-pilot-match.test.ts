@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPilotMatch } from "@/client/create-pilot-match";
 import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
+import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
@@ -38,6 +39,21 @@ describe("createPilotMatch", () => {
     expect(match.refuge).toBe(prairiePilotScenario.refuge);
   });
 
+  it("creates a forest match with deer prey and wolf predator definitions", () => {
+    const match = createPilotMatch(
+      { playerSpeciesId: "deer", aiSpeciesId: "wolf" },
+      forestPilotScenario,
+    );
+
+    expect(match.playerDefinition.id).toBe("deer");
+    expect(match.aiDefinition.id).toBe("wolf");
+    expect(match.playerDefinition.biome).toBe("forest");
+    expect(match.aiDefinition.biome).toBe("forest");
+    expect(match.player).toMatchObject({ x: 0, z: 0 });
+    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.refuge).toBe(forestPilotScenario.refuge);
+  });
+
   it("scales only the AI movement speeds according to the selected difficulty", () => {
     const normal = createPilotMatch();
     const easy = createPilotMatch({ difficulty: "easy" });
@@ -58,7 +74,7 @@ describe("createPilotMatch", () => {
     );
   });
 
-  it("rejects species from a biome not yet implemented by the pilot scene", () => {
+  it("rejects species from a different biome than the supplied scenario", () => {
     expect(() => createPilotMatch({ playerSpeciesId: "deer" })).toThrow(
       'The selected species must belong to the "savanna" pilot scenario.',
     );
