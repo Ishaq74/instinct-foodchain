@@ -22,6 +22,11 @@ describe("createDesertEnvironment", () => {
     expect(scene.getObjectByName("desert-refuge-ring")).toBeInstanceOf(THREE.Mesh);
     expect(scene.getObjectByName("desert-refuge-beacon")).toBeInstanceOf(THREE.Mesh);
 
+    const scrub = scene.getObjectByName("desert-scrub-0") as THREE.InstancedMesh;
+    expect(scrub.material.customProgramCacheKey()).toContain(
+      `instinct-biome-wind:${desertPresentation.wind.amplitude}`,
+    );
+
     const rocks = scene.getObjectByName("desert-rock-instances") as THREE.InstancedMesh;
     expect(rocks.count).toBe(desertPresentation.rocks.count);
     expect(rocks.frustumCulled).toBe(false);
