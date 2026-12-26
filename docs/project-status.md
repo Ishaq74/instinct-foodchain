@@ -78,3 +78,8 @@ Le développeur a ensuite confirmé que les lots de localisation, remappage clav
 4. Décider seulement après cette validation du futur point d'entrée principal et du devenir de `pilot.html`.
 
 Le contrat `PilotScenario` est partagé par `savannaPilotScenario`, `prairiePilotScenario`, `forestPilotScenario` et `desertPilotScenario`, dans leurs modules de scénario respectifs. Ces données ne contiennent ni objets Three.js ni état Core mutable. `createPilotMatch()` construit l'état Core à partir du scénario du biome choisi ; le rendu utilise les coordonnées de refuge et de zones utiles à la scène. Les quatre configurations sont déterministes. Aucun nouveau paquet n'est ajouté.
+
+
+## Prévisualisation 3D du menu
+
+Le menu du pilote affiche maintenant les deux modèles 3D sélectionnés, sur l'environnement du biome actif. Le changement de rôle, d'espèce ou de biome reconstruit uniquement le modèle concerné ; les ressources du modèle remplacé sont libérées. Le retour au menu après une partie réinitialise la caméra et réutilise les modèles de prévisualisation. Le démarrage remplace proprement ces modèles par ceux de la partie. Le test navigateur vérifie les espèces affichées dans la scène et la transition vers une partie. Cette prévisualisation est une première parité fonctionnelle ; le cadrage et la composition restent à comparer au prototype.
