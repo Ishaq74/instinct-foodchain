@@ -1568,7 +1568,10 @@ function animate(timestamp: number): void {
   biomeWindTime.value = timestamp / 600;
   if (document.visibilityState === "hidden") {
     lastQualityFrameTimestamp = null;
+    diagnosticWindowStartedAt = null;
     previousDiagnosticFrameAt = null;
+    diagnosticFrameCount = 0;
+    diagnosticWorstFrameMilliseconds = 0;
     return;
   }
 
