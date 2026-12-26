@@ -366,10 +366,32 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
           [2, [0.45, 0.06, -0.1, 0.28]],
           [3, [0.65, -0.14, -0.2, 0.3]],
         ] as const) {
-          const antler = addCylinder(head, `animal-antler-${side}-${index}`,
-            pale, 0.01, 0.028, length,
-            side * (shape.headRadius * 0.3 + y * 0.38), shape.headRadius + y, z);
+          const antler = addCylinder(
+            head,
+            index === 0 ? `animal-antler-${side}` : `animal-antler-${side}-branch-${index}`,
+            pale,
+            0.01,
+            0.028,
+            length,
+            side * (shape.headRadius * 0.3 + y * 0.38),
+            shape.headRadius + y,
+            z,
+          );
           antler.rotation.z = -side * rotation;
+          if (index === 0) {
+            const tine = addCylinder(
+              head,
+              `animal-antler-tine-${side}`,
+              pale,
+              0.012,
+              0.025,
+              0.28,
+              side * (shape.headRadius * 0.3 + y * 0.38 + 0.08),
+              shape.headRadius + y + 0.13,
+              z,
+            );
+            tine.rotation.z = -side * 0.7;
+          }
         }
       }
 
