@@ -56,6 +56,21 @@ describe("createBiomeAtmosphere", () => {
     expect(particles.geometry.getAttribute("position").count).toBe(atmosphere.count);
   });
 
+  it("wraps particles to the bottom when the wind lifts them above the field", () => {
+    const savannaConfig: BiomeAtmosphereConfig = {
+      ...config,
+      fallSpeed: 0.12,
+      fallVariation: 0.15,
+    };
+    particles = createBiomeAtmosphere("savanna", savannaConfig, () => 0.5);
+    (particles.geometry.getAttribute("position") as THREE.BufferAttribute).setY(
+      0,
+      savannaConfig.height - 0.01,
+    );
+    updateBiomeAtmosphere(particles, savannaConfig, 1, 900 * Math.PI / 2, { x: 0, z: 0 });
+    expect(particles.geometry.getAttribute("position").getY(0)).toBe(0);
+  });
+
   it("uses a stable visual random stream without touching gameplay randomness", () => {
     const first = createBiomeAtmosphere("forest", config);
     const second = createBiomeAtmosphere("forest", config);
