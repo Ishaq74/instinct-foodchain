@@ -102,3 +102,8 @@ Le Client applique trois tirages indépendants aux positions horizontales de dé
 Le Client calcule à chaque mise à jour du HUD si l'IA détecte le joueur à cet instant, en réutilisant `canDetect()` avec les positions, la vitesse, le vent, la portée visuelle et les zones de camouflage du match. L'indicateur « vous êtes repéré » reste distinct de la mémoire différée de poursuite de l'IA.
 
 Le HUD reprend aussi le retour directionnel historique : une flèche rouge signale le danger lorsque le joueur est une proie proche du prédateur ; pendant le flair, elle pointe vers l'adversaire et reprend le seuil de confiance lié au vent (> 0,3), avec atténuation et léger brouillage lorsque la direction est incertaine. Le texte indique danger, odeur nette ou faible et proximité. Les libellés sont localisés dans les quatre langues prises en charge. Ce calcul reste côté Client et ne modifie pas les règles Core.
+
+
+## Atmosphère des quatre biomes
+
+Les quatre scènes possèdent maintenant une couche atmosphérique animée. La savane conserve ses 300 poussières historiques ; la prairie ajoute 220 particules claires, la forêt 140 particules de sous-bois et le désert 180 grains de poussière. Les trois nouvelles couches utilisent `create-biome-atmosphere.ts`, avec des paramètres distincts, un générateur visuel déterministe indépendant de l'IA et une mise à jour bornée par le delta de rendu. Le test unitaire couvre l'initialisation, la reproductibilité, la dérive, la retombée et le rebouclage ; le test navigateur vérifie la présence de la bonne couche après chaque changement de biome.
