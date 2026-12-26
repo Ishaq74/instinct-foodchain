@@ -85,8 +85,8 @@ test("clash intro presents both selected animals with the prototype visual treat
 
   const intro = page.getByTestId("clash-intro");
   await expect(intro).toBeVisible();
-  await expect(page.getByTestId("clash-player-name")).toHaveText("Gazelle");
-  await expect(page.getByTestId("clash-ai-name")).toHaveText("Lionne");
+  await expect(page.locator("#clash-player-name")).toHaveText("Gazelle");
+  await expect(page.locator("#clash-ai-name")).toHaveText("Lionne");
   const presentation = await intro.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
