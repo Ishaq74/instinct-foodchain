@@ -64,10 +64,13 @@ export function rebindKeyboardAction(bindings: KeyboardBindings, actionId: Keybo
 
 /** Converts a physical event.code into the stable logical code expected by Client input. */
 export function resolveKeyboardCode(physicalCode: string, bindings: KeyboardBindings): string {
-  return KEYBOARD_ACTIONS.find(({id})=>bindings[id].code===physicalCode)?.inputCode ?? physicalCode;
+  const assignedAction = KEYBOARD_ACTIONS.find(({id}) => bindings[id].code === physicalCode);
+  if (assignedAction) return assignedAction.inputCode;
+  const isFormerDefaultBinding = KEYBOARD_ACTIONS.some(({inputCode}) => inputCode === physicalCode);
+  return isFormerDefaultBinding ? "" : physicalCode;
 }
 
-export function createKeyboardMovementKeys(bindings: KeyboardBindings): KeyboardMovementKeys {
+export function createKeyboardMovementKeys(_bindings: KeyboardBindings): KeyboardMovementKeys {
   const inputCode=(id:KeyboardActionId)=>KEYBOARD_ACTIONS.find((action)=>action.id===id)!.inputCode;
   return {
     forward:[inputCode("forward"), "ArrowUp"], backward:[inputCode("backward"), "ArrowDown"],
