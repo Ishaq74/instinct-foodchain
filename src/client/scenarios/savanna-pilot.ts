@@ -1,15 +1,6 @@
-import type { ConcealmentZone } from "@/core/perception/is-hidden";
-import type { BiomeId } from "@/core/types/animal";
+import type { PilotScenario } from "@/client/scenarios/pilot-scenario";
 
-export interface PilotScenario {
-  readonly id: string;
-  readonly biome: BiomeId;
-  readonly playerSpawn: Readonly<{ x: number; z: number; angle: number }>;
-  readonly aiSpawn: Readonly<{ x: number; z: number; angle: number }>;
-  readonly refuge: Readonly<{ x: number; z: number }>;
-  readonly windAngle: number;
-  readonly concealmentZones: readonly ConcealmentZone[];
-}
+export type { PilotScenario } from "@/client/scenarios/pilot-scenario";
 
 /**
  * Deterministic gameplay layout for the current savanna pilot.
