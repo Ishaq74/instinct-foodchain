@@ -18,6 +18,10 @@ const MODEL_SHAPES: Readonly<Partial<Record<AnimalSpeciesId, AnimalModelShape>>>
   falcon: { color: 0x4b4f58, height: 0, width: 0.22, length: 0.55, legLength: 0, kind: "bird" },
   fox: { color: 0xc4571d, height: 0.55, width: 0.25, length: 0.6, legLength: 0.5, kind: "quadruped" },
   rabbit: { color: 0x8d7b66, height: 0.3, width: 0.22, length: 0.34, legLength: 0.2, kind: "quadruped" },
+  wolf: { color: 0x6d706b, height: 0.72, width: 0.34, length: 0.82, legLength: 0.68, kind: "quadruped" },
+  lynx: { color: 0x9a8b70, height: 0.62, width: 0.32, length: 0.65, legLength: 0.56, kind: "quadruped" },
+  deer: { color: 0x9a7652, height: 0.95, width: 0.3, length: 0.75, legLength: 0.95, kind: "quadruped" },
+  hare: { color: 0x8c8272, height: 0.28, width: 0.2, length: 0.38, legLength: 0.22, kind: "quadruped" },
 };
 
 const BELLY_COLOR = 0xead9b5;
@@ -49,7 +53,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
   const dark = new THREE.MeshStandardMaterial({ color: DARK_COLOR, roughness: 1 });
   const black = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 1 });
   const paw = new THREE.MeshStandardMaterial({
-    color: speciesId === "gazelle" || speciesId === "zebra" ? PAW_COLOR : shape.color,
+    color: speciesId === "gazelle" || speciesId === "zebra" || speciesId === "deer" ? PAW_COLOR : shape.color,
     roughness: 1,
   });
   const materials: THREE.Material[] = [coat, belly, dark, black, paw];
@@ -134,8 +138,9 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
 
     if (shape.kind !== "bird") {
       const earHeight = speciesId === "rabbit" ? 0.42
-        : speciesId === "fox" ? 0.24
-          : speciesId === "gazelle" || speciesId === "zebra" ? 0.22 : 0.13;
+        : speciesId === "hare" ? 0.38
+          : speciesId === "fox" ? 0.24
+            : speciesId === "gazelle" || speciesId === "zebra" ? 0.22 : 0.13;
       const ear = new THREE.Mesh(
         new THREE.ConeGeometry(shape.width * 0.2, earHeight, 8),
         coat,
@@ -153,6 +158,27 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
       horn.position.set(side * 0.08, 0.55, -0.15);
       horn.rotation.x = -0.45;
       head.add(horn);
+    }
+
+    if (speciesId === "deer") {
+      const antler = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.58, 7), dark);
+      antler.name = `animal-antler-${side}`;
+      antler.position.set(side * 0.14, 0.42, -0.08);
+      antler.rotation.z = -side * 0.16;
+      head.add(antler);
+      const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, 0.28, 6), dark);
+      tine.name = `animal-antler-tine-${side}`;
+      tine.position.set(side * 0.22, 0.63, -0.08);
+      tine.rotation.z = -side * 0.7;
+      head.add(tine);
+    }
+
+    if (speciesId === "lynx") {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 6), dark);
+      tuft.name = `animal-ear-tuft-${side}`;
+      tuft.position.set(side * shape.width * 0.36, shape.width * 0.5 + 0.2, -shape.width * 0.1);
+      tuft.rotation.z = -side * 0.2;
+      head.add(tuft);
     }
 
     if (shape.kind === "bird") {
@@ -204,15 +230,25 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     addSphere(head, "animal-beak", new THREE.MeshStandardMaterial({ color: 0xd9a521 }), 0, -0.02, 0.19,
       0.05, 0.05, 0.09);
     addSphere(group, "animal-tail-feathers", coat, 0, 0, -0.7, 0.2, 0.03, 0.3);
-  } else if (speciesId !== "rabbit") {
+  } else if (speciesId === "wolf") {
+    addSphere(group, "animal-tail", coat, 0, shape.height + 0.08, -shape.length * 1.2,
+      0.18, 0.2, 0.42);
+    addSphere(group, "animal-tail-tip", dark, 0, shape.height + 0.08, -shape.length * 1.55,
+      0.13, 0.14, 0.16);
+  } else if (speciesId === "lynx") {
+    addSphere(group, "animal-tail", coat, 0, shape.height + 0.02, -shape.length * 1.05,
+      0.12, 0.12, 0.2);
+    addSphere(group, "animal-tail-tip", dark, 0, shape.height + 0.02, -shape.length * 1.22,
+      0.1, 0.1, 0.09);
+  } else if (speciesId === "hare" || speciesId === "rabbit") {
+    addSphere(group, "animal-tail", belly, 0, shape.height + 0.08, -shape.length,
+      0.1, 0.1, 0.1);
+  } else {
     const tail = addLimb(group, coat, shape.width * 0.13,
       shape.width * (speciesId === "fox" ? 0.45 : 0.1), shape.length * 1.1);
     tail.name = "animal-tail";
     tail.position.set(0, shape.height - 0.05, -shape.length * 1.3);
     tail.rotation.x = 1.15;
-  } else {
-    addSphere(group, "animal-tail", belly, 0, shape.height + 0.08, -shape.length,
-      0.1, 0.1, 0.1);
   }
 
   const beakMaterial = head.getObjectByName("animal-beak");
@@ -223,7 +259,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     updateAnimation(speed, deltaSeconds, isDashing, groundHeight) {
       animationTime += deltaSeconds;
       animationPhase += Math.max(0, speed) * deltaSeconds *
-        (speciesId === "rabbit" ? 2.5 : 1.4);
+        (speciesId === "rabbit" || speciesId === "hare" ? 2.5 : 1.4);
       const gait = Math.min(0.8, Math.max(0, speed) / 10);
       for (const { pivot, direction } of legPivots) {
         pivot.rotation.x = Math.sin(animationPhase * 2) * direction * gait;
@@ -234,8 +270,8 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
           : direction * Math.sin(animationTime * (1000 / 150)) * 0.45;
       }
       group.position.y = groundHeight +
-        (speciesId === "rabbit" && speed > 1
-          ? Math.abs(Math.sin(animationPhase)) * 0.35
+        ((speciesId === "rabbit" || speciesId === "hare") && speed > 1
+          ? Math.abs(Math.sin(animationPhase)) * (speciesId === "hare" ? 0.3 : 0.35)
           : 0);
     },
     dispose() {
