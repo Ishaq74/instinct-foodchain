@@ -34,24 +34,24 @@ import {
   updateClashIntro,
   type ClashIntro,
 } from "@/client/effects/create-clash-intro";
-import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna-environment";
 import { createBiomeAtmosphere, updateBiomeAtmosphere, type BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
-import { createPrairieEnvironment } from "@/client/biomes/create-prairie-environment";
-import { createForestEnvironment } from "@/client/biomes/create-forest-environment";
-import { forestPresentation } from "@/client/biomes/forest-presentation";
-import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
-import { createDesertEnvironment } from "@/client/biomes/create-desert-environment";
-import { desertPresentation } from "@/client/biomes/desert-presentation";
-import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
-import { prairiePresentation } from "@/client/biomes/prairie-presentation";
-import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
+import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
+import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
+import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
+import { forestPilotScenario } from "@/client/biomes/forest/forest-pilot";
+import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
+import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
+import { desertPilotScenario } from "@/client/biomes/desert/desert-pilot";
+import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
+import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
 import {
   randomizePilotScenario,
   type PilotScenario,
-} from "@/client/scenarios/pilot-scenario";
-import { savannaPresentation } from "@/client/biomes/savanna-presentation";
-import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/apply-savanna-ambience";
-import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
+} from "@/client/biomes/pilot-scenario";
+import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
+import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/savanna/apply-savanna-ambience";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
 import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
 import {
   createDefaultKeyboardBindings,
