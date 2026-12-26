@@ -20,6 +20,11 @@ describe("createPrairieEnvironment", () => {
     expect(scene.getObjectByName("prairie-refuge-beacon")).toBeInstanceOf(THREE.Mesh);
     expect(scene.getObjectByName("prairie-concealment")?.children).toHaveLength(4);
 
+    const grass = scene.getObjectByName("prairie-grass-instances") as THREE.InstancedMesh;
+    expect(grass.material.customProgramCacheKey()).toContain(
+      `instinct-biome-wind:${prairiePresentation.wind.amplitude}`,
+    );
+
     const expectedInstances: readonly (readonly [string, number])[] = [
       ["prairie-rock-instances", prairiePresentation.rocks.count],
       ["prairie-grass-instances", prairiePresentation.grass.count],
