@@ -29,7 +29,6 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
   group.name = `animal-model-${speciesId}`;
   const geometries = new Set<THREE.BufferGeometry>();
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
-  const headPivots: THREE.Group[] = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   let animationPhase = 0;
   let animationTime = 0;
@@ -202,7 +201,6 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
 
     const head = new THREE.Group();
     head.name = "animal-head";
-    headPivots.push(head);
     head.position.set(
       0,
       shape.height + shape.neckY + shape.headRadius * 0.15,
@@ -457,7 +455,11 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
     }
   }
 
-  mergeStaticAnimalGeometry(group, [...headPivots, ...legPivots, ...wingPivots].map(({ pivot }) => pivot), geometries);
+  mergeStaticAnimalGeometry(
+    group,
+    [...legPivots.map(({ pivot }) => pivot), ...wingPivots.map(({ pivot }) => pivot)],
+    geometries,
+  );
 
   return {
     group,
