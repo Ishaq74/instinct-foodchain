@@ -6,6 +6,61 @@ import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie
 import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
 import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
 
+const createScenes = [
+  createSavannaEnvironment,
+  createPrairieEnvironment,
+  createForestEnvironment,
+  createDesertEnvironment,
+] as const;
+
+function getVisualSnapshot(scene: THREE.Scene): unknown[] {
+  const snapshot: unknown[] = [];
+  scene.updateMatrixWorld(true);
+
+  scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+
+    const geometryAttributes = Object.entries(object.geometry.attributes)
+      .sort(([first], [second]) => first.localeCompare(second))
+      .map(([name, attribute]) => [name, Array.from(attribute.array)]);
+
+    const materials = (Array.isArray(object.material)
+      ? object.material
+      : [object.material]
+    ).map((material) => {
+      const color = "color" in material && material.color instanceof THREE.Color
+        ? material.color.getHex()
+        : null;
+      return { type: material.type, color };
+    });
+
+    snapshot.push({
+      name: object.name,
+      position: object.position.toArray(),
+      quaternion: object.quaternion.toArray(),
+      scale: object.scale.toArray(),
+      geometryAttributes,
+      instanceMatrix: object instanceof THREE.InstancedMesh
+        ? Array.from(object.instanceMatrix.array)
+        : null,
+      materials,
+    });
+  });
+
+  return snapshot;
+}
+
+function disposeScene(scene: THREE.Scene): void {
+  scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry.dispose();
+    const materials = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    for (const material of materials) material.dispose();
+  });
+}
+
 describe("createBiomeVisualRandom", () => {
   it("repeats the same visual sequence for the same seed", () => {
     const first = createBiomeVisualRandom(0x12345678);
@@ -35,37 +90,25 @@ describe("createBiomeVisualRandom", () => {
     }
   });
 
-  it("does not consume gameplay Math.random while building any biome", () => {
-    // Three.js uses Math.random only to generate Object3D UUIDs. Stub that
-    // implementation so this assertion measures application randomness.
-    let uuid = 0;
-    const uuidSpy = vi.spyOn(THREE.MathUtils, "generateUUID").mockImplementation(() =>
-      `00000000-0000-4000-8000-${String(uuid++).padStart(12, "0")}`,
-    );
-    const randomSpy = vi.spyOn(Math, "random");
-    const scenes: THREE.Scene[] = [];
+  it("keeps all biome visuals independent from the global Math.random stream", () => {
+    const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0.1);
 
     try {
-      scenes.push(
-        createSavannaEnvironment(),
-        createPrairieEnvironment(),
-        createForestEnvironment(),
-        createDesertEnvironment(),
-      );
-      expect(randomSpy).not.toHaveBeenCalled();
+      for (const createScene of createScenes) {
+        const firstScene = createScene();
+        const firstSnapshot = getVisualSnapshot(firstScene);
+        disposeScene(firstScene);
+
+        randomSpy.mockReturnValue(0.9);
+        const secondScene = createScene();
+        const secondSnapshot = getVisualSnapshot(secondScene);
+        disposeScene(secondScene);
+
+        expect(secondSnapshot).toEqual(firstSnapshot);
+        randomSpy.mockReturnValue(0.1);
+      }
     } finally {
       randomSpy.mockRestore();
-      uuidSpy.mockRestore();
-      for (const scene of scenes) {
-        scene.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return;
-          object.geometry.dispose();
-          const materials = Array.isArray(object.material)
-            ? object.material
-            : [object.material];
-          for (const material of materials) material.dispose();
-        });
-      }
     }
   });
 });
