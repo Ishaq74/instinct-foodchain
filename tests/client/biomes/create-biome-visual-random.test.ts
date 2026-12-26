@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { describe, expect, it, vi } from "vitest";
 import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
+import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna-environment";
+import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
+import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
+import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
 
 describe("createBiomeVisualRandom", () => {
   it("repeats the same visual sequence for the same seed", () => {
@@ -30,3 +35,30 @@ describe("createBiomeVisualRandom", () => {
     }
   });
 });
+
+  it("does not consume gameplay Math.random while building any biome", () => {
+    const randomSpy = vi.spyOn(Math, "random");
+    const scenes: THREE.Scene[] = [];
+
+    try {
+      scenes.push(
+        createSavannaEnvironment(),
+        createPrairieEnvironment(),
+        createForestEnvironment(),
+        createDesertEnvironment(),
+      );
+      expect(randomSpy).not.toHaveBeenCalled();
+    } finally {
+      randomSpy.mockRestore();
+      for (const scene of scenes) {
+        scene.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+          for (const material of materials) material.dispose();
+        });
+      }
+    }
+  });
