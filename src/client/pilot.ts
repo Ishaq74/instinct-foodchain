@@ -398,6 +398,17 @@ function applyRenderQualityMode(value: string): void {
       : adaptiveRenderQuality.scale;
 
   appliedRenderQualityScale = scale;
+  scene.traverse((object) => {
+    if (!(object instanceof THREE.InstancedMesh)) return;
+    const fullCount =
+      typeof object.userData.fullInstanceCount === "number"
+        ? object.userData.fullInstanceCount
+        : object.count;
+    object.userData.fullInstanceCount = fullCount;
+    object.count = renderQualityMode === "low"
+      ? Math.max(1, Math.floor(fullCount * 0.3))
+      : fullCount;
+  });
   renderer.setPixelRatio(maximumDevicePixelRatio * scale);
   renderQualityOutput.dataset.renderScale = String(scale);
   renderQualityOutput.dataset.renderMode = renderQualityMode;
@@ -411,7 +422,6 @@ function applyRenderQualityMode(value: string): void {
   }
 }
 
-applyRenderQualityMode(readStoredRenderQuality());
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -425,6 +435,7 @@ const scene = createSavannaEnvironment(
 );
 const savannaMotes = createSavannaAtmosphere(savannaPresentation);
 scene.add(savannaMotes);
+applyRenderQualityMode(readStoredRenderQuality());
 applyAmbience(readStoredAmbience());
 applyExposure(readStoredNumber(EXPOSURE_STORAGE_KEY, readLegacyNumber("expo", 1.15), 0.6, 1.8));
 applyShadows(readStoredShadows());
