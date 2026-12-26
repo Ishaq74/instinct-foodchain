@@ -57,16 +57,8 @@ export function createSavannaEnvironment(
     roughness: presentation.concealment.patchRoughness,
     transparent: true,
     opacity: presentation.concealment.patchOpacity,
+    depthWrite: false,
   });
-  const grassMaterial = new THREE.MeshStandardMaterial({
-    color: presentation.concealment.grassColor,
-    roughness: presentation.concealment.grassRoughness,
-  });
-  const grassGeometry = new THREE.ConeGeometry(
-    presentation.concealment.grassBladeRadius,
-    presentation.concealment.grassBladeHeight,
-    presentation.concealment.grassBladeSegments,
-  );
 
   for (const [zoneIndex, zone] of scenario.concealmentZones.entries()) {
     const patch = new THREE.Mesh(
@@ -77,24 +69,6 @@ export function createSavannaEnvironment(
     patch.rotation.x = -Math.PI / 2;
     patch.position.set(zone.x, 0.025, zone.z);
     concealment.add(patch);
-
-    for (
-      let index = 0;
-      index < presentation.concealment.bladesPerZone;
-      index += 1
-    ) {
-      const angle =
-        (index / presentation.concealment.bladesPerZone) * Math.PI * 2;
-      const radius = zone.radius * (0.35 + (index % 3) * 0.15);
-      const blade = new THREE.Mesh(grassGeometry, grassMaterial);
-      blade.position.set(
-        zone.x + Math.cos(angle) * radius,
-        0.55,
-        zone.z + Math.sin(angle) * radius,
-      );
-      blade.rotation.z = Math.sin(index * 3) * 0.18;
-      concealment.add(blade);
-    }
   }
   scene.add(concealment);
 
