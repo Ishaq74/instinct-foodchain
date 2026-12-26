@@ -84,6 +84,7 @@ const exposureInput = requiredElement<HTMLInputElement>("exposure");
 const exposureOutput = requiredElement<HTMLOutputElement>("exposure-value");
 const shadowsSelect = requiredElement<HTMLSelectElement>("shadows");
 const renderQualityOutput = requiredElement<HTMLElement>("render-quality");
+const renderQualitySelect = requiredElement<HTMLSelectElement>("render-quality-mode");
 const languageSelect = requiredElement<HTMLSelectElement>("language");
 const keyboardBindingsList = requiredElement<HTMLElement>("keyboard-bindings");
 const resetKeyboardBindingsButton = requiredElement<HTMLButtonElement>("reset-keyboard-bindings");
@@ -115,9 +116,12 @@ const AI_DIFFICULTY_STORAGE_KEY = "instinct.client.ai.difficulty";
 const AMBIENCE_STORAGE_KEY = "instinct.client.graphics.ambience";
 const EXPOSURE_STORAGE_KEY = "instinct.client.graphics.exposure";
 const SHADOWS_STORAGE_KEY = "instinct.client.graphics.shadows";
+const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
 type PilotDifficulty = "easy" | "normal" | "hard";
+type RenderQualityMode = "auto" | "low" | "high";
+let renderQualityMode: RenderQualityMode = "auto";
 let cameraSensitivity = 1;
 
 function saveLanguage(): void {
@@ -339,6 +343,22 @@ function applyShadows(value: string): void {
   renderer.shadowMap.enabled = enabled;
   try { localStorage.setItem(SHADOWS_STORAGE_KEY, enabled ? "on" : "off"); } catch { /* Session-only when storage is unavailable. */ }
 }
+function readStoredRenderQuality(): RenderQualityMode {
+  try {
+    const stored = localStorage.getItem(RENDER_QUALITY_STORAGE_KEY);
+    if (stored === "auto" || stored === "low" || stored === "high") return stored;
+
+    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
+    const legacyQuality = legacy.q;
+    if (legacyQuality === "auto" || legacyQuality === "low" || legacyQuality === "high") {
+      return legacyQuality;
+    }
+  } catch {
+    // Use automatic quality when storage is unavailable or malformed.
+  }
+  return "auto";
+}
+
 function readStoredAudioVolume(): number {
   return readStoredNumber(AUDIO_VOLUME_STORAGE_KEY, readLegacyNumber("vol", 1), 0, 1.5);
 }
@@ -365,6 +385,32 @@ let appliedRenderQualityScale = adaptiveRenderQuality.scale;
 let lastQualityFrameTimestamp: number | null = null;
 renderer.setPixelRatio(maximumDevicePixelRatio * appliedRenderQualityScale);
 renderer.setSize(window.innerWidth, window.innerHeight);
+
+function applyRenderQualityMode(value: string): void {
+  renderQualityMode = value === "low" || value === "high" ? value : "auto";
+  renderQualitySelect.value = renderQualityMode;
+
+  const scale = renderQualityMode === "low"
+    ? 0.75 / maximumDevicePixelRatio
+    : renderQualityMode === "high"
+      ? Math.min(window.devicePixelRatio || 1, 2) / maximumDevicePixelRatio
+      : adaptiveRenderQuality.scale;
+
+  appliedRenderQualityScale = scale;
+  renderer.setPixelRatio(maximumDevicePixelRatio * scale);
+  renderQualityOutput.dataset.renderScale = String(scale);
+  renderQualityOutput.dataset.renderMode = renderQualityMode;
+  renderQualityOutput.textContent =
+    `${translateText("Échelle de rendu : ", language)}${Math.round(scale * 100)} %`;
+
+  try {
+    localStorage.setItem(RENDER_QUALITY_STORAGE_KEY, renderQualityMode);
+  } catch {
+    // The selected mode remains active for this session when storage is unavailable.
+  }
+}
+
+applyRenderQualityMode(readStoredRenderQuality());
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -767,7 +813,7 @@ function animate(timestamp: number): void {
     return;
   }
 
-  if (lastQualityFrameTimestamp !== null) {
+  if (renderQualityMode === "auto" && lastQualityFrameTimestamp !== null) {
     const nextScale = adaptiveRenderQuality.recordFrame(
       timestamp - lastQualityFrameTimestamp,
     );
@@ -928,6 +974,7 @@ difficultySelect.addEventListener("change", () => {
 ambienceSelect.addEventListener("change", () => applyAmbience(ambienceSelect.value));
 exposureInput.addEventListener("input", () => applyExposure(Number(exposureInput.value)));
 shadowsSelect.addEventListener("change", () => applyShadows(shadowsSelect.value));
+renderQualitySelect.addEventListener("change", () => applyRenderQualityMode(renderQualitySelect.value));
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);
