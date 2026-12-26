@@ -22,6 +22,9 @@ const MODEL_SHAPES: Readonly<Partial<Record<AnimalSpeciesId, AnimalModelShape>>>
   lynx: { color: 0x9a8b70, height: 0.62, width: 0.32, length: 0.65, legLength: 0.56, kind: "quadruped" },
   deer: { color: 0x9a7652, height: 0.95, width: 0.3, length: 0.75, legLength: 0.95, kind: "quadruped" },
   hare: { color: 0x8c8272, height: 0.28, width: 0.2, length: 0.38, legLength: 0.22, kind: "quadruped" },
+  fennec: { color: 0xd7b47a, height: 0.48, width: 0.25, length: 0.58, legLength: 0.48, kind: "quadruped" },
+  "golden-eagle": { color: 0x76583a, height: 0, width: 0.28, length: 0.72, legLength: 0, kind: "bird" },
+  jerboa: { color: 0xc49b68, height: 0.34, width: 0.17, length: 0.32, legLength: 0.34, kind: "quadruped" },
 };
 
 const BELLY_COLOR = 0xead9b5;
@@ -139,8 +142,10 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     if (shape.kind !== "bird") {
       const earHeight = speciesId === "rabbit" ? 0.42
         : speciesId === "hare" ? 0.38
-          : speciesId === "fox" ? 0.24
-            : speciesId === "gazelle" || speciesId === "zebra" ? 0.22 : 0.13;
+          : speciesId === "fennec" ? 0.48
+            : speciesId === "jerboa" ? 0.34
+              : speciesId === "fox" ? 0.24
+                : speciesId === "gazelle" || speciesId === "zebra" ? 0.22 : 0.13;
       const ear = new THREE.Mesh(
         new THREE.ConeGeometry(shape.width * 0.2, earHeight, 8),
         coat,
@@ -199,8 +204,11 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
           frontBack * shape.length * 0.6,
         );
         group.add(leg);
-        addLimb(leg, coat, shape.width * 0.34, shape.width * 0.14, shape.legLength + shape.width * 0.1);
-        addSphere(leg, "animal-paw", paw, 0, -shape.legLength, 0.04,
+        const limbLength = speciesId === "jerboa"
+          ? shape.legLength * (frontBack === -1 ? 1.35 : 0.55)
+          : shape.legLength;
+        addLimb(leg, coat, shape.width * 0.34, shape.width * 0.14, limbLength + shape.width * 0.1);
+        addSphere(leg, "animal-paw", paw, 0, -limbLength, 0.04,
           shape.width * 0.2, shape.width * 0.13, shape.width * 0.27);
         legPivots.push({ pivot: leg, direction: side * frontBack });
       }
