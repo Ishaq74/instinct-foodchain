@@ -686,6 +686,24 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "فاز المفترس"
   ],
   [
+    "Durée : ",
+    "Duration: ",
+    "Duración: ",
+    "المدة: "
+  ],
+  [
+    "Faim du prédateur : ",
+    "Predator hunger: ",
+    "Hambre del depredador: ",
+    "جوع المفترس: "
+  ],
+  [
+    "Distance minimale : ",
+    "Closest distance: ",
+    "Distancia mínima: ",
+    "أقصر مسافة: "
+  ],
+  [
     "proie",
     "prey",
     "presa",
