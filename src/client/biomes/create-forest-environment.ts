@@ -5,6 +5,7 @@ import {
   forestPresentation,
   type ForestPresentation,
 } from "@/client/biomes/forest-presentation";
+import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
 
 export type ForestRandomSource = () => number;
 
@@ -42,6 +43,7 @@ export function createForestEnvironment(
   scenario: PilotScenario = forestPilotScenario,
   presentation: ForestPresentation = forestPresentation,
   random: ForestRandomSource = Math.random,
+  windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "forest") {
     throw new Error('The forest environment requires a "forest" scenario.');
@@ -154,9 +156,11 @@ export function createForestEnvironment(
   );
 
   const canopyGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const canopyMaterials = presentation.trees.canopyColors.map(
-    (color) => new THREE.MeshStandardMaterial({ color, roughness: 1 }),
-  );
+  const canopyMaterials = presentation.trees.canopyColors.map((color) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 1 });
+    applyBiomeWind(material, windTime, presentation.wind.amplitude * 0.7);
+    return material;
+  });
   for (let colorIndex = 0; colorIndex < canopyMaterials.length; colorIndex += 1) {
     const selectedTrees = treePlacements.filter((_, index) =>
       index % canopyMaterials.length === colorIndex
@@ -177,9 +181,11 @@ export function createForestEnvironment(
   }
 
   const shrubGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const shrubMaterials = presentation.understory.shrubColors.map(
-    (color) => new THREE.MeshStandardMaterial({ color, roughness: 1 }),
-  );
+  const shrubMaterials = presentation.understory.shrubColors.map((color) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 1 });
+    applyBiomeWind(material, windTime, presentation.wind.amplitude);
+    return material;
+  });
   for (let colorIndex = 0; colorIndex < shrubMaterials.length; colorIndex += 1) {
     const baseCount = Math.floor(
       presentation.understory.shrubCount / shrubMaterials.length,
@@ -207,6 +213,7 @@ export function createForestEnvironment(
     color: presentation.understory.fernColor,
     roughness: 1,
   });
+  applyBiomeWind(fernMaterial, windTime, presentation.wind.amplitude * 1.2);
   createInstances(
     scene,
     "forest-fern-instances",
