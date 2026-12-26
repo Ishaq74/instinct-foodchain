@@ -56,9 +56,28 @@ describe("createAnimalModel", () => {
     fox.dispose();
   });
 
-  it("rejects species without a historical presentation model", () => {
-    expect(() => createAnimalModel("wolf")).toThrow(
-      'No 3D model is defined for "wolf".',
+  it("creates distinct forest animal models and deer antlers", () => {
+    const wolf = createAnimalModel("wolf");
+    const lynx = createAnimalModel("lynx");
+    const deer = createAnimalModel("deer");
+    const hare = createAnimalModel("hare");
+
+    expect(wolf.group.name).toBe("animal-model-wolf");
+    expect(wolf.group.getObjectByName("animal-tail-tip")).toBeInstanceOf(THREE.Mesh);
+    expect(lynx.group.getObjectByName("animal-ear-tuft-1")).toBeInstanceOf(THREE.Mesh);
+    expect(deer.group.getObjectByName("animal-antler-1")).toBeInstanceOf(THREE.Mesh);
+    expect(deer.group.getObjectByName("animal-antler-tine-1")).toBeInstanceOf(THREE.Mesh);
+    expect(hare.group.getObjectByName("animal-ear-1")).toBeInstanceOf(THREE.Mesh);
+
+    hare.updateAnimation(8, 0.2, false, 0.4);
+    expect(hare.group.position.y).toBeGreaterThan(0.4);
+
+    for (const model of [wolf, lynx, deer, hare]) model.dispose();
+  });
+
+  it("rejects species without a presentation model", () => {
+    expect(() => createAnimalModel("fennec")).toThrow(
+      'No 3D model is defined for "fennec".',
     );
   });
 });
