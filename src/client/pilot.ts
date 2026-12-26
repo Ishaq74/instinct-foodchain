@@ -44,7 +44,10 @@ import { desertPresentation } from "@/client/biomes/desert-presentation";
 import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
 import { prairiePresentation } from "@/client/biomes/prairie-presentation";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
-import type { PilotScenario } from "@/client/scenarios/pilot-scenario";
+import {
+  randomizePilotScenarioSpawns,
+  type PilotScenario,
+} from "@/client/scenarios/pilot-scenario";
 import {
   createSavannaAtmosphere,
   updateSavannaAtmosphere,
@@ -926,7 +929,7 @@ function startPilot(): void {
   const setup = selectedSetup();
   const match = createPilotMatch(
     { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
-    currentScenario,
+    randomizePilotScenarioSpawns(currentScenario),
   );
   if (flairTrail !== null) {
     scene.remove(flairTrail);
