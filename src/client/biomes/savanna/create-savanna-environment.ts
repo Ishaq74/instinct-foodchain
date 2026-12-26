@@ -17,6 +17,10 @@ export function createSavannaEnvironment(
   windTime: { value: number } = { value: 0 },
   random: () => number = createBiomeVisualRandom(0x5a7a11a),
 ): THREE.Scene {
+  if (scenario.biome !== "savanna") {
+    throw new Error('The savanna environment requires a "savanna" scenario.');
+  }
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(presentation.scene.backgroundColor);
   scene.fog = new THREE.Fog(
