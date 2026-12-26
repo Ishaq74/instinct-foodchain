@@ -828,6 +828,13 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Prairie","Prairie","Pradera","المرج"],
   ["Lapin","Rabbit","Conejo","أرنب"],
   ["Faucon","Falcon","Halcón","صقر"],
+  ["Votre camp","Your side","Tu bando","طرفك"],
+  ["Votre prédateur","Your predator","Tu depredador","مفترسك"],
+  ["Proie contrôlée par l'IA","AI-controlled prey","Presa controlada por IA","فريسة يتحكم بها الذكاء الاصطناعي"],
+  ["Prédateur","Predator","Depredador","مفترس"],
+  ["Traquez la proie et empêchez-la d'atteindre le refuge.","Hunt the prey and stop it reaching the refuge.","Persigue a la presa e impide que llegue al refugio.","طارد الفريسة وامنعها من الوصول إلى الملجأ."],
+  ["Votre cri révèle votre position à votre adversaire.","Your call reveals your position to your opponent.","Tu grito revela tu posición a tu rival.","صيحتك تكشف موقعك لخصمك."],
+  ["Choisissez votre camp, un biome et les espèces du match.","Choose your side, a biome and the match species.","Elige tu bando, un bioma y las especies del encuentro.","اختر طرفك والمنطقة الحيوية وأنواع الحيوانات في المباراة."],
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
