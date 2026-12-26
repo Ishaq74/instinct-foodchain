@@ -11,6 +11,7 @@ export const prairiePilotScenario = {
   aiSpawn: { x: 0, z: -25, angle: Math.PI },
   refuge: { x: 0, z: 75 },
   windAngle: Math.PI / 3,
+  randomizeConcealmentZones: true,
   concealmentZones: [
     { x: -18, z: 8, radius: 8 },
     { x: 17, z: 24, radius: 9 },
