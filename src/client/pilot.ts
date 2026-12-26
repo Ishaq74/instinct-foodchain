@@ -131,7 +131,7 @@ function saveKeyboardBindings(): void {
 
 function rebuildKeyboardInput(): void {
   keyboard.releaseAllHeldKeys();
-  keyboard = new KeyboardMatchInput(createKeyboardMovementKeys(keyboardBindings));
+  keyboard = new KeyboardMatchInput(createKeyboardMovementKeys());
 }
 
 function renderKeyboardBindings(): void {
@@ -201,7 +201,7 @@ function completeKeyboardRebind(event: KeyboardEvent): boolean {
     renderKeyboardBindings();
     return true;
   }
-  if (["ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight", "Tab"].includes(event.code)) {
+  if (event.code === "Unidentified" || ["ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight", "Tab"].includes(event.code)) {
     return true;
   }
   keyboardBindings = rebindKeyboardAction(
