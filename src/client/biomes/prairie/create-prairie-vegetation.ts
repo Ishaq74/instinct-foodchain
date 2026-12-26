@@ -48,6 +48,7 @@ export function createPrairieVegetation(
   );
   grassInstances.name = "prairie-grass-instances";
   grassInstances.frustumCulled = false;
+  grassInstances.receiveShadow = true;
   for (let index = 0; index < grass.count; index += 1) {
     const tall = index < grass.tallBladeCount;
     if (tall && concealmentZones.length > 0) {
