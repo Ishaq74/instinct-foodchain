@@ -136,7 +136,6 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
   const geometries = new Set<THREE.BufferGeometry>();
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
-  const isBird = speciesId === "falcon" || speciesId === "golden-eagle";
   let animationPhase = 0;
   let animationTime = 0;
 
@@ -211,7 +210,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
   const materialsForDetails = [dark, faceDark, innerEar, pale];
   for (const material of materialsForDetails) materials.add(material);
 
-  if (isBird) {
+  if (speciesId === "falcon" || speciesId === "golden-eagle") {
     const isEagle = speciesId === "golden-eagle";
     const birdCoat = isEagle ? "#4a2f18" : "#4b525e";
     const birdBelly = isEagle ? "#7a5a30" : "#e4dccb";
