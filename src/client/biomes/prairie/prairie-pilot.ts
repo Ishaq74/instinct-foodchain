@@ -8,10 +8,10 @@ export const prairiePilotScenario = {
   id: "prairie-pilot",
   biome: "prairie",
   playerSpawn: { x: 0, z: 0, angle: 0 },
-  aiSpawn: { x: 0, z: -25, angle: Math.PI },
+  aiSpawn: { x: 0, z: -45, angle: Math.PI },
   refuge: { x: 0, z: 75 },
   windAngle: Math.PI / 3,
-  randomizeConcealmentZones: true,
+  randomizeHistoricalWorld: true,
   concealmentZones: [
     { x: -18, z: 8, radius: 8 },
     { x: 17, z: 24, radius: 9 },
