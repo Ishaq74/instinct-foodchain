@@ -91,7 +91,6 @@ describe("createClashIntro", () => {
     const player = createAnimalModel("rabbit");
     const ai = createAnimalModel("deer");
     const playerScale = player.group.scale.clone();
-    
     intro = createClashIntro(0, player, ai, false, false);
     const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
@@ -102,25 +101,49 @@ describe("createClashIntro", () => {
     const landscapeBounds = new THREE.Box3()
       .setFromObject(player.group)
       .union(new THREE.Box3().setFromObject(ai.group));
-    const landscapeSphere = landscapeBounds.getBoundingSphere(new THREE.Sphere());
-    const landscapeHalfFov = Math.min(
-      THREE.MathUtils.degToRad(camera.fov * 0.5),
-      Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * (16 / 9)),
+    const landscapeSize = landscapeBounds.getSize(new THREE.Vector3());
+    const landscapeHalfVerticalFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const landscapeHalfHorizontalFov = Math.atan(
+      Math.tan(landscapeHalfVerticalFov) * (16 / 9),
     );
-    expect(camera.position.distanceTo(landscapeSphere.center) * Math.sin(landscapeHalfFov))
-      .toBeGreaterThanOrEqual(landscapeSphere.radius);
+    const landscapeAngle = (1 - 1.6) * 0.22;
+    const landscapeHalfWidth =
+      (Math.abs(Math.cos(landscapeAngle)) * landscapeSize.x +
+        Math.abs(Math.sin(landscapeAngle)) * landscapeSize.z) * 0.5;
+    const landscapeHalfHeight =
+      landscapeSize.y * 0.5 + (landscapeSize.x + landscapeSize.z) * 0.03;
+    const landscapeDistance = camera.position.distanceTo(
+      landscapeBounds.getCenter(new THREE.Vector3()),
+    );
+    expect(landscapeDistance * Math.tan(landscapeHalfHorizontalFov))
+      .toBeGreaterThanOrEqual(landscapeHalfWidth);
+    expect(landscapeDistance * Math.tan(landscapeHalfVerticalFov))
+      .toBeGreaterThanOrEqual(landscapeHalfHeight);
 
+    const landscapePlayerX = Math.abs(player.group.position.x);
     updateClashIntro(intro, 1200, camera, 9 / 16);
     const portraitBounds = new THREE.Box3()
       .setFromObject(player.group)
       .union(new THREE.Box3().setFromObject(ai.group));
-    const portraitSphere = portraitBounds.getBoundingSphere(new THREE.Sphere());
-    const portraitHalfFov = Math.min(
-      THREE.MathUtils.degToRad(camera.fov * 0.5),
-      Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * (9 / 16)),
+    const portraitSize = portraitBounds.getSize(new THREE.Vector3());
+    const portraitHalfVerticalFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const portraitHalfHorizontalFov = Math.atan(
+      Math.tan(portraitHalfVerticalFov) * (9 / 16),
     );
-    expect(camera.position.distanceTo(portraitSphere.center) * Math.sin(portraitHalfFov))
-      .toBeGreaterThanOrEqual(portraitSphere.radius);
+    const portraitAngle = (1.2 - 1.6) * 0.22;
+    const portraitHalfWidth =
+      (Math.abs(Math.cos(portraitAngle)) * portraitSize.x +
+        Math.abs(Math.sin(portraitAngle)) * portraitSize.z) * 0.5;
+    const portraitHalfHeight =
+      portraitSize.y * 0.5 + (portraitSize.x + portraitSize.z) * 0.03;
+    const portraitDistance = camera.position.distanceTo(
+      portraitBounds.getCenter(new THREE.Vector3()),
+    );
+    expect(portraitDistance * Math.tan(portraitHalfHorizontalFov))
+      .toBeGreaterThanOrEqual(portraitHalfWidth);
+    expect(portraitDistance * Math.tan(portraitHalfVerticalFov))
+      .toBeGreaterThanOrEqual(portraitHalfHeight);
+    expect(Math.abs(player.group.position.x)).toBeLessThan(landscapePlayerX);
   });
 
   it("keeps deterministic camera shake around the fitted composition", () => {
