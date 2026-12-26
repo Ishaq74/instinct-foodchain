@@ -605,7 +605,9 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   }
 
   await page.keyboard.down("w");
-  await page.keyboard.down("Shift");
+  // Use the physical code explicitly: the input adapter tracks ShiftLeft and
+  // ShiftRight, while the generic "Shift" alias is layout-dependent in automation.
+  await page.keyboard.down("ShiftLeft");
   try {
     await expect.poll(
       async () => {
