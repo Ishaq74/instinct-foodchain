@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createDesertEnvironment } from "@/client/biomes/create-desert-environment";
 import { desertPresentation } from "@/client/biomes/desert-presentation";
 import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
@@ -36,12 +36,19 @@ describe("createDesertEnvironment", () => {
     });
   });
 
-  it("uses a local visual random stream by default", () => {
-    const globalRandom = vi.spyOn(Math, "random");
-    try {
-      const scene = createDesertEnvironment();
-      expect(globalRandom).not.toHaveBeenCalled();
+  it("uses a deterministic local visual random stream by default", () => {
+    const firstScene = createDesertEnvironment();
+    const secondScene = createDesertEnvironment();
+    const firstRocks = firstScene.getObjectByName("desert-rock-instances") as THREE.InstancedMesh;
+    const secondRocks = secondScene.getObjectByName("desert-rock-instances") as THREE.InstancedMesh;
+    const firstTransform = new THREE.Matrix4();
+    const secondTransform = new THREE.Matrix4();
 
+    firstRocks.getMatrixAt(0, firstTransform);
+    secondRocks.getMatrixAt(0, secondTransform);
+    expect(firstTransform.elements).toEqual(secondTransform.elements);
+
+    for (const scene of [firstScene, secondScene]) {
       scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
         object.geometry.dispose();
@@ -50,8 +57,6 @@ describe("createDesertEnvironment", () => {
           : [object.material];
         for (const material of materials) material.dispose();
       });
-    } finally {
-      globalRandom.mockRestore();
     }
   });
 
