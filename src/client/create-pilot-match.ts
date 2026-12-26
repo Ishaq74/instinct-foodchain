@@ -6,7 +6,7 @@ import type { MatchState } from "@/core/game/create-match-state";
 import {
   savannaPilotScenario,
   type PilotScenario,
-} from "@/client/scenarios/savanna-pilot";
+} from "@/client/biomes/savanna/savanna-pilot";
 
 export type PilotDifficulty = "easy" | "normal" | "hard";
 
