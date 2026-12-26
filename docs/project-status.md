@@ -35,7 +35,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 
 ### Présentation des espèces
 
-Le module Client `src/client/animals/animal-presentation.ts` porte une hauteur des yeux explicite pour chacune des 14 espèces. La caméra utilise cette valeur en vue subjective et pour sa cible en troisième personne. La fiche du menu affiche également la discrétion selon la formule historique `round(2.6 / eyeHeight)`, bornée de 1 à 5. Les valeurs des sept espèces du prototype sont conservées ; les valeurs des sept espèces ajoutées pendant la migration sont des paramètres visuels Client qui restent à comparer au rendu attendu. Les tests de ce lot sont ajoutés mais doivent encore être exécutés localement.
+Le module Client `src/client/animals/animal-presentation.ts` porte une hauteur des yeux explicite pour chacune des 14 espèces. La caméra utilise cette valeur en vue subjective et pour sa cible en troisième personne. La fiche du menu affiche également la discrétion selon la formule historique `round(2.6 / eyeHeight)`, bornée de 1 à 5. Les valeurs des sept espèces du prototype sont conservées ; les valeurs des sept espèces ajoutées pendant la migration sont des paramètres visuels Client qui restent à comparer au rendu attendu. Le développeur a confirmé que les tests unitaires, E2E et le build de ce lot étaient verts localement.
 
 ## Mode développeur, journal et vignette de danger
 
