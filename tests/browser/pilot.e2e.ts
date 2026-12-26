@@ -473,11 +473,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       }, pointerId);
     }
 
-    await page.getByTestId("touch-action").dispatchEvent("pointerdown", {
-      pointerId: 72,
-      pointerType: "touch",
-      isPrimary: true,
-    });
+    await page.getByTestId("touch-action").tap();
     await expect.poll(
       async () => page.getByTestId("stamina-meter").evaluate((element) =>
         Number.parseFloat((element as HTMLElement).style.width),
