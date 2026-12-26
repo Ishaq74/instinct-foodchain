@@ -8,6 +8,7 @@ import {
 import { createForestSky } from "@/client/biomes/forest/create-forest-sky";
 import { createForestGround } from "@/client/biomes/forest/create-forest-ground";
 import { createForestVegetation } from "@/client/biomes/forest/create-forest-vegetation";
+import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 export type ForestRandomSource = () => number;
 
@@ -17,7 +18,7 @@ export type ForestRandomSource = () => number;
 export function createForestEnvironment(
   scenario: PilotScenario = forestPilotScenario,
   presentation: ForestPresentation = forestPresentation,
-  random: ForestRandomSource = Math.random,
+  random: ForestRandomSource = createBiomeVisualRandom(0xf04e57),
   windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "forest") {
