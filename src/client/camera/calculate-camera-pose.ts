@@ -58,7 +58,10 @@ export function calculateCameraPose(input: CameraPoseInput): CameraPose {
 
   const position = {
     x: player.x - viewX * (isFlying ? 5 : 6),
-    y: Math.max(0.4, player.y + eyeHeight + verticalOffset + 1.2),
+    y: Math.max(
+      0.4,
+      player.y + eyeHeight + verticalOffset - viewY * (isFlying ? 5 : 6) + 1.2,
+    ),
     z: player.z - viewZ * (isFlying ? 5 : 6),
   };
 
