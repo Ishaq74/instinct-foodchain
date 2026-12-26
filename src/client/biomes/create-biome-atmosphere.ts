@@ -75,6 +75,7 @@ export function updateBiomeAtmosphere(
       x > config.horizontalRange ? x - config.horizontalRange * 2 : x,
     );
     if (y < 0) y = config.height;
+    else if (y > config.height) y = 0;
     positions.setY(index, y);
   }
   positions.needsUpdate = true;
