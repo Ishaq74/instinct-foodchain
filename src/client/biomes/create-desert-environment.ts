@@ -5,6 +5,7 @@ import {
   desertPresentation,
   type DesertPresentation,
 } from "@/client/biomes/desert-presentation";
+import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
 
 export type DesertRandomSource = () => number;
 
@@ -53,6 +54,7 @@ export function createDesertEnvironment(
   scenario: PilotScenario = desertPilotScenario,
   presentation: DesertPresentation = desertPresentation,
   random: DesertRandomSource = createDesertVisualRandom(),
+  windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "desert") {
     throw new Error('The desert environment requires a "desert" scenario.');
@@ -180,9 +182,11 @@ export function createDesertEnvironment(
     },
   );
 
-  const scrubMaterials = presentation.scrub.colors.map(
-    (value) => new THREE.MeshStandardMaterial({ color: value, roughness: 1 }),
-  );
+  const scrubMaterials = presentation.scrub.colors.map((value) => {
+    const material = new THREE.MeshStandardMaterial({ color: value, roughness: 1 });
+    applyBiomeWind(material, windTime, presentation.wind.amplitude);
+    return material;
+  });
   const scrubGeometry = new THREE.IcosahedronGeometry(1, 1);
   for (let colorIndex = 0; colorIndex < scrubMaterials.length; colorIndex += 1) {
     const baseCount = Math.floor(presentation.scrub.count / scrubMaterials.length);
