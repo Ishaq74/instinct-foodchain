@@ -262,7 +262,7 @@ Les tests vérifient les 14 espèces, leurs détails distinctifs, les couleurs d
 
 ## 0.5 Lot D — cadrage et animation de l'aperçu du menu
 
-L'audit direct de `index.html` a confirmé que le prototype place le modèle joueur à l'origine et le modèle adverse à `(2.6, hauteur de vol, -2.5)`. Les rotations sont respectivement `0.5` et `-0.6`. La caméra suit `angle = sin(timestamp / 4000) * 0.5 + 0.25`, conserve un champ de vision de `50°`, se place à un rayon de `6.5` et regarde le point `(0.6, hauteur de cadrage, -0.5)`. Les oiseaux battent des ailes avec une amplitude de `0.4` et une période de `200 ms` dans cet aperçu.
+L'audit direct de `index.html` a confirmé que le prototype place le modèle joueur à l'origine et le modèle adverse à `(2.6, hauteur de vol, -2.5)`. Les rotations sont respectivement `0.5` et `-0.6`. La caméra suit `angle = sin(timestamp / 4000) * 0.5 + 0.25`, conserve un champ de vision de `50°`, se place à un rayon de `6.5` et regarde le point `(0.6, hauteur de cadrage, -0.5)`. Les oiseaux battent des ailes avec une amplitude de `0.4` et une phase `sin(timestamp / 200)` dans cet aperçu.
 
 Le pilote reprend ces paramètres sans toucher au cadrage des matchs. Les modèles ne reçoivent plus d'échelle artificielle ; leur échelle anatomique reste celle de leur définition. L'animation de match conserve son amplitude d'ailes par défaut (`0.45`) ; l'API du modèle accepte une amplitude optionnelle afin que le menu utilise `0.4` et son rythme propre.
 
