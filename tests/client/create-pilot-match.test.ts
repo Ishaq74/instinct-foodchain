@@ -88,7 +88,7 @@ describe("createPilotMatch", () => {
     expect(match.playerDefinition.biome).toBe("prairie");
     expect(match.aiDefinition.biome).toBe("prairie");
     expect(match.player).toMatchObject({ x: 0, z: 0 });
-    expect(match.ai).toMatchObject({ x: 0, z: -25 });
+    expect(match.ai).toMatchObject({ x: 0, z: -45 });
     expect(match.refuge).toBe(prairiePilotScenario.refuge);
   });
 
