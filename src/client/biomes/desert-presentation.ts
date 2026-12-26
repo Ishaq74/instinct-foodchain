@@ -65,7 +65,7 @@ export const desertPresentation = {
   },
   ground: { size: 600, color: 0xc99a58, segments: 120 },
   dunes: {
-    amplitude: 2.8,
+    amplitude: 0.45,
     frequency: 0.035,
     colors: [0xd8ad70, 0xc89551, 0xe2bd7f],
   },
