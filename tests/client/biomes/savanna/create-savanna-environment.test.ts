@@ -125,6 +125,15 @@ describe("createSavannaEnvironment", () => {
     expect(beacon?.position.z).toBe(savannaPilotScenario.refuge.z);
   });
 
+  it("rejects a scenario from another biome", () => {
+    expect(() =>
+      createSavannaEnvironment({
+        ...savannaPilotScenario,
+        biome: "prairie",
+      }),
+    ).toThrow('The savanna environment requires a "savanna" scenario.');
+  });
+
   it("uses supplied scenario coordinates instead of hard-coded pilot positions", () => {
     const customScenario = {
       ...savannaPilotScenario,
