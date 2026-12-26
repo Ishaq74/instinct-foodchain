@@ -101,6 +101,8 @@ const selectedAnimalStamina = requiredElement<HTMLElement>("selected-animal-stam
 const selectedAnimalPerception = requiredElement<HTMLElement>("selected-animal-perception");
 const selectedAnimalStealth = requiredElement<HTMLElement>("selected-animal-stealth");
 const biomeChoices = requiredElement<HTMLElement>("biome-choices");
+const playerSideTitle = requiredElement<HTMLElement>("player-side-title");
+const aiSideTitle = requiredElement<HTMLElement>("ai-side-title");
 const playerAnimalChoices = requiredElement<HTMLElement>("player-animal-choices");
 const aiAnimalChoices = requiredElement<HTMLElement>("ai-animal-choices");
 const aiAnimalCard = requiredElement<HTMLElement>("ai-animal-card");
@@ -173,6 +175,8 @@ const touchJoystickKnob = requiredElement<HTMLElement>("touch-joystick-knob");
 const clashIntroElement = requiredElement<HTMLElement>("clash-intro");
 const clashPlayerName = requiredElement<HTMLElement>("clash-player-name");
 const clashAiName = requiredElement<HTMLElement>("clash-ai-name");
+const clashPlayerRole = requiredElement<HTMLElement>("clash-player-role");
+const clashAiRole = requiredElement<HTMLElement>("clash-ai-role");
 const resultStats = requiredElement<HTMLElement>("result-stats");
 
 const matchAudio = createMatchAudio();
@@ -1111,6 +1115,8 @@ function updateSelectionLabels(): void {
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
   const aiRoleText = aiRole === "prey" ? "proie" : "prédateur";
+  playerSideTitle.textContent = translateText(playerRole === "prey" ? "Proies" : "Prédateurs", language).toLocaleUpperCase(language);
+  aiSideTitle.textContent = translateText(aiRole === "prey" ? "Proies" : "Prédateurs", language).toLocaleUpperCase(language);
 
   playerSpeciesFieldLabel.textContent = translateText(
     playerRole === "prey" ? "Votre proie" : "Votre prédateur",
@@ -1279,6 +1285,14 @@ function startPilot(): void {
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
   clashAiName.textContent = speciesName(match.aiDefinition.id);
+  clashPlayerRole.textContent = translateText(
+    match.playerDefinition.role === "prey" ? "Proie" : "Prédateur",
+    language,
+  ).toLocaleUpperCase(language);
+  clashAiRole.textContent = translateText(
+    match.aiDefinition.role === "prey" ? "Proie" : "Prédateur",
+    language,
+  ).toLocaleUpperCase(language);
   clashImpactPlayed = false;
   clashIntro = createClashIntro(
     performance.now(),
