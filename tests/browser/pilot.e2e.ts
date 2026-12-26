@@ -605,9 +605,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   }
 
   await page.keyboard.down("w");
-  // Use the physical code explicitly: the input adapter tracks ShiftLeft and
-  // ShiftRight, while the generic "Shift" alias is layout-dependent in automation.
-  await page.keyboard.down("ShiftLeft");
+  await page.keyboard.down("Shift");
   try {
     await expect.poll(
       async () => {
@@ -696,14 +694,15 @@ test("camera field of view widens while sprinting and returns when slowing down"
   ).toBeGreaterThan(71);
 
   await page.keyboard.down("w");
-  await page.keyboard.down("Shift");
+  // Use the physical code handled by the input adapter instead of a layout-dependent alias.
+  await page.keyboard.down("ShiftLeft");
   try {
     await expect.poll(
       async () => Number(await canvas.getAttribute("data-camera-fov")),
       { timeout: 5_000 },
     ).toBeGreaterThan(75);
   } finally {
-    await page.keyboard.up("Shift");
+    await page.keyboard.up("ShiftLeft");
     await page.keyboard.up("w");
   }
 
