@@ -124,7 +124,6 @@ export function createSharedAnimalModel(
   const eyeLight = getAnimalDetailMaterial(0xffffff, 0.8);
 
   if (speciesId === "falcon" || speciesId === "golden-eagle") {
-    const isEagle = speciesId === "golden-eagle";
     const birdPresentation = config.birdPresentation!;
     const birdCoat = birdPresentation.coat;
     const birdBelly = birdPresentation.belly;
@@ -384,7 +383,7 @@ export function createSharedAnimalModel(
     const tail = addMesh(group, "animal-tail", tailGeometry, coat);
     tail.position.set(0, shape.height + shape.bodyRadius * 0.35, -shape.length - shape.bodyRadius * 0.35);
     tail.rotation.x = -Math.PI + (shape.tailRotationOffset ?? -0.3);
-    if (shape.tailTipRadiusScale !== undefined && shape.tailTipOffsetScale !== undefined) {
+    if (shape.tailTipMeshRadiusScale !== undefined && shape.tailTipOffsetScale !== undefined) {
       addSphere(
         group,
         "animal-tail-tip",
@@ -392,8 +391,8 @@ export function createSharedAnimalModel(
         0,
         shape.height + shape.bodyRadius * 0.35,
         -shape.length - shape.bodyRadius * shape.tailTipOffsetScale,
-        shape.tailRadius * shape.tailTipRadiusScale,
-        shape.tailRadius * shape.tailTipRadiusScale,
+        shape.tailRadius * shape.tailTipMeshRadiusScale,
+        shape.tailRadius * shape.tailTipMeshRadiusScale,
         shape.tailRadius * (shape.tailTipDepthScale ?? 0.4),
       );
     }
