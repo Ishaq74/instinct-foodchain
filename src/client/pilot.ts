@@ -1140,7 +1140,11 @@ difficultySelect.addEventListener("change", () => {
   applyDifficulty(difficultySelect.value);
 });
 biomeSelect.addEventListener("change", () => {
-  const value = biomeSelect.value === "prairie" ? "prairie" : "savanna";
+  const value: PilotBiome = biomeSelect.value === "prairie"
+    ? "prairie"
+    : biomeSelect.value === "forest"
+      ? "forest"
+      : "savanna";
   selectBiome(value);
 });
 ambienceSelect.addEventListener("change", () => applyAmbience(ambienceSelect.value));
