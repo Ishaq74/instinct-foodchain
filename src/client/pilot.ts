@@ -123,6 +123,7 @@ const pauseOptionsContent = requiredElement<HTMLElement>("pause-options-content"
 const pauseOptionsButton = requiredElement<HTMLButtonElement>("pause-options-button");
 const pauseOptionsBackButton = requiredElement<HTMLButtonElement>("pause-options-back-button");
 const pauseTitle = requiredElement<HTMLElement>("pause-title");
+const pauseDescription = requiredElement<HTMLElement>("pause-description");
 const pauseOptionsTitle = requiredElement<HTMLElement>("pause-options-title");
 const settingsControls = requiredElement<HTMLElement>("settings-controls");
 const settingsControlsAnchor = requiredElement<HTMLElement>("settings-controls-anchor");
@@ -950,6 +951,7 @@ function updatePanels(): void {
   pauseMenuView.hidden = pauseView !== "menu";
   pauseOptionsView.hidden = pauseView !== "options";
   pauseTitle.textContent = translateText("Pause", language);
+  pauseDescription.textContent = translateText("La simulation est suspendue.", language);
   pauseOptionsButton.textContent = translateText("Options", language);
   pauseOptionsTitle.textContent = translateText("Options", language);
   pauseOptionsBackButton.textContent = translateText("Retour à la pause", language);
