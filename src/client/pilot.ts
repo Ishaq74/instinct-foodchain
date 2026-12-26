@@ -1110,6 +1110,14 @@ function animate(timestamp: number): void {
     );
   }
 
+  if (
+    applicationState.status === "menu" &&
+    clashIntro === null
+  ) {
+    playerModel?.updateAnimation(0.45, atmosphereDelta, false, 0);
+    aiModel?.updateAnimation(0.45, atmosphereDelta, false, 0);
+  }
+
   if (clashIntro !== null) {
     if (!clashImpactPlayed && timestamp - clashIntro.startedAtMilliseconds > 1800) {
       matchAudio.playClashImpact();
