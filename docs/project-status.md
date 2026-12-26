@@ -147,10 +147,10 @@ La génération des placements décoratifs utilise maintenant un flux visuel xor
 ## Architecture et optimisation des modèles animaux
 
 Les 14 dossiers d'espèces exposent chacun une factory et leurs données de présentation dans `src/client/animals/{espèce}/model.ts`. La construction est répartie en responsabilités :
-- `animal-model-config.ts définit les contrats de configuration des oiseaux et des quadrupèdes ;
-- `create-animal-model-context.ts prépare le groupe, les matériaux partagés, les utilitaires de création et les registres de géométries/pivots possédés ;
-- `create-bird-animal-model.ts et `create-quadruped-animal-model.ts construisent chacun leur anatomie sans branche conditionnelle liée au nom d'une espèce ;
-- `create-animal-model.ts valide la configuration, orchestre le builder, fusionne le statique et expose l'animation ainsi que la libération des géométries.
+- `animal-model-config.ts` définit les contrats de configuration des oiseaux et des quadrupèdes ;
+- `create-animal-model-context.ts` prépare le groupe, les matériaux partagés, les utilitaires de création et les registres de géométries/pivots possédés ;
+- `create-bird-animal-model.ts` et `create-quadruped-animal-model.ts` construisent chacun leur anatomie sans branche conditionnelle liée au nom d'une espèce ;
+- `create-animal-model.ts` valide la configuration, orchestre le builder, fusionne le statique et expose l'animation ainsi que la libération des géométries.
 
 Le corps et ses détails statiques sont fusionnés dans un mesh ; les détails de tête sont fusionnés dans un second mesh, enfant d'un pivot `animal-head` indépendant. La tête reste donc animable, notamment pendant la cinématique de confrontation. Les quadrupèdes conservent quatre pivots de pattes et comptent 6 meshes au total (corps, tête, quatre pattes) ; les oiseaux conservent deux pivots d'ailes et comptent 4 meshes (corps, tête, deux ailes). Les sphères utilisent 10×8 segments, les cylindres 6 segments et les sections loft 12 segments radiaux. La surface et la palette de détails sont partagées et ne sont jamais libérées par le `dispose()` d'un modèle.
 
