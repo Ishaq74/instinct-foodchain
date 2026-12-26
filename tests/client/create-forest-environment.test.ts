@@ -25,6 +25,15 @@ describe("createForestEnvironment", () => {
     expect(scene.getObjectByName("forest-refuge-beacon")).toBeInstanceOf(THREE.Mesh);
     expect(scene.getObjectByName("forest-concealment")?.children).toHaveLength(4);
 
+    const canopy = scene.getObjectByName("forest-tree-canopy-0") as THREE.InstancedMesh;
+    expect(canopy.material.customProgramCacheKey()).toContain(
+      `instinct-biome-wind:${forestPresentation.wind.amplitude * 0.7}`,
+    );
+    const ferns = scene.getObjectByName("forest-fern-instances") as THREE.InstancedMesh;
+    expect(ferns.material.customProgramCacheKey()).toContain(
+      `instinct-biome-wind:${forestPresentation.wind.amplitude * 1.2}`,
+    );
+
     const trunks = scene.getObjectByName("forest-tree-trunks") as THREE.InstancedMesh;
     expect(trunks.count).toBe(forestPresentation.trees.count);
     expect(trunks.frustumCulled).toBe(false);
