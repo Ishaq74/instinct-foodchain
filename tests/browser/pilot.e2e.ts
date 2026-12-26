@@ -452,11 +452,11 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.locator('label[for="player-species"]')).toHaveText("Your prey");
-  await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+  await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
 
   await page.reload();
   await expect(page.getByTestId("language")).toHaveValue("en");
-  await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+  await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
   await openMenuOptions(page);
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
@@ -474,14 +474,14 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
 
   await page.getByTestId("language").selectOption("es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByTestId("start-button")).toHaveText("Iniciar piloto");
+  await expect(page.getByTestId("start-button")).toHaveText("LUCHAR");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Conejo"]);
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Halcón", "Zorro"]);
 
   await page.getByTestId("language").selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByTestId("start-button")).toHaveText("ابدأ التجربة");
+  await expect(page.getByTestId("start-button")).toHaveText("قاتِل");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["أرنب"]);
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["صقر", "الثعلب"]);
 });
