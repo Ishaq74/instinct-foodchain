@@ -624,6 +624,9 @@ let lastAtmosphereTimestamp: number | null = null;
 let cameraYaw = 0;
 let cameraPitch = -0.12;
 let firstPersonView = false;
+let playerAnimationPhase = 0;
+let cameraShakeIntensity = 0;
+let nextCameraShakeAtMilliseconds = 0;
 let minimumAnimalDistance = Number.POSITIVE_INFINITY;
 
 function currentMatch() {
@@ -995,6 +998,9 @@ function startPilot(): void {
   cameraYaw = 0;
   cameraPitch = -0.12;
   firstPersonView = false;
+  playerAnimationPhase = 0;
+  cameraShakeIntensity = 0;
+  nextCameraShakeAtMilliseconds = 0;
   showMessage("");
   updatePanels();
 }
@@ -1033,6 +1039,9 @@ function returnToMenuScreen(): void {
   showMessage("");
   setRefugeMarkerX(currentScenario.refuge.x);
   updatePanels();
+  playerAnimationPhase = 0;
+  cameraShakeIntensity = 0;
+  nextCameraShakeAtMilliseconds = 0;
   camera.position.set(0, 4.2, -11);
   camera.fov = 68;
   camera.updateProjectionMatrix();
@@ -1180,12 +1189,32 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   camera.updateProjectionMatrix();
   renderer.domElement.dataset.cameraFov = camera.fov.toFixed(2);
 
+  if (applicationState.status === "playing") {
+    const phaseMultiplier = match.playerDefinition.id === "rabbit" ? 2.5 : 1.4;
+    playerAnimationPhase += match.player.speed * deltaSeconds * phaseMultiplier;
+    if (!match.playerDefinition.canFly && match.player.speed > 7) {
+      if (timestampMilliseconds >= nextCameraShakeAtMilliseconds) {
+        cameraShakeIntensity = 0.06;
+        nextCameraShakeAtMilliseconds = timestampMilliseconds + 1000 / 9;
+      }
+    } else {
+      cameraShakeIntensity *= Math.pow(0.85, deltaSeconds * 60);
+    }
+  }
+  const cameraBob = match.playerDefinition.canFly
+    ? 0
+    : Math.sin(playerAnimationPhase * 4) * Math.min(0.09, match.player.speed / 150);
+  const cameraShake = Math.sin(timestampMilliseconds * 0.037) * cameraShakeIntensity;
+  const cameraVerticalOffset = cameraBob + cameraShake;
+  renderer.domElement.dataset.cameraBob = cameraBob.toFixed(4);
+  renderer.domElement.dataset.cameraShake = cameraShake.toFixed(4);
+
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
   if (firstPersonView) {
     const cameraPosition = new THREE.Vector3(
       match.player.x + forwardX * 0.65,
-      match.player.y + 1.1,
+      match.player.y + 1.1 + cameraVerticalOffset,
       match.player.z + forwardZ * 0.65,
     );
     const viewDirection = new THREE.Vector3(
@@ -1198,12 +1227,12 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   } else {
     const target = new THREE.Vector3(
       match.player.x + forwardX * 2.2,
-      match.player.y + 1.1 + Math.sin(cameraPitch) * 3,
+      match.player.y + 1.1 + Math.sin(cameraPitch) * 3 + cameraVerticalOffset,
       match.player.z + forwardZ * 2.2,
     );
     const cameraPosition = new THREE.Vector3(
       match.player.x - forwardX * 9,
-      match.player.y + 5.2,
+      match.player.y + 5.2 + cameraVerticalOffset,
       match.player.z - forwardZ * 9,
     );
     camera.position.lerp(cameraPosition, 0.18);
