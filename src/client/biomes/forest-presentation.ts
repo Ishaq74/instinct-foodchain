@@ -48,6 +48,7 @@ export interface ForestPresentation {
     readonly color: number;
   };
   readonly atmosphere: BiomeAtmosphereConfig;
+  readonly wind: { readonly amplitude: number };
   readonly refuge: {
     readonly ringColor: number;
     readonly beaconColor: number;
@@ -97,6 +98,7 @@ export const forestPresentation = {
     count: 28,
     color: 0x513a2b,
   },
+  wind: { amplitude: 0.075 },
   atmosphere: {
     count: 140,
     color: 0xd5e5bd,
