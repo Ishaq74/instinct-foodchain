@@ -511,7 +511,8 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   260,
 );
-camera.position.set(0, 6, -10);
+camera.position.set(0, 4.2, -11);
+camera.lookAt(0, 1, 0);
 
 let playerModel: AnimalModel | null = null;
 let aiModel: AnimalModel | null = null;
@@ -667,8 +668,8 @@ function selectBiome(biome: PilotBiome): void {
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
   disposeScene(previousScene);
-  camera.position.set(0, 6, -10);
-  camera.lookAt(0, 0, 0);
+  camera.position.set(0, 4.2, -11);
+  camera.lookAt(0, 1, 0);
 
   updateSpeciesOptionsForBiome();
   updateSelectionLabels();
@@ -716,6 +717,45 @@ function updateSpeciesOptionsForBiome(
   ambienceSelect.disabled = currentBiome !== "savanna";
 }
 
+function updateMenuPreview(): void {
+  if (applicationState.status !== "menu" || clashIntro !== null) return;
+
+  const playerSpeciesId = playerSpeciesSelect.value as AnimalSpeciesId;
+  const aiSpeciesId = aiSpeciesSelect.value as AnimalSpeciesId;
+
+  if (playerModel?.group.name !== "animal-model-" + playerSpeciesId) {
+    if (playerModel !== null) {
+      scene.remove(playerModel.group);
+      playerModel.dispose();
+    }
+    playerModel = createAnimalModel(playerSpeciesId);
+    scene.add(playerModel.group);
+  }
+
+  if (aiModel?.group.name !== "animal-model-" + aiSpeciesId) {
+    if (aiModel !== null) {
+      scene.remove(aiModel.group);
+      aiModel.dispose();
+    }
+    aiModel = createAnimalModel(aiSpeciesId);
+    scene.add(aiModel.group);
+  }
+
+  playerModel.group.position.set(-4.6, 0, 0);
+  playerModel.group.rotation.y = Math.PI;
+  playerModel.group.scale.setScalar(1.35);
+  playerModel.updateAnimation(0, 0, false, 0);
+
+  aiModel.group.position.set(4.6, 0, 0);
+  aiModel.group.rotation.y = Math.PI;
+  aiModel.group.scale.setScalar(1.35);
+  aiModel.updateAnimation(0, 0, false, 0);
+
+  renderer.domElement.dataset.previewActive = "true";
+  renderer.domElement.dataset.previewPlayer = playerSpeciesId;
+  renderer.domElement.dataset.previewAi = aiSpeciesId;
+}
+
 function updateSelectionLabels(): void {
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
@@ -732,7 +772,7 @@ function updateSelectionLabels(): void {
   playerSpeciesLabel.textContent =
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
-    `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
+    `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;  updateMenuPreview();
 }
 
 biomeSelect.value = currentBiome;
@@ -815,6 +855,7 @@ function startPilot(): void {
   }
   playerModel = createAnimalModel(match.playerDefinition.id);
   aiModel = createAnimalModel(match.aiDefinition.id);
+  renderer.domElement.dataset.previewActive = "false";
   scene.add(playerModel.group, aiModel.group);
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
@@ -870,6 +911,9 @@ function returnToMenuScreen(): void {
   lastFrameTimestamp = null;
   showMessage("");
   updatePanels();
+  camera.position.set(0, 4.2, -11);
+  camera.lookAt(0, 1, 0);
+  updateMenuPreview();
 }
 
 function updateHud(): void {
