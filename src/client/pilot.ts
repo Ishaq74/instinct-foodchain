@@ -122,6 +122,7 @@ const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
 type PilotDifficulty = "easy" | "normal" | "hard";
 type RenderQualityMode = "auto" | "low" | "high";
 let renderQualityMode: RenderQualityMode = "auto";
+let language: PilotLanguage = readStoredLanguage();
 let cameraSensitivity = 1;
 
 function saveLanguage(): void {
@@ -478,7 +479,6 @@ function readStoredKeyboardBindings(): KeyboardBindings {
   return readLegacyKeyboardBindings(readLegacyPreferences());
 }
 
-let language: PilotLanguage = readStoredLanguage();
 let keyboardBindings = readStoredKeyboardBindings();
 let pendingKeyboardAction: KeyboardActionId | null = null;
 let keyboard = new KeyboardMatchInput(createKeyboardMovementKeys());
