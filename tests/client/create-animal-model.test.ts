@@ -3,6 +3,57 @@ import { describe, expect, it } from "vitest";
 import { createAnimalModel } from "@/client/animals/create-animal-model";
 
 describe("createAnimalModel", () => {
+  it("builds a detailed, vertex-coloured body for every playable species", () => {
+    const species = [
+      "lioness",
+      "cheetah",
+      "gazelle",
+      "zebra",
+      "falcon",
+      "fox",
+      "rabbit",
+      "wolf",
+      "lynx",
+      "deer",
+      "hare",
+      "fennec",
+      "golden-eagle",
+      "jerboa",
+    ] as const;
+
+    for (const speciesId of species) {
+      const model = createAnimalModel(speciesId);
+      const body = model.group.getObjectByName("animal-body");
+
+      expect(body).toBeInstanceOf(THREE.Mesh);
+      const geometry = (body as THREE.Mesh).geometry;
+      const positions = geometry.getAttribute("position");
+      const colors = geometry.getAttribute("color");
+      expect(positions.count).toBeGreaterThan(100);
+      expect(colors.count).toBe(positions.count);
+      expect(Array.from(positions.array).every(Number.isFinite)).toBe(true);
+      expect(Array.from(colors.array).every(Number.isFinite)).toBe(true);
+      model.dispose();
+    }
+  });
+
+  it("keeps the prototype's distinctive model details available by species", () => {
+    const cheetah = createAnimalModel("cheetah");
+    const zebra = createAnimalModel("zebra");
+    const gazelle = createAnimalModel("gazelle");
+    const fox = createAnimalModel("fox");
+    const falcon = createAnimalModel("falcon");
+    const eagle = createAnimalModel("golden-eagle");
+
+    expect(cheetah.group.getObjectByName("animal-spot-1-0")).toBeInstanceOf(THREE.Mesh);
+    expect(zebra.group.getObjectByName("animal-stripe-1-0")).toBeInstanceOf(THREE.Mesh);
+    expect(gazelle.group.getObjectByName("animal-horn-1")).toBeInstanceOf(THREE.Mesh);
+    expect(fox.group.getObjectByName("animal-tail")).toBeInstanceOf(THREE.Mesh);
+    expect(falcon.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
+    expect(eagle.group.scale.x).toBe(1.4);
+
+    for (const model of [cheetah, zebra, gazelle, fox, falcon, eagle]) model.dispose();
+  });
   it("creates distinct models for the four currently selectable savanna species", () => {
     const models = ["lioness", "cheetah", "gazelle", "zebra"] as const;
     const groups = models.map((species) => createAnimalModel(species));
