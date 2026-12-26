@@ -36,6 +36,7 @@ export function advanceCameraShake(input: CameraShakeInput): CameraShakeResult {
 
   return {
     intensity,
-    offset: (input.offsetRandom * 2 - 1) * intensity,
+    // Avoid exposing JavaScript's signed negative zero when the shake is idle.
+    offset: intensity === 0 ? 0 : (input.offsetRandom * 2 - 1) * intensity,
   };
 }
