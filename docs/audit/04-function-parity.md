@@ -4,7 +4,7 @@
 
 - Dépôt : `ishaq74/instinct-foodchain`
 - Branche examinée : `main`
-- Commit de référence du code : `9a0dee24587dbdeb25adda808c35414609fcc561`
+- Commit de référence du code : `3707181198814f2dadaf509af3002179e666dfde`
 - Prototype : `index.html`, blob SHA `08bebf2faf2556c2c24867fced77dbd74273d8ff`
 - Nouveau point d'entrée : `pilot.html` → `src/client/pilot.ts`
 - Nature : audit statique des sources et tests présents à ce commit. Avant le lot « renard / hauteur des yeux / discrétion », le développeur avait rapporté TypeScript, tests unitaires, E2E et build verts sur `ae32fb7fcd2313fe78177ede23897bea32c00c00`. Les commits `b8f459b` à `211f76c` ajoutent le lot décrit en section 0.2 ; **ce lot n'a pas encore été exécuté localement**. Ne pas confondre la validation du parent avec la validation de ce nouveau code.
@@ -28,16 +28,16 @@ Cette section fait foi lorsqu'une ancienne phrase de ce document ou d'un autre d
 | Caractéristique « Discrétion » : le prototype calcule `2.6 / s.eye` et l'affiche avec vitesse, endurance et perception. | La fiche affiche désormais la quatrième note via `getAnimalStealthRating()`, alimentée par la même donnée `eyeHeight` que la caméra. La formule historique, l'arrondi et le bornage 1–5 sont conservés. | Test unitaire sur les 14 espèces et E2E vérifiant le renard (3/5) ajoutés ; résultat local encore attendu. | **Implémenté — tests en attente** |
 | Aperçu 3D du menu : le prototype affiche les deux modèles sélectionnés dans la scène du biome et les replace selon leurs rôles. | Le pilote affiche aussi les deux modèles sélectionnés, mais avec placement/échelle/cadrage différents. | Comparer les captures du prototype et du pilote pour chaque biome et rôle ; ne pas déclarer la parité visuelle sur la seule présence de deux meshes. | **Partiel — comparaison visuelle requise** |
 | Options pendant une partie : le bouton Options du prototype ouvre le panneau complet et met le match en pause. Il contient langue, volume, exposition, ambiance, ombres, qualité, sensibilité, difficulté, mode développeur et remappage clavier. | Le pilote déplace le conteneur DOM unique des réglages vers la vue Options de la pause ; les gestionnaires et clés de persistance restent partagés. | Le mode développeur reste distinct. Le nouveau test E2E couvre la suspension, les réglages, le remappage, le retour à la pause et la reprise. | **Partiel — options usuelles migrées** |
-| Mode développeur : le prototype permet de l'activer par F2/F3 ou dans les options et expose FPS, temps d'image, pire frame, draw calls, triangles, géométries, textures, shaders, résolution, mémoire JS si disponible, distance, état IA/endurance et logs. | Aucun overlay ou raccourci de diagnostic équivalent n'est présent dans le pilote audité. | Décider d'un panneau Client de diagnostic activable, avec mesures disponibles dans Three.js/browser ; traiter la mémoire JS comme facultative car non standard. | **Absent** |
-| Journal : le prototype conserve les neuf derniers messages et erreurs, et alimente ce journal lors des messages, combats et fins de match. | Le pilote affiche des messages ponctuels, mais aucun journal persistant équivalent n'a été identifié. | Ajouter un journal borné côté Client et tester messages, erreurs, combat et fin de partie. | **Absent** |
-| Vignette de danger : le prototype module l'ombre intérieure de `#vig` selon la distance et le rôle du joueur. | Le pilote a un indicateur directionnel/alerte instinct, mais aucun effet de vignette équivalent n'a été identifié. | Migrer cet effet visuel comme présentation Client à partir de la distance/du rôle, sans modifier la perception Core ; couvrir les seuils et le retour à l'état neutre. | **Absent** |
+| Mode développeur : le prototype permet de l'activer par F2/F3 ou dans les options et expose FPS, temps d'image, pire frame, draw calls, triangles, géométries, textures, shaders, résolution, mémoire JS si disponible, distance, état IA/endurance et logs. | Le pilote expose les métriques Three.js et navigateur disponibles, l'état IA via `knownTarget`, la distance/endurance, et un journal borné à neuf entrées. F2/F3 et le réglage partagé activent le panneau ; le mode est persisté. La mémoire JS reste facultative. | Vérifier les mesures en navigateur et les cas d'erreur ; les données non standard ne sont pas requises. | **Implémenté — tests ajoutés** |
+| Journal : le prototype conserve les neuf derniers messages et erreurs, et alimente ce journal lors des messages, combats et fins de match. | `recordJournalEntry()` conserve les neuf dernières entrées, avec messages visibles, erreurs `error`/`unhandledrejection`, création de décor, début et fin de match. | Test E2E de la borne, des erreurs et du début de combat. | **Implémenté — tests ajoutés** |
+| Vignette de danger : le prototype module l'ombre intérieure de `#vig` selon la distance et le rôle du joueur. | `#danger-vignette` reprend le rayon rouge de 30 m réservé aux proies et le calcul historique du flou ; hors danger, l'ombre est noire et neutre. Le calcul reste entièrement côté Client. | E2E sur la proie en forêt et le prédateur à la même distance ; la savane au-delà de 30 m reste le contrôle du seuil neutre. | **Implémenté — tests ajoutés** |
 | Modèles et animations : les deux implémentations ont des modèles procéduraux, mais leur équivalence visuelle espèce par espèce n'est pas établie. | Le pilote a des modèles dédiés et des animations migrées, sans comparaison visuelle de référence exhaustive. | Capturer les 14 espèces dans les poses pertinentes et comparer silhouettes, proportions, motifs, membres/ailes et animations. | **À valider visuellement** |
 | Point d'entrée de production : `index.html` est toujours le prototype historique ; `pilot.html` charge `src/client/pilot.ts`. Vite construit actuellement les deux entrées (`main: index.html`, `pilot: pilot.html`). | Le nouveau Client n'est donc pas encore l'application servie par `index.html`. | Après fermeture et validation des écarts fonctionnels/visuels, préserver le prototype sous `prototype.html`, faire du Client le nouvel `index.html`, retirer `pilot.html` seulement s'il est devenu redondant et adapter Vite/E2E dans un lot dédié. | **Non basculé — volontaire** |
 
 ### Portée des tests et limites de preuve
 
 - Les tests existants valident les contrats déjà migrés et les parcours du pilote ; ils ne prouvent pas les écarts listés ci-dessus.
-- Aucun test E2E identifié dans `tests/browser/pilot.e2e.ts` ne vérifie actuellement le choix du renard, la note de discrétion, les réglages depuis la pause, l'overlay développeur, le journal ou la vignette.
+- La suite E2E couvre désormais le choix du renard, la note de discrétion, les réglages depuis la pause, le mode développeur, le journal borné et la vignette. Les résultats d'exécution de ce nouveau lot restent à confirmer localement.
 - La comparaison des modèles, du cadrage du menu, des quatre biomes et des animations reste un contrôle visuel à réaliser dans un navigateur. Un test unitaire de géométrie ne remplace pas cette comparaison.
 - L'écoute audio sur appareil réel et la validation tactile sur matériel réel restent distinctes des tests Playwright.
 - Les fonctionnalités du README (multijoueur, matchmaking, salons privés, progression ou compétences générales) ne sont pas ajoutées à cette matrice comme des fonctions historiques : elles ne sont pas démontrées dans le prototype examiné.
@@ -46,11 +46,11 @@ Cette section fait foi lorsqu'une ancienne phrase de ce document ou d'un autre d
 
 1. **Roster et données de présentation par espèce** : rétablir le renard ; ajouter la hauteur des yeux et la note de discrétion ; couvrir les sélections et la caméra.
 2. **Menu et options en partie** : comparer le cadrage du menu, puis rendre les options accessibles depuis la pause sans dupliquer leur implémentation.
-3. **Retours historiques en jeu** : vignette de danger, journal et mode développeur/diagnostics, avec tests dédiés.
+3. **Retours historiques en jeu** : vignette de danger, journal et mode développeur/diagnostics — implémentés dans le lot C, tests locaux à valider.
 4. **Parité visuelle** : comparer systématiquement les 14 espèces, les quatre biomes, les animations, les caméras, les effets et les écrans.
 5. **Bascule du point d'entrée** : uniquement quand les écarts bloquants sont fermés et les parcours comparatifs validés.
 
-Aucun changement de code applicatif n'est inclus dans cette mise à jour documentaire.
+Le code applicatif du lot C est publié ; cette section documente son périmètre et les vérifications ajoutées.
 
 ### 0.2 Lot A — renard, hauteur des yeux et discrétion
 
@@ -69,11 +69,13 @@ Le pilote réutilise un seul conteneur de réglages. À l’ouverture des option
 
 La pause reste active pendant l’affichage des options. Échap ferme d’abord les options et revient à la pause ; un second Échap depuis la pause reprend la partie. Les contrôles tactiles restent relâchés tant que l’état Application est paused. Le mode développeur historique n’est pas inclus dans ce lot.
 
-### 0.3 Lot B — options accessibles depuis la pause
+### 0.4 Lot C — mode développeur, journal et vignette de danger
 
-Le pilote réutilise un seul conteneur de réglages. À l’ouverture des options, il est déplacé dans la vue Options de la pause ; au retour, il est replacé à son emplacement d’origine dans le menu. Les champs ne sont donc ni dupliqués ni réinitialisés, et leurs gestionnaires continuent d’appliquer les réglages et d’écrire dans les mêmes clés de persistance.
+Le mode développeur est activable par F2/F3 et par le sélecteur des réglages partagés. Son état est persisté dans `instinct.client.developer-mode`. L'overlay met à jour toutes les 500 ms les FPS, le temps moyen et maximal d'image, les appels de rendu, triangles, géométries, textures, shaders et le ratio de rendu. La mémoire JavaScript est affichée uniquement lorsque le navigateur expose `performance.memory`. Les données de match utilisent la distance, `knownTarget` et l'endurance IA déjà présentes dans le modèle de simulation ; aucune règle Core n'est ajoutée.
 
-La pause reste active pendant l’affichage des options. Échap ferme d’abord les options et revient à la pause ; un second Échap depuis la pause reprend la partie. Les contrôles tactiles restent relâchés tant que l’état Application est paused. Le mode développeur historique n’est pas inclus dans ce lot.
+Le journal garde les neuf dernières entrées et reçoit les messages affichés, les erreurs globales et rejets non gérés, les temps de création de décor et les transitions de début/fin de match. La vignette applique le calcul historique à 30 m, rouge seulement pour une proie en danger, noire sinon. Elle ne modifie ni `canDetect()` ni le gameplay.
+
+Les tests E2E couvrent F2/F3, la persistance du réglage, la limite de neuf entrées, les erreurs, et la vignette selon le rôle et la distance. Les performances affichées restent des mesures navigateur dépendantes du matériel, non des seuils de qualité universels.
 
 ## 1. Architecture réellement branchée
 
