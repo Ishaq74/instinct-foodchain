@@ -67,33 +67,169 @@
       #help { position: fixed; z-index: 1; bottom: 12px; left: 50%; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 7px 12px; border-radius: 6px; background: #101811b8; color: #eee5ce; font-size: 12px; text-align: center; pointer-events: none; }
       @media (max-width: 560px) { #help { font-size: 10px; } .panel-card { padding: 22px 18px; } }
       @media (max-width: 360px) { #touch-actions { grid-template-columns: repeat(2, minmax(48px, 1fr)); width: 126px; } }
+
+      /* Main menu: full-screen arena selection, matching the original prototype. */
+      .pilot-menu { position:fixed; z-index:2; inset:0; overflow-y:auto; padding:clamp(12px,2.4vw,30px); background:linear-gradient(90deg,#090b0bdc,#10140dcc 48%,#090b0bdc); color:#f8eed8; text-align:center; }
+      .menu-shell { width:min(1440px,100%); min-height:100%; margin:0 auto; display:flex; flex-direction:column; justify-content:center; gap:clamp(12px,2vh,22px); }
+      .menu-header { display:flex; align-items:center; justify-content:space-between; gap:16px; text-align:left; }
+      .menu-brand h1 { margin:0; color:#ffd35a; font:italic 900 clamp(44px,7vw,86px)/.88 Impact,'Arial Narrow',sans-serif; letter-spacing:.045em; text-shadow:4px 4px 0 #8a1f0d; }
+      .menu-brand p { margin:7px 0 0; color:#e7d6b1; letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+      .menu-header button { border-color:#ffd35a; background:#20180fdd; }
+      .biome-section { padding:12px 14px; border-block:1px solid #ffd35a55; background:#0005; }
+      .biome-section h2 { margin:0 0 10px; color:#ffd35a; font:700 14px/1.2 system-ui,sans-serif; letter-spacing:.18em; text-transform:uppercase; }
+      .biome-choices { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+      .biome-choices button,.role-switch button,.animal-choice { min-height:44px; border:1px solid #d5bd7c99; border-radius:4px; background:#111b17dd; color:#fff; font:700 14px system-ui,sans-serif; cursor:pointer; }
+      .biome-choices button { min-width:150px; }
+      .biome-choices button[aria-pressed="true"],.role-switch button[aria-pressed="true"],.animal-choice[aria-pressed="true"] { border-color:#ffd35a; background:#a72f1b; box-shadow:inset 0 0 0 1px #ffd35a55,0 0 18px #e6a52b33; }
+      .match-selection { display:grid; grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr); align-items:stretch; gap:clamp(8px,1.4vw,20px); }
+      .side-panel { min-width:0; padding:clamp(10px,1.5vw,20px); border:1px solid #d9c17b88; border-radius:5px; background:linear-gradient(145deg,#17211beF,#080d0bdc); box-shadow:0 12px 35px #0008; text-align:left; }
+      .ai-panel { border-color:#b7a3a0aa; }
+      .side-heading { display:flex; align-items:center; gap:10px; min-height:54px; }
+      .side-icon { display:grid; place-items:center; flex:0 0 48px; height:48px; border:1px solid #ffd35a77; border-radius:50%; background:#0008; font-size:27px; }
+      .side-heading h2 { margin:0; color:#ffd35a; font:900 clamp(15px,1.5vw,20px)/1.1 Impact,'Arial Narrow',sans-serif; letter-spacing:.07em; }
+      .side-heading p { margin:4px 0 0; color:#cfc4ad; font-size:12px; }
+      .side-tag { margin-left:auto; padding:5px 8px; border:1px solid #ffd35a88; color:#ffd35a; font-size:11px; font-weight:900; letter-spacing:.12em; }
+      .ai-tag { border-color:#aab8ca88; color:#d5e0ef; }
+      .role-switch { display:flex; gap:7px; margin:12px 0; }
+      .role-switch button { flex:1; padding-inline:8px; }
+      .role-indicator { min-height:44px; display:flex; align-items:center; margin:12px 0; padding:8px 12px; border:1px solid #aab8ca55; background:#0005; color:#d8dfeb; font-size:13px; font-weight:700; }
+      .side-panel h3 { margin:12px 0 8px; color:#f2dca6; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+      .animal-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:7px; }
+      .animal-choice { min-width:0; padding:8px 10px; text-align:center; }
+      .animal-choice small { display:block; margin-top:3px; color:#e2cfa5; font-size:10px; font-weight:500; }
+      .animal-card { margin-top:12px; padding:12px 14px; border-left:4px solid #ffd35a; background:#0009; }
+      .ai-animal-card { border-left-color:#9bb2d0; }
+      .animal-card header { display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+      .card-owner-icon { font-size:23px; }
+      .animal-card header small { display:block; color:#d8c68e; font-size:10px; font-weight:900; letter-spacing:.15em; }
+      .animal-card h3 { margin:2px 0 0; color:#ffd35a; font-size:18px; text-transform:none; letter-spacing:0; }
+      .ai-animal-card h3 { color:#d6e4f7; }
+      .card-role { margin-left:auto; padding:4px 7px; border:1px solid #ffd35a55; color:#ffd35a; font-size:10px; font-weight:900; }
+      .animal-card p { margin:0 0 9px; color:#e4ddcd; font-size:12px; }
+      .animal-stat-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:5px 0; color:#e8e0d0; font-size:12px; }
+      .animal-stat-row strong { min-width:76px; color:#ffd35a; font-size:13px; letter-spacing:2px; text-align:right; white-space:nowrap; }
+      .ai-animal-card .animal-stat-row strong { color:#bcd3f0; }
+      .versus-divider { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:#ffd35a; font:italic 900 28px Impact,sans-serif; text-shadow:2px 2px #8a1f0d; }
+      .versus-divider small { color:#e8d6ac; font:700 9px system-ui,sans-serif; letter-spacing:.2em; }
+      .menu-footer { display:flex; flex-direction:column; align-items:center; gap:9px; }
+      #match-summary { margin:0; color:#f4dfaa; font-size:13px; font-weight:700; }
+      #match-summary span { padding:0 8px; color:#ffd35a; font-weight:900; }
+      #start-button { min-width:min(360px,90vw); padding:10px 38px; border:1px solid #ffd35a; border-radius:4px; background:#bd351b; color:white; font:italic 900 clamp(25px,3vw,34px) Impact,'Arial Narrow',sans-serif; letter-spacing:.08em; box-shadow:0 6px 0 #67190e,0 12px 30px #0008; }
+      #start-button:hover { background:#df4825; transform:translateY(-1px); }
+      #menu-controls-help { margin:0; color:#cfc5b2; font-size:11px; }
+      .menu-control-state { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+      .menu-options-panel { position:fixed; z-index:5; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:#000d; }
+      .menu-options-panel[hidden] { display:none; }
+      .menu-options-card { width:min(620px,100%); max-height:min(90vh,900px); overflow:auto; padding:18px; border:1px solid #ffd35a88; border-radius:8px; background:#172018; box-shadow:0 20px 70px #000; text-align:left; }
+      .menu-options-card>header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .menu-options-card>header h2 { margin:0; color:#ffd35a; }
+      #menu-options-content { max-height:70vh; overflow:auto; }
+      #menu-options-done { display:block; margin:14px auto 0; background:#a72f1b; }
+      #settings-controls { text-align:left; }
+      #settings-controls label { display:block; }
+      #settings-controls h2 { margin-top:18px; }
+      #settings-controls-anchor { width:0; height:0; }
+      @media (max-width:760px) {
+        .pilot-menu { padding:12px; }
+        .menu-shell { justify-content:flex-start; gap:12px; }
+        .match-selection { grid-template-columns:minmax(0,1fr); }
+        .versus-divider { flex-direction:row; min-height:25px; font-size:23px; }
+        .versus-divider small { font-size:9px; }
+        .side-panel { padding:12px; }
+        .menu-header { align-items:flex-start; }
+        .biome-choices button { flex:1 1 42%; min-width:0; }
+        .animal-choices { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); }
+      }
+      @media (max-width:390px) {
+        .menu-brand h1 { font-size:42px; }
+        .menu-header button { min-height:38px; padding:7px 10px; }
+        .side-heading p { font-size:10px; }
+      }
+      html[dir="rtl"] .side-panel,html[dir="rtl"] .menu-options-card { text-align:right; }
+      html[dir="rtl"] .animal-card { border-left:0; border-right:4px solid #ffd35a; }
+      html[dir="rtl"] .ai-animal-card { border-right-color:#9bb2d0; }
+      html[dir="rtl"] .animal-stat-row strong { text-align:left; }
     </style>
   </head>
   <body>
-    <main id="menu" class="panel" data-test="pilot-menu">
-      <section class="panel-card">
-        <h1 data-test="pilot-title">INSTINCT</h1>
-        <p>Choisissez votre camp, un biome et les espèces du match.</p>
-        <p id="last-result" data-test="last-result" aria-live="polite" hidden></p>
+    <main id="menu" class="pilot-menu" data-test="pilot-menu">
+      <div class="menu-shell">
+        <header class="menu-header">
+          <div class="menu-brand">
+            <h1 data-test="pilot-title">INSTINCT</h1>
+            <p id="menu-subtitle">Food Chain Arena</p>
+          </div>
+          <button id="menu-options-button" data-test="menu-options-button" type="button">⚙ Options</button>
+        </header>
+
+        <section class="biome-section" aria-labelledby="biome-heading">
+          <h2 id="biome-heading">Choisissez votre terrain</h2>
+          <nav id="biome-choices" class="biome-choices" data-test="biome-choices" aria-label="Biomes">
+            <button type="button" data-biome="savanna">🌾 Savane</button>
+            <button type="button" data-biome="prairie">🌿 Prairie</button>
+            <button type="button" data-biome="forest">🌲 Forêt</button>
+            <button type="button" data-biome="desert">🏜️ Désert</button>
+          </nav>
+        </section>
+
+        <section class="match-selection" aria-label="Composition du match">
+          <article class="side-panel player-panel">
+            <header class="side-heading">
+              <span class="side-icon" aria-hidden="true">🧑</span>
+              <div><h2 id="player-side-title">JOUEUR</h2><p id="player-side-subtitle">Choisissez votre camp et votre animal</p></div>
+              <span class="side-tag">VOUS</span>
+            </header>
+            <div class="role-switch" role="group" aria-label="Choisir votre camp">
+              <button id="role-choice-prey" data-test="role-choice-prey" data-role="prey" type="button">🐾 Proie</button>
+              <button id="role-choice-predator" data-test="role-choice-predator" data-role="predator" type="button">🦁 Prédateur</button>
+            </div>
+            <h3 id="player-animal-heading">Votre animal</h3>
+            <div id="player-animal-choices" class="animal-choices" data-test="player-animal-choices"></div>
+            <section id="selected-animal-card" class="animal-card player-animal-card" data-test="selected-animal-card" data-species="gazelle" aria-live="polite">
+              <header><span class="card-owner-icon" aria-hidden="true">🧑</span><div><small id="player-card-owner">JOUEUR</small><h3 id="selected-animal-name" data-test="selected-animal-name">Gazelle</h3></div><span class="card-role" id="player-card-role">PROIE</span></header>
+              <p id="selected-animal-description" data-test="selected-animal-description">Endurante, esquive en zigzag</p>
+              <div class="animal-stat-row"><span>Vitesse</span><strong id="selected-animal-speed" data-test="animal-stat-speed" data-rating="4" aria-label="4/5">■■■■□</strong></div>
+              <div class="animal-stat-row"><span>Endurance</span><strong id="selected-animal-stamina" data-test="animal-stat-stamina" data-rating="5" aria-label="5/5">■■■■■</strong></div>
+              <div class="animal-stat-row"><span>Perception</span><strong id="selected-animal-perception" data-test="animal-stat-perception" data-rating="2" aria-label="2/5">■■□□□</strong></div>
+              <div class="animal-stat-row"><span>Discrétion</span><strong id="selected-animal-stealth" data-test="animal-stat-stealth" data-rating="2" aria-label="2/5">■■□□□</strong></div>
+            </section>
+          </article>
+
+          <div class="versus-divider" aria-hidden="true"><span>VS</span><small>DUEL</small></div>
+
+          <article class="side-panel ai-panel">
+            <header class="side-heading">
+              <span class="side-icon" aria-hidden="true">🤖</span>
+              <div><h2 id="ai-side-title">INTELLIGENCE ARTIFICIELLE</h2><p id="ai-side-subtitle">Votre adversaire</p></div>
+              <span class="side-tag ai-tag">IA</span>
+            </header>
+            <div class="role-indicator" id="ai-role-indicator">🦁 Prédateur contrôlé par l’IA</div>
+            <h3 id="ai-animal-heading">Animal adverse</h3>
+            <div id="ai-animal-choices" class="animal-choices" data-test="ai-animal-choices"></div>
+            <section id="ai-animal-card" class="animal-card ai-animal-card" data-test="ai-animal-card" data-species="lioness" aria-live="polite">
+              <header><span class="card-owner-icon" aria-hidden="true">🤖</span><div><small id="ai-card-owner">IA</small><h3 id="ai-animal-name" data-test="ai-animal-name">Lionne</h3></div><span class="card-role" id="ai-card-role">PRÉDATEUR</span></header>
+              <p id="ai-animal-description" data-test="ai-animal-description">Embuscade et rugissement qui fige</p>
+              <div class="animal-stat-row"><span>Vitesse</span><strong id="ai-animal-speed" data-test="ai-animal-stat-speed"></strong></div>
+              <div class="animal-stat-row"><span>Endurance</span><strong id="ai-animal-stamina" data-test="ai-animal-stat-stamina"></strong></div>
+              <div class="animal-stat-row"><span>Perception</span><strong id="ai-animal-perception" data-test="ai-animal-stat-perception"></strong></div>
+              <div class="animal-stat-row"><span>Discrétion</span><strong id="ai-animal-stealth" data-test="ai-animal-stat-stealth"></strong></div>
+            </section>
+          </article>
+        </section>
+
+        <footer class="menu-footer">
+          <p id="match-summary" data-test="match-summary">Gazelle · Proie <span>contre</span> Lionne · Prédateur</p>
+          <button id="start-button" data-test="start-button" type="button">COMBATTRE</button>
+          <p id="menu-controls-help">ZQSD bouger · Souris regarder · Maj sprint · Espace attaquer / esquiver · F flair · E cri · V vue</p>
+        </footer>
+        <div id="settings-controls-anchor"></div>
+      </div>
+
+      <div id="menu-control-state" class="menu-control-state" aria-hidden="true">
         <label for="biome">Biome</label>
         <select id="biome" data-test="biome">
-          <option value="savanna">Savane</option>
-          <option value="prairie">Prairie</option>
-          <option value="forest">Forêt</option>
-          <option value="desert">Désert</option>
+          <option value="savanna">Savane</option><option value="prairie">Prairie</option><option value="forest">Forêt</option><option value="desert">Désert</option>
         </select>
-        <div id="settings-controls" data-test="settings-controls">
-        <label for="language">Langue</label>
-        <select id="language" data-test="language">
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="ar">العربية</option>
-        </select>
-        <h2>Commandes</h2>
-        <div id="keyboard-bindings" data-test="keyboard-bindings"></div>
-        <button id="reset-keyboard-bindings" data-test="reset-keyboard-bindings" type="button">Réinitialiser les touches</button>
-        <p>Appuyez sur un bouton de commande puis sur la touche souhaitée. Échap annule la saisie.</p>
         <label for="player-role">Votre camp</label>
         <select id="player-role" data-test="player-role">
           <option value="prey" selected>Proie</option>
@@ -117,46 +253,15 @@
           <div class="animal-stat-row"><span>Perception</span><strong id="selected-animal-perception" data-test="animal-stat-perception" data-rating="2" aria-label="2/5">■■□□□</strong></div>
           <div class="animal-stat-row"><span>Discrétion</span><strong id="selected-animal-stealth" data-test="animal-stat-stealth" data-rating="2" aria-label="2/5">■■□□□</strong></div>
         </section>
-        <label for="audio-volume">Volume sonore <output id="audio-volume-value" for="audio-volume">100 %</output></label>
-        <input id="audio-volume" data-test="audio-volume" type="range" min="0" max="150" step="1" value="100" />
-        <label for="camera-sensitivity">Sensibilité caméra <output id="camera-sensitivity-value" for="camera-sensitivity">100 %</output></label>
-        <input id="camera-sensitivity" data-test="camera-sensitivity" type="range" min="0.3" max="2.5" step="0.05" value="1" />
-        <label for="difficulty">Difficulté de l'IA</label>
-        <select id="difficulty" data-test="difficulty">
-          <option value="easy">Facile</option>
-          <option value="normal" selected>Normale</option>
-          <option value="hard">Difficile</option>
-        </select>
-        <label for="ambience">Ambiance</label>
-        <select id="ambience" data-test="ambience">
-          <option value="day" selected>Jour</option>
-          <option value="dusk">Crépuscule</option>
-          <option value="night">Nuit</option>
-        </select>
-        <label for="exposure">Luminosité <output id="exposure-value" for="exposure">115 %</output></label>
-        <input id="exposure" data-test="exposure" type="range" min="0.6" max="1.8" step="0.05" value="1.15" />
-        <label for="shadows">Ombres</label>
-        <select id="shadows" data-test="shadows">
-          <option value="on" selected>Activées</option>
-          <option value="off">Désactivées</option>
-        </select>
-        <label for="developer-mode">Mode développeur</label>
-        <select id="developer-mode" data-test="developer-mode">
-          <option value="off">Désactivé</option>
-          <option value="on">Activé</option>
-        </select>
-        <label for="render-quality-mode">Qualité</label>
-        <select id="render-quality-mode" data-test="render-quality-mode">
-          <option value="auto" selected>Auto</option>
-          <option value="low">Basse</option>
-          <option value="high">Haute</option>
-        </select>
-        <p id="render-quality" data-test="render-quality" data-render-scale="1" data-render-mode="auto">Échelle de rendu : 100 %</p>
-        <p id="keyboard-menu-help"></p>
+
+      </div>
+
+      <section id="menu-options-panel" class="menu-options-panel" data-test="menu-options-panel" hidden>
+        <div class="menu-options-card">
+          <header><h2 id="menu-options-title">Options</h2><button id="menu-options-close" data-test="menu-options-close" type="button">✕</button></header>
+          <div id="menu-options-content"></div>
+          <button id="menu-options-done" data-test="menu-options-done" type="button">Terminé</button>
         </div>
-        <div id="settings-controls-anchor"></div>
-        <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
-        <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
       </section>
     </main>
 
