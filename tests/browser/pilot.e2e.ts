@@ -62,6 +62,23 @@ async function startPilotMatch(page: Page): Promise<void> {
   await expect(page.locator("canvas")).toHaveAttribute("data-refuge-x", "0");
 }
 
+test("messages expire after three seconds of active play and remain visible while paused", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const message = page.getByTestId("pilot-message");
+  await page.keyboard.press("e");
+  await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
+
+  await page.getByTestId("pause-button").click();
+  await page.waitForTimeout(3_200);
+  await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
+
+  await page.getByTestId("resume-button").click();
+  await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
+  await expect(message).toHaveText("", { timeout: 4_000 });
+});
+
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
