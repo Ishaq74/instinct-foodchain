@@ -32,9 +32,9 @@ export interface SavannaPresentation {
     readonly textureSeed: number;
   };
   readonly concealment: {
-    readonly patchColor: number; readonly patchRoughness: number; readonly patchOpacity: number;
-    readonly grassColor: number; readonly grassRoughness: number; readonly grassBladeRadius: number;
-    readonly grassBladeHeight: number; readonly grassBladeSegments: number; readonly bladesPerZone: number;
+    readonly patchColor: number;
+    readonly patchRoughness: number;
+    readonly patchOpacity: number;
   };
   readonly decor: {
     readonly rocks: { readonly count: number; readonly color: number; readonly minimumScale: number; readonly maximumScale: number; readonly verticalScale: number; readonly spreadRadius: number; readonly innerRadius: number };
@@ -70,9 +70,9 @@ export const savannaPresentation = {
   },
   ground: { size: 600, color: 0xb59a55, roughness: 1, segments: 150, textureResolution: 256, textureSpeckles: 4200, textureRepeat: 90, textureSeed: 0x51a7 },
   concealment: {
-    patchColor: 0x9ba84c, patchRoughness: 1, patchOpacity: 0.5,
-    grassColor: 0x9da94f, grassRoughness: 1, grassBladeRadius: 0.11,
-    grassBladeHeight: 1.2, grassBladeSegments: 4, bladesPerZone: 18,
+    patchColor: 0x9ba84c,
+    patchRoughness: 1,
+    patchOpacity: 0.18,
   },
   decor: {
     rocks: { count: 500, color: 0x9a8660, minimumScale: 0.04, maximumScale: 0.22, verticalScale: 0.6, spreadRadius: 85, innerRadius: 9 },
