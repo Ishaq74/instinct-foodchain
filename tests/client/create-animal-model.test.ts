@@ -238,6 +238,42 @@ describe("createAnimalModel", () => {
     material.dispose();
   });
 
+  it("uses each small mammal's declared bound locomotion and hop height", () => {
+    const expected = [
+      ["rabbit", 0.35],
+      ["hare", 0.3],
+      ["jerboa", 0.42],
+    ] as const;
+
+    for (const [species, hopHeight] of expected) {
+      const model = createAnimalModel(species);
+      model.updateAnimation(4, 0.25, false, 0.2);
+      expect(model.group.position.y).toBeGreaterThan(0.2);
+      expect(model.group.position.y).toBeLessThanOrEqual(0.2 + hopHeight);
+      model.dispose();
+    }
+
+    const fox = createAnimalModel("fox");
+    fox.updateAnimation(4, 0.25, false, 0.2);
+    expect(fox.group.position.y).toBe(0.2);
+    fox.dispose();
+  });
+
+  it("preserves species-specific tail details after moving them into presentation data", () => {
+    const lioness = createAnimalModel("lioness");
+    const fox = createAnimalModel("fox");
+    const wolf = createAnimalModel("wolf");
+    const lynx = createAnimalModel("lynx");
+
+    expect(staticParts(lioness)).toContain("animal-tail");
+    expect(staticParts(fox)).toContain("animal-tail");
+    expect(staticParts(wolf)).toContain("animal-tail-tip");
+    expect(staticParts(lynx)).toContain("animal-tail-tip");
+    expect(staticParts(lioness)).not.toContain("animal-tail-tip");
+
+    for (const model of [lioness, fox, wolf, lynx]) model.dispose();
+  });
+
   it("rejects an unknown species without a presentation model", () => {
     expect(() => createAnimalModel("unknown" as never)).toThrow(
       'No 3D model is defined for "unknown".',
