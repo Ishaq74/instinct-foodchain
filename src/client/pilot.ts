@@ -209,14 +209,14 @@ function applyDeveloperMode(enabled: boolean, persist = true): void {
 }
 
 function updateDangerVignette(distance: number | null, playerRole?: AnimalRole): void {
-  const finiteDistance = distance !== null && Number.isFinite(distance);
-  const alert = finiteDistance && playerRole === "prey" && distance < 30;
-  const blur = finiteDistance && distance < 30
-    ? 220 - Math.round(distance / 5) * 25
+  const safeDistance = distance !== null && Number.isFinite(distance) ? distance : null;
+  const alert = safeDistance !== null && playerRole === "prey" && safeDistance < 30;
+  const blur = safeDistance !== null && safeDistance < 30
+    ? 220 - Math.round(safeDistance / 5) * 25
     : 60;
   const color = alert ? "#a00" : "#000";
   dangerVignette.dataset.vignetteAlert = String(alert);
-  dangerVignette.dataset.vignetteDistance = finiteDistance ? distance.toFixed(2) : "";
+  dangerVignette.dataset.vignetteDistance = safeDistance === null ? "" : safeDistance.toFixed(2);
   dangerVignette.dataset.vignetteBlur = String(blur);
   dangerVignette.dataset.vignetteColor = color;
   dangerVignette.style.boxShadow = `inset 0 0 ${blur}px ${color}`;
