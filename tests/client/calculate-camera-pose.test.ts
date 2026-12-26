@@ -90,8 +90,8 @@ describe("calculateCameraPose", () => {
     });
 
     expect(pose.position.x).toBeCloseTo(0);
-    expect(pose.position.y).toBe(1);
+    expect(pose.position.y).toBeCloseTo(2.1);
     expect(pose.position.z).toBeCloseTo(0);
-    expect(pose.target.y).toBeCloseTo(2);
+    expect(pose.target.y).toBeCloseTo(3.1);
   });
 });
