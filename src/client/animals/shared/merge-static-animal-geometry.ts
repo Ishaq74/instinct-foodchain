@@ -81,6 +81,8 @@ export function mergeStaticAnimalGeometry(
     mergedGeometry.computeBoundingBox();
     mergedGeometry.computeBoundingSphere();
     ownedGeometries.add(mergedGeometry);
+    for (const geometry of geometries) geometry.dispose();
+    geometries.length = 0;
 
     // Commit destructive changes only after the merged geometry is ready.
     for (const mesh of staticMeshes) {
@@ -109,12 +111,5 @@ export function mergeStaticAnimalGeometry(
   } catch (error) {
     for (const geometry of geometries) geometry.dispose();
     throw error;
-  } finally {
-    // Temporary clones are no longer needed after a successful merge either.
-    for (const geometry of geometries) {
-      if (!geometry.isDisposed) {
-        // BufferGeometry has no public disposed flag; disposal is safe and idempotent.
-      }
-    }
   }
 }
