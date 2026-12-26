@@ -60,6 +60,49 @@ describe("createClashIntro", () => {
     expect(camera.position.length()).toBeGreaterThan(10);
   });
 
+
+  it("matches the prototype's leg and wing movement during the approach", () => {
+    const player = createAnimalModel("gazelle");
+    const ai = createAnimalModel("falcon");
+    intro = createClashIntro(0, player, ai, false, true);
+    const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
+    const elapsedSeconds = 1.2;
+
+    updateClashIntro(intro, elapsedSeconds * 1000, camera, 16 / 9, () => 0.5);
+
+    const legs = player.group.children.filter((child) => child.name.startsWith("animal-leg-"));
+    expect(legs).toHaveLength(4);
+    for (const leg of legs) {
+      const direction = Math.sign(leg.position.x) * Math.sign(leg.position.z);
+      expect(leg.rotation.x).toBeCloseTo(Math.sin(elapsedSeconds * 18) * direction * 0.9);
+    }
+
+    const wings = ai.group.children.filter((child) => child.name.startsWith("animal-wing-"));
+    expect(wings).toHaveLength(2);
+    for (const wing of wings) {
+      expect(wing.rotation.z).toBeCloseTo(
+        Math.sign(wing.position.x) * Math.sin(elapsedSeconds * 12) * 0.6,
+      );
+    }
+    expect(player.group.position.y).toBeCloseTo(Math.abs(Math.sin(elapsedSeconds * 14)) * 0.25);
+  });
+
+  it("uses the prototype's randomized camera shake after impact", () => {
+    const player = createAnimalModel("gazelle");
+    const ai = createAnimalModel("lioness");
+    intro = createClashIntro(0, player, ai, false, false);
+    const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
+
+    updateClashIntro(intro, 2000, camera, 16 / 9, () => 0.75);
+
+    const shake = (2.4 - 2) * 0.4;
+    const angle = (2 - 1.6) * 0.22;
+    const radius = 7;
+    expect(camera.position.x).toBeCloseTo(Math.sin(angle) * radius + shake / 2);
+    expect(camera.position.y).toBeCloseTo(1.5 + shake / 2);
+    expect(camera.position.z).toBeCloseTo(Math.cos(angle) * radius);
+  });
+
   it("reports completion after the historical 3.8-second sequence", () => {
     const player = createAnimalModel("gazelle");
     const ai = createAnimalModel("lioness");
