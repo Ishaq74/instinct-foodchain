@@ -447,7 +447,7 @@ document.body.prepend(renderer.domElement);
 const savannaWindTime = { value: 0 };
 let currentBiome: PilotBiome = readStoredBiome();
 let currentScenario: PilotScenario = savannaPilotScenario;
-let savannaMotes: THREE.Group | null = null;
+let savannaMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
 let scene: THREE.Scene;
 
 function createBiomeScene(biome: PilotBiome): THREE.Scene {
@@ -594,7 +594,7 @@ function replaceSpeciesOptions(
 
 function disposeScene(sceneToDispose: THREE.Scene): void {
   sceneToDispose.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
+    if (!(object instanceof THREE.Mesh) && !(object instanceof THREE.Points)) return;
     object.geometry.dispose();
     const materials = Array.isArray(object.material)
       ? object.material
@@ -628,6 +628,18 @@ function selectBiome(biome: PilotBiome): void {
   renderer.domElement.dataset.biome = currentBiome;
   disposeScene(previousScene);
 
+  updateSpeciesOptionsForBiome();
+  applyRenderQualityMode(renderQualityMode);
+  if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
+
+  try {
+    localStorage.setItem(BIOME_STORAGE_KEY, currentBiome);
+  } catch {
+    // The selected biome remains active for this session when storage is unavailable.
+  }
+}
+
+function updateSpeciesOptionsForBiome(): void {
   const playerSpecies = currentBiome === "prairie"
     ? ["rabbit"] as const
     : ["gazelle", "zebra"] as const;
@@ -638,15 +650,10 @@ function selectBiome(biome: PilotBiome): void {
   replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
   biomeSelect.value = currentBiome;
   ambienceSelect.disabled = currentBiome !== "savanna";
-  applyRenderQualityMode(renderQualityMode);
-  if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
-
-  try {
-    localStorage.setItem(BIOME_STORAGE_KEY, currentBiome);
-  } catch {
-    // The selected biome remains active for this session when storage is unavailable.
-  }
 }
+
+biomeSelect.value = currentBiome;
+updateSpeciesOptionsForBiome();
 
 let currentMessageText = "";
 
