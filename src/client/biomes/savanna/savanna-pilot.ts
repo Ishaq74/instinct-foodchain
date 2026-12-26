@@ -10,7 +10,7 @@ export const savannaPilotScenario = {
   id: "savanna-pilot",
   biome: "savanna",
   playerSpawn: { x: 0, z: 0, angle: 0 },
-  aiSpawn: { x: 0, z: -45, angle: Math.PI },
+  aiSpawn: { x: 0, z: -45, angle: 0 },
   refuge: { x: 0, z: 75 },
   windAngle: Math.PI / 2,
   randomizeHistoricalWorld: true,
