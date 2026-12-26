@@ -100,6 +100,26 @@ const selectedAnimalSpeed = requiredElement<HTMLElement>("selected-animal-speed"
 const selectedAnimalStamina = requiredElement<HTMLElement>("selected-animal-stamina");
 const selectedAnimalPerception = requiredElement<HTMLElement>("selected-animal-perception");
 const selectedAnimalStealth = requiredElement<HTMLElement>("selected-animal-stealth");
+const biomeChoices = requiredElement<HTMLElement>("biome-choices");
+const playerAnimalChoices = requiredElement<HTMLElement>("player-animal-choices");
+const aiAnimalChoices = requiredElement<HTMLElement>("ai-animal-choices");
+const aiAnimalCard = requiredElement<HTMLElement>("ai-animal-card");
+const aiAnimalName = requiredElement<HTMLElement>("ai-animal-name");
+const aiAnimalDescription = requiredElement<HTMLElement>("ai-animal-description");
+const aiAnimalSpeed = requiredElement<HTMLElement>("ai-animal-speed");
+const aiAnimalStamina = requiredElement<HTMLElement>("ai-animal-stamina");
+const aiAnimalPerception = requiredElement<HTMLElement>("ai-animal-perception");
+const aiAnimalStealth = requiredElement<HTMLElement>("ai-animal-stealth");
+const playerCardRole = requiredElement<HTMLElement>("player-card-role");
+const aiCardRole = requiredElement<HTMLElement>("ai-card-role");
+const aiRoleIndicator = requiredElement<HTMLElement>("ai-role-indicator");
+const matchSummary = requiredElement<HTMLElement>("match-summary");
+const menuOptionsPanel = requiredElement<HTMLElement>("menu-options-panel");
+const menuOptionsContent = requiredElement<HTMLElement>("menu-options-content");
+const menuOptionsButton = requiredElement<HTMLButtonElement>("menu-options-button");
+const menuOptionsCloseButton = requiredElement<HTMLButtonElement>("menu-options-close");
+const menuOptionsDoneButton = requiredElement<HTMLButtonElement>("menu-options-done");
+const switchCampButton = requiredElement<HTMLButtonElement>("switch-camp-button");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
 const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value");
 const cameraSensitivityInput = requiredElement<HTMLInputElement>("camera-sensitivity");
@@ -253,6 +273,7 @@ const storedPilotSelection = readStoredPilotSelection();
 let playerRole: AnimalRole = storedPilotSelection.playerRole;
 type PauseView = "menu" | "options";
 let pauseView: PauseView = "menu";
+let menuOptionsOpen = false;
 
 function savePilotSelection(): void {
   try {
@@ -987,25 +1008,107 @@ const speciesDescriptions = {
   jerboa: "Bonds imprévisibles",
 } as const satisfies Record<AnimalSpeciesId, string>;
 
-function renderSelectedAnimalCard(): void {
-  const speciesId = playerSpeciesSelect.value as AnimalSpeciesId;
-  const animal = animalCatalog[speciesId];
-  const rating = (value: number): number =>
-    Math.min(5, Math.max(1, Math.round(value)));
-  const renderRating = (element: HTMLElement, value: number): void => {
-    const score = rating(value);
-    element.textContent = `${"■".repeat(score)}${"□".repeat(5 - score)}`;
-    element.dataset.rating = String(score);
-    element.setAttribute("aria-label", `${score}/5`);
-  };
+function renderAnimalRating(element: HTMLElement, value: number): void {
+  const score = Math.min(5, Math.max(1, Math.round(value)));
+  element.textContent = `${"■".repeat(score)}${"□".repeat(5 - score)}`;
+  element.dataset.rating = String(score);
+  element.setAttribute("aria-label", `${score}/5`);
+}
 
-  selectedAnimalCard.dataset.species = speciesId;
-  selectedAnimalName.textContent = speciesName(speciesId);
-  selectedAnimalDescription.textContent = translateText(speciesDescriptions[speciesId], language);
-  renderRating(selectedAnimalSpeed, animal.sprintSpeed / 4.2);
-  renderRating(selectedAnimalStamina, 40 / animal.staminaDrain);
-  renderRating(selectedAnimalPerception, animal.visionRange / 18);
-  renderRating(selectedAnimalStealth, getAnimalStealthRating(speciesId));
+function renderAnimalStats(
+  speciesId: AnimalSpeciesId,
+  elements: {
+    speed: HTMLElement;
+    stamina: HTMLElement;
+    perception: HTMLElement;
+    stealth: HTMLElement;
+  },
+): void {
+  const animal = animalCatalog[speciesId];
+  renderAnimalRating(elements.speed, animal.sprintSpeed / 4.2);
+  renderAnimalRating(elements.stamina, 40 / animal.staminaDrain);
+  renderAnimalRating(elements.perception, animal.visionRange / 18);
+  renderAnimalRating(elements.stealth, getAnimalStealthRating(speciesId));
+}
+
+function renderBiomeChoices(): void {
+  const biomeLabels: ReadonlyArray<readonly [PilotBiome, string, string]> = [
+    ["savanna", "🌾", "Savane"],
+    ["prairie", "🌿", "Prairie"],
+    ["forest", "🌲", "Forêt"],
+    ["desert", "🏜️", "Désert"],
+  ];
+  biomeChoices.replaceChildren(...biomeLabels.map(([biome, icon, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.biome = biome;
+    button.textContent = `${icon} ${translateText(label, language)}`;
+    button.setAttribute("aria-pressed", String(currentBiome === biome));
+    button.dataset.test = `biome-choice-${biome}`;
+    return button;
+  }));
+}
+
+function renderAnimalChoices(
+  container: HTMLElement,
+  select: HTMLSelectElement,
+  owner: "player" | "ai",
+): void {
+  const choices = Array.from(select.options).map((option) => option.value as AnimalSpeciesId);
+  container.replaceChildren(...choices.map((speciesId) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "animal-choice";
+    button.dataset.species = speciesId;
+    button.dataset.test = `${owner}-animal-choice-${speciesId}`;
+    button.setAttribute("aria-pressed", String(select.value === speciesId));
+    button.textContent = speciesName(speciesId);
+    return button;
+  }));
+}
+
+function renderMenuAnimalCards(): void {
+  const playerSpeciesId = playerSpeciesSelect.value as AnimalSpeciesId;
+  const aiSpeciesId = aiSpeciesSelect.value as AnimalSpeciesId;
+  const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
+  const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
+  const aiRoleText = aiRole === "prey" ? "proie" : "prédateur";
+
+  selectedAnimalCard.dataset.species = playerSpeciesId;
+  selectedAnimalName.textContent = speciesName(playerSpeciesId);
+  selectedAnimalDescription.textContent = translateText(speciesDescriptions[playerSpeciesId], language);
+  renderAnimalStats(playerSpeciesId, {
+    speed: selectedAnimalSpeed,
+    stamina: selectedAnimalStamina,
+    perception: selectedAnimalPerception,
+    stealth: selectedAnimalStealth,
+  });
+  playerCardRole.textContent = translateText(playerRoleText, language).toLocaleUpperCase(language);
+
+  aiAnimalCard.dataset.species = aiSpeciesId;
+  aiAnimalName.textContent = speciesName(aiSpeciesId);
+  aiAnimalDescription.textContent = translateText(speciesDescriptions[aiSpeciesId], language);
+  renderAnimalStats(aiSpeciesId, {
+    speed: aiAnimalSpeed,
+    stamina: aiAnimalStamina,
+    perception: aiAnimalPerception,
+    stealth: aiAnimalStealth,
+  });
+  aiCardRole.textContent = translateText(aiRoleText, language).toLocaleUpperCase(language);
+  aiRoleIndicator.textContent = `${aiRole === "prey" ? "🐾" : "🦁"} ${translateText(aiRole === "prey" ? "Proie contrôlée par l'IA" : "Prédateur contrôlé par l'IA", language)}`;
+
+  renderAnimalChoices(playerAnimalChoices, playerSpeciesSelect, "player");
+  renderAnimalChoices(aiAnimalChoices, aiSpeciesSelect, "ai");
+  renderBiomeChoices();
+  matchSummary.replaceChildren(
+    document.createTextNode(`${speciesName(playerSpeciesId)} · ${translateText(playerRoleText, language)} `),
+    Object.assign(document.createElement("span"), { textContent: translateText("contre", language) }),
+    document.createTextNode(` ${speciesName(aiSpeciesId)} · ${translateText(aiRoleText, language)}`),
+  );
+}
+
+function renderSelectedAnimalCard(): void {
+  renderMenuAnimalCards();
 }
 
 function updateSelectionLabels(): void {
@@ -1021,7 +1124,10 @@ function updateSelectionLabels(): void {
     aiRole === "prey" ? "Proie contrôlée par l'IA" : "Prédateur contrôlé par l'IA",
     language,
   );
-  playerSpeciesLabel.textContent =
+  requiredElement<HTMLButtonElement>("role-choice-prey").setAttribute("aria-pressed", String(playerRole === "prey"));
+  requiredElement<HTMLButtonElement>("role-choice-predator").setAttribute("aria-pressed", String(playerRole === "predator"));
+  switchCampButton.textContent = `⇄ ${translateText("Changer de camp", language)}`;
+    playerSpeciesLabel.textContent =
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
     `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
@@ -1062,6 +1168,7 @@ function updatePanels(): void {
   pauseOptionsBackButton.textContent = translateText("Retour à la pause", language);
   requiredElement<HTMLButtonElement>("resume-button").textContent = translateText("Reprendre", language);
   menu.hidden = applicationState.status !== "menu" || introActive;
+  menuOptionsPanel.hidden = applicationState.status !== "menu" || !menuOptionsOpen;
   hud.hidden = applicationState.status === "menu" || introActive;
   pauseButton.hidden = applicationState.status !== "playing";
   help.hidden = applicationState.status === "menu" || introActive;
@@ -1848,6 +1955,69 @@ resetKeyboardBindingsButton.addEventListener("click", () => {
   renderKeyboardBindings();
   updateKeyboardHelp();
 });
+
+biomeChoices.addEventListener("click", (event: MouseEvent) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>("button[data-biome]");
+  if (!button) return;
+  biomeSelect.value = button.dataset.biome ?? "savanna";
+  biomeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+playerAnimalChoices.addEventListener("click", (event: MouseEvent) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>("button[data-species]");
+  if (!button) return;
+  playerSpeciesSelect.value = button.dataset.species ?? "";
+  playerSpeciesSelect.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+aiAnimalChoices.addEventListener("click", (event: MouseEvent) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLButtonElement>("button[data-species]");
+  if (!button) return;
+  aiSpeciesSelect.value = button.dataset.species ?? "";
+  aiSpeciesSelect.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+requiredElement<HTMLElement>("menu").addEventListener("click", (event: MouseEvent) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const roleButton = target.closest<HTMLButtonElement>("button[data-role]");
+  if (!roleButton) return;
+  playerRoleSelect.value = roleButton.dataset.role === "predator" ? "predator" : "prey";
+  playerRoleSelect.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+switchCampButton.addEventListener("click", () => {
+  playerRoleSelect.value = playerRole === "prey" ? "predator" : "prey";
+  playerRoleSelect.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+function openMenuOptions(): void {
+  if (applicationState.status !== "menu" || menuOptionsOpen) return;
+  menuOptionsOpen = true;
+  pendingKeyboardAction = null;
+  renderKeyboardBindings();
+  menuOptionsContent.append(settingsControls);
+  updatePanels();
+}
+
+function closeMenuOptions(): void {
+  if (!menuOptionsOpen) return;
+  menuOptionsOpen = false;
+  pendingKeyboardAction = null;
+  renderKeyboardBindings();
+  settingsControlsAnchor.before(settingsControls);
+  updatePanels();
+}
+
+menuOptionsButton.addEventListener("click", openMenuOptions);
+menuOptionsCloseButton.addEventListener("click", closeMenuOptions);
+menuOptionsDoneButton.addEventListener("click", closeMenuOptions);
 
 playerRoleSelect.addEventListener("change", () => {
   const nextRole: AnimalRole = playerRoleSelect.value === "predator" ? "predator" : "prey";
