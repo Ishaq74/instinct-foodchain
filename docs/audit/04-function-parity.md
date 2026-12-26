@@ -4,7 +4,7 @@
 
 - Dépôt : `ishaq74/instinct-foodchain`
 - Branche examinée : `main`
-- Commit de référence du code : `211f76ccb38febd7be748d83015713e276d3725e`
+- Commit de référence du code : `9a0dee24587dbdeb25adda808c35414609fcc561`
 - Prototype : `index.html`, blob SHA `08bebf2faf2556c2c24867fced77dbd74273d8ff`
 - Nouveau point d'entrée : `pilot.html` → `src/client/pilot.ts`
 - Nature : audit statique des sources et tests présents à ce commit. Avant le lot « renard / hauteur des yeux / discrétion », le développeur avait rapporté TypeScript, tests unitaires, E2E et build verts sur `ae32fb7fcd2313fe78177ede23897bea32c00c00`. Les commits `b8f459b` à `211f76c` ajoutent le lot décrit en section 0.2 ; **ce lot n'a pas encore été exécuté localement**. Ne pas confondre la validation du parent avec la validation de ce nouveau code.
@@ -54,7 +54,7 @@ Aucun changement de code applicatif n'est inclus dans cette mise à jour documen
 
 ### 0.2 Lot A — renard, hauteur des yeux et discrétion
 
-Commits de code : `b8f459b` (données de présentation), `7dc1afa` (tests unitaires), `0083a99` (raccordement Client), `36c5ff9` (fiche HTML), `211f76c` (E2E).
+Commits de code : `b8f459b` (données de présentation), `7dc1afa` (tests unitaires), `0083a99` (raccordement Client), `36c5ff9` (fiche HTML), `211f76c` puis `9a0dee2` (scénario E2E renard joueur/IA explicite).
 
 - `src/client/animals/animal-presentation.ts` est l'unique table de présentation des hauteurs d'yeux ; ces valeurs ne sont pas ajoutées aux définitions de gameplay Core.
 - Les sept valeurs historiques lisibles dans le prototype sont conservées : lionne 1,35 ; guépard 1,2 ; gazelle 1,65 ; zèbre 1,65 ; faucon 0,3 ; renard 0,8 ; lapin 0,55. Les sept espèces ajoutées lors de la migration ont des valeurs Client explicites, calibrées selon leurs modèles ; elles restent à vérifier visuellement.
