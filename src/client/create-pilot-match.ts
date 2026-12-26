@@ -30,8 +30,8 @@ const DEFAULT_SETUP: Required<PilotMatchSetup> = {
 
 /**
  * Builds the Core match from species choices and a gameplay scenario.
- * The current renderer supports savanna only; scenario data stays independent
- * from both Core state construction and Three.js presentation.
+ * The Client chooses which scenario is currently playable; this function
+ * validates species roles and biome consistency without depending on Three.js.
  */
 export function createPilotMatch(
   setup: PilotMatchSetup = {},
@@ -52,9 +52,6 @@ export function createPilotMatch(
   }
   if (aiDefinition.role !== "predator") {
     throw new Error("The pilot AI must select a predator species.");
-  }
-  if (scenario.biome !== "savanna") {
-    throw new Error("The browser pilot scene currently supports savanna scenarios only.");
   }
   if (playerDefinition.biome !== scenario.biome || aiDefinition.biome !== scenario.biome) {
     throw new Error(`The selected species must belong to the "${scenario.biome}" pilot scenario.`);
