@@ -140,6 +140,50 @@ describe("createAnimalModel", () => {
     }
   });
 
+  it("keeps every species within the expected mesh and geometry budgets", () => {
+    const species = [
+      "lioness",
+      "cheetah",
+      "gazelle",
+      "zebra",
+      "falcon",
+      "fox",
+      "rabbit",
+      "wolf",
+      "lynx",
+      "deer",
+      "hare",
+      "fennec",
+      "golden-eagle",
+      "jerboa",
+    ] as const;
+
+    for (const speciesId of species) {
+      const model = createAnimalModel(speciesId);
+      const isBird = speciesId === "falcon" || speciesId === "golden-eagle";
+      let meshCount = 0;
+      let vertexCount = 0;
+
+      model.group.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        meshCount += 1;
+        const positions = object.geometry.getAttribute("position");
+        expect(positions, speciesId).toBeDefined();
+        vertexCount += positions.count;
+        expect(Array.from(positions.array).every(Number.isFinite), speciesId).toBe(true);
+        object.geometry.computeBoundingBox();
+        expect(object.geometry.boundingBox, speciesId).not.toBeNull();
+        expect(object.geometry.boundingBox!.getSize(new THREE.Vector3()).length(), speciesId)
+          .toBeGreaterThan(0);
+      });
+
+      expect(meshCount, speciesId).toBe(isBird ? 4 : 6);
+      expect(vertexCount, speciesId).toBeGreaterThan(0);
+      expect(vertexCount, speciesId).toBeLessThan(20_000);
+      model.dispose();
+    }
+  });
+
   it("merges head details while preserving an independently animated head pivot", () => {
     const model = createAnimalModel("wolf");
     const head = model.group.getObjectByName("animal-head");
