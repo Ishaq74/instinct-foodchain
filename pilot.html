@@ -17,6 +17,11 @@
       .panel-card { flex: 0 0 auto; width: min(520px, 100%); margin-block: auto; padding: 28px; border: 1px solid #a9a078; border-radius: 12px; background: #202b20f2; box-shadow: 0 18px 70px #0008; }
       #menu { background: #10181166; }
       #menu .panel-card { background: #202b20eF; }
+      #selected-animal-card { margin: 8px 0 16px; padding: 10px 14px; border-left: 4px solid #e8c66c; background: #101811b8; text-align: left; }
+      #selected-animal-card h2 { margin: 0 0 4px; font-size: 18px; }
+      #selected-animal-description { margin: 0 0 8px; font-size: 13px; }
+      .animal-stat-row { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; font-size: 13px; }
+      .animal-stat-row strong { color: #e8c66c; letter-spacing: 2px; white-space: nowrap; }
       h1 { margin: 0 0 8px; color: #e8c66c; font-size: clamp(36px, 8vw, 64px); letter-spacing: .08em; }
       h2 { margin: 0 0 14px; color: #e8c66c; }
       p { line-height: 1.55; color: #e0ddce; }
@@ -95,6 +100,13 @@
           <option value="lioness" selected>Lionne</option>
           <option value="cheetah">Guépard</option>
         </select>
+        <section id="selected-animal-card" data-test="selected-animal-card" data-species="gazelle" aria-live="polite">
+          <h2 id="selected-animal-name" data-test="selected-animal-name">Gazelle</h2>
+          <p id="selected-animal-description" data-test="selected-animal-description">Endurante, esquive en zigzag</p>
+          <div class="animal-stat-row"><span>Vitesse</span><strong id="selected-animal-speed" data-test="animal-stat-speed" data-rating="4" aria-label="4/5">■■■■□</strong></div>
+          <div class="animal-stat-row"><span>Endurance</span><strong id="selected-animal-stamina" data-test="animal-stat-stamina" data-rating="5" aria-label="5/5">■■■■■</strong></div>
+          <div class="animal-stat-row"><span>Perception</span><strong id="selected-animal-perception" data-test="animal-stat-perception" data-rating="2" aria-label="2/5">■■□□□</strong></div>
+        </section>
         <label for="audio-volume">Volume sonore <output id="audio-volume-value" for="audio-volume">100 %</output></label>
         <input id="audio-volume" data-test="audio-volume" type="range" min="0" max="150" step="1" value="100" />
         <label for="camera-sensitivity">Sensibilité caméra <output id="camera-sensitivity-value" for="camera-sensitivity">100 %</output></label>
