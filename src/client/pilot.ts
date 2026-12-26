@@ -1687,9 +1687,11 @@ function animate(timestamp: number): void {
     lastFrameTimestamp = timestamp;
 
     if (messageRemainingSeconds > 0) {
+      // Message lifetime follows active elapsed time, not the fixed-step
+      // simulation cap; lastFrameTimestamp is reset while paused.
       messageRemainingSeconds = Math.max(
         0,
-        messageRemainingSeconds - Math.min(elapsedSeconds, 0.05),
+        messageRemainingSeconds - elapsedSeconds,
       );
       if (messageRemainingSeconds === 0) {
         currentMessageText = "";
