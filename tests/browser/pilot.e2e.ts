@@ -56,6 +56,66 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   expect(browserErrors).toEqual([]);
 });
 
+test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  await page.getByTestId("language").selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator('label[for="player-species"]')).toHaveText("Your prey");
+  await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+
+  await page.reload();
+  await expect(page.getByTestId("language")).toHaveValue("en");
+  await expect(page.getByTestId("start-button")).toHaveText("Start pilot");
+
+  await page.getByTestId("language").selectOption("es");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByTestId("start-button")).toHaveText("Iniciar piloto");
+
+  await page.getByTestId("language").selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByTestId("start-button")).toHaveText("ابدأ التجربة");
+});
+
+test("keyboard bindings can be changed, persisted and used in a match", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("key-binding-forward").click();
+  await page.keyboard.press("i");
+  await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
+  await expect.poll(() => page.evaluate(() => {
+    const stored = localStorage.getItem("instinct.client.input.bindings");
+    return stored === null ? null : JSON.parse(stored).forward;
+  })).toEqual({ code: "KeyI", label: "I" });
+
+  await page.reload();
+  await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
+  await startPilotMatch(page);
+
+  const status = page.getByTestId("pilot-status");
+  await expect.poll(
+    async () => readRefugeDistance(await status.innerText()),
+    { timeout: 3_000 },
+  ).not.toBeNull();
+  const initialDistance = readRefugeDistance(await status.innerText());
+  if (initialDistance === null) throw new Error("The HUD did not display the refuge distance.");
+
+  await page.keyboard.down("i");
+  try {
+    await expect.poll(
+      async () => readRefugeDistance(await status.innerText()) ?? initialDistance,
+      { timeout: 4_000 },
+    ).toBeLessThan(initialDistance);
+  } finally {
+    await page.keyboard.up("i");
+  }
+
+  expect(browserErrors).toEqual([]);
+});
+
 test("audio volume changes immediately and persists after reload", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
@@ -135,7 +195,10 @@ test("graphics settings persist and restore after reload", async ({ page }) => {
 });
 test("legacy prototype preferences are imported into the pilot settings", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("instinct", JSON.stringify({ vol: 0.6, sens: 1.75, diff: 1.12, amb: "dusk", expo: 1.4, shadow: 0 }));
+    localStorage.setItem("instinct", JSON.stringify({
+      vol: 0.6, sens: 1.75, diff: 1.12, amb: "dusk", expo: 1.4, shadow: 0,
+      lang: "es", bind: { KeyW: "KeyI" }, lab: { KeyW: "I" },
+    }));
   });
 
   await page.goto("/pilot.html");
@@ -145,6 +208,8 @@ test("legacy prototype preferences are imported into the pilot settings", async 
   await expect(page.getByTestId("ambience")).toHaveValue("dusk");
   await expect(page.getByTestId("exposure")).toHaveValue("1.4");
   await expect(page.getByTestId("shadows")).toHaveValue("off");
+  await expect(page.getByTestId("language")).toHaveValue("es");
+  await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
   await expect.poll(() => page.evaluate(() => ({
     ambience: localStorage.getItem("instinct.client.graphics.ambience"),
     exposure: localStorage.getItem("instinct.client.graphics.exposure"),
