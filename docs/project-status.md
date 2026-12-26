@@ -37,6 +37,10 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 
 Le module Client `src/client/animals/animal-presentation.ts` porte une hauteur des yeux explicite pour chacune des 14 espèces. La caméra utilise cette valeur en vue subjective et pour sa cible en troisième personne. La fiche du menu affiche également la discrétion selon la formule historique `round(2.6 / eyeHeight)`, bornée de 1 à 5. Les valeurs des sept espèces du prototype sont conservées ; les valeurs des sept espèces ajoutées pendant la migration sont des paramètres visuels Client qui restent à comparer au rendu attendu. Les tests de ce lot sont ajoutés mais doivent encore être exécutés localement.
 
+## Mode développeur, journal et vignette de danger
+
+Le pilote reprend le mode développeur historique avec activation F2/F3 et un réglage dans les options. Les métriques Three.js et navigateur sont actualisées toutes les 500 ms ; la mémoire JS n'est affichée que si `performance.memory` existe. Le journal conserve les neuf derniers événements (messages, erreurs, création du décor, début et fin de match). La vignette rouge apparaît pour une proie à moins de 30 m de l'adversaire et suit le calcul de flou du prototype ; elle reste noire dans les autres cas. Ces éléments sont des présentations Client et ne changent pas le Core.
+
 ## 4. Core et catalogue de données
 
 Le catalogue Core contient les définitions des espèces réparties par biome. La disponibilité d'une définition dans le catalogue ne signifie pas que l'espèce est déjà jouable dans le Client : son biome, son modèle, ses animations et ses contrôles doivent également être pris en charge. La forêt est intégrée au pilote avec les espèces cerf/lièvre (proies) et loup/lynx (prédateurs). Le désert est également raccordé avec la gerboise (proie) et le fennec/aigle royal (prédateurs).
