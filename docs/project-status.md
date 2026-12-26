@@ -1,6 +1,6 @@
 # État du projet — Instinct FoodChain
 
-Dernière mise à jour : 25 décembre 2026.
+Dernière mise à jour : 26 décembre 2026.
 
 ## 1. Références et règle de migration
 
@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Modèles distincts pour les quatre espèces actuellement sélectionnables de la savane ; les sept silhouettes historiques disponibles dans le prototype sont portées dans la factory Client, avec locomotion des membres, battement des ailes et bond du lapin. Les espèces des autres biomes ne sont pas encore sélectionnables dans le pilote. |
 | Environnement | Scène de savane avec ciel shader, sol texturé et décor instancié ; les trois autres biomes ne sont pas migrés. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche, pose d'impact et caméra orbitale/secouée ; audio synthétisé branché aux actions, cris, flair, impact, proximité et résultats ; volume global réglable depuis le menu et persisté localement ; parité complète non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche, pose d'impact et caméra orbitale/secouée ; audio synthétisé branché aux actions, cris, flair, impact, proximité et résultats ; volume global réglable depuis le menu et persisté localement ; résolution de rendu adaptative fondée sur des fenêtres de 60 images, avec réduction après deux fenêtres lentes et récupération après six fenêtres rapides ; parité complète non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -55,7 +55,7 @@ Le détail de la parité des fonctions historiques et des limites restantes est 
 - Biomes : prairie, forêt et désert non reconstruits.
 - Animations et effets : le balancement des touffes d'herbe, les 300 particules ambiantes, la locomotion des modèles animaux, les ailes du faucon, le bond du lapin, le flair directionnel à 14 particules et l'introduction cinématique de confrontation sont migrés dans leurs modules Client. Les effets audio synthétiques historiques sont branchés via le service audio dédié.
 - Audio : `src/client/audio/create-match-audio.ts` reconstruit avec Web Audio API les sons synthétiques historiques (attaques/esquives, cris, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat). Le contexte est créé à la première action utilisateur, suspendu à la pause et isolé du hasard Core. Un gain maître contrôle le volume de tous les sons ; le curseur du menu persiste sa valeur dans `localStorage`. Les autres préférences audio et une validation d'écoute sur appareils réels restent à faire.
-- Interface et options : volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition et activation des ombres migrés avec persistance locale ; qualité adaptative, raccourcis, langue et préférences restantes à migrer.
+- Interface et options : volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition et activation des ombres migrés avec persistance locale. `src/client/graphics/adaptive-render-quality.ts` ajuste uniquement l'échelle de résolution du rendu à partir des durées `requestAnimationFrame` : 60 images par fenêtre, seuil lent de 20 ms, seuil rapide de 17,5 ms, deux fenêtres lentes pour réduire par pas de 10 % (plancher 70 %), six fenêtres rapides pour remonter (plafond 100 %). Les pauses longues supérieures à 100 ms sont ignorées. Les raccourcis, la langue et les autres préférences restent à migrer.
 - Comparaison : les parcours complets du prototype et du pilote doivent encore être comparés.
 
 Les fonctions annoncées dans le README sont une vision produit, pas une preuve d'implémentation. En particulier, le multijoueur, le matchmaking, les salons privés, la progression et les capacités générales à débloquer restent futurs ou non démontrés dans le code audité.
@@ -70,12 +70,12 @@ Le développeur a confirmé localement, après récupération du commit `acb586c
 
 Le build signale toujours le chunk Three.js de 551,27 kB minifiés au-dessus du seuil d'avertissement de 500 kB (136,00 kB gzip). Il s'agit d'un avertissement, pas d'un échec. Aucun découpage supplémentaire n'est engagé sans mesure et justification.
 
-Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots précédents, notamment les corrections E2E du menu. Le lot de réglages graphiques introduit dans la présente version reste à valider localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
+Cette validation confirme les tests et parcours automatisés présents à cette date. Le développeur a ensuite confirmé localement que toutes les vérifications restaient vertes après les lots précédents, notamment les réglages graphiques et les corrections E2E du menu. Le contrôleur de résolution adaptative ajouté après cette validation reste à vérifier localement. Ces validations ne démontrent pas à elles seules la parité visuelle et fonctionnelle complète avec `index.html`, ni le comportement sur appareil tactile réel.
 
 ## 7. Prochaine séquence de migration
 
-1. Valider localement les réglages graphiques nouvellement migrés, puis écouter les sons sur navigateur et appareil tactile.
-2. Terminer les options graphiques avec une qualité adaptative réellement mesurée, puis migrer les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
+1. Valider localement le contrôleur de résolution adaptative, puis vérifier l'écoute audio sur navigateur et appareil tactile.
+2. Migrer les raccourcis et la langue à partir des contrôles réellement observés dans le prototype.
 3. Étendre la sélection seulement lorsqu'un biome et ses espèces sont réellement pris en charge par le Client.
 4. Migrer les environnements et les modèles, un biome à la fois.
 5. Comparer les parcours complets prototype/pilote.
