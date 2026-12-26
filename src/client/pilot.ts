@@ -593,14 +593,20 @@ function replaceSpeciesOptions(
 }
 
 function disposeScene(sceneToDispose: THREE.Scene): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+
   sceneToDispose.traverse((object) => {
     if (!(object instanceof THREE.Mesh) && !(object instanceof THREE.Points)) return;
-    object.geometry.dispose();
-    const materials = Array.isArray(object.material)
+    geometries.add(object.geometry);
+    const objectMaterials = Array.isArray(object.material)
       ? object.material
       : [object.material];
-    for (const material of materials) material.dispose();
+    for (const material of objectMaterials) materials.add(material);
   });
+
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
 }
 
 function selectBiome(biome: PilotBiome): void {
@@ -627,6 +633,8 @@ function selectBiome(biome: PilotBiome): void {
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
   disposeScene(previousScene);
+  camera.position.set(0, 6, -10);
+  camera.lookAt(0, 0, 0);
 
   updateSpeciesOptionsForBiome();
   applyRenderQualityMode(renderQualityMode);
