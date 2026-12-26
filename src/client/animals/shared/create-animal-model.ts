@@ -28,6 +28,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
   const group = new THREE.Group();
   group.name = `animal-model-${speciesId}`;
   const geometries = new Set<THREE.BufferGeometry>();
+  const headPivots: THREE.Group[] = [];
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   let animationPhase = 0;
@@ -131,6 +132,8 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
       getAnimalDetailMaterial(0xe0a81e));
     beak.position.set(0, 0.08, 0.74);
     beak.rotation.x = 1.9;
+    mergeStaticAnimalGeometry(head, [], geometries);
+    headPivots.push(head);
 
     const wingShape = new THREE.Shape([
       [0, 0.2], [0.55, 0.28], [1.1, 0.14], [1.5, -0.08], [1.2, -0.1],
@@ -371,6 +374,9 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
       }
     }
 
+    mergeStaticAnimalGeometry(head, [], geometries);
+    headPivots.push(head);
+
     for (const side of [-1, 1]) {
       for (const frontBack of [-1, 1]) {
         const hip = shape.height - shape.bodyRadius * 0.25;
@@ -457,7 +463,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
 
   mergeStaticAnimalGeometry(
     group,
-    [...legPivots.map(({ pivot }) => pivot), ...wingPivots.map(({ pivot }) => pivot)],
+    [...headPivots, ...legPivots.map(({ pivot }) => pivot), ...wingPivots.map(({ pivot }) => pivot)],
     geometries,
   );
 
