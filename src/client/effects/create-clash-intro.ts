@@ -5,6 +5,10 @@ const INTRO_DURATION_SECONDS = 3.8;
 const APPROACH_START_SECONDS = 0.7;
 const APPROACH_DURATION_SECONDS = 1.1;
 const IMPACT_SECONDS = 1.8;
+const CLASH_ANIMAL_HEIGHT = 2.2;
+const MIN_CLASH_SCALE = 0.65;
+const MAX_CLASH_SCALE = 3.2;
+const CAMERA_FIT_MARGIN = 1.16;
 
 export interface ClashIntro {
   readonly startedAtMilliseconds: number;
@@ -12,6 +16,8 @@ export interface ClashIntro {
   readonly aiModel: AnimalModel;
   readonly playerCanFly: boolean;
   readonly aiCanFly: boolean;
+  readonly playerOriginalScale: THREE.Vector3;
+  readonly aiOriginalScale: THREE.Vector3;
 }
 
 export function createClashIntro(
@@ -21,18 +27,27 @@ export function createClashIntro(
   playerCanFly: boolean,
   aiCanFly: boolean,
 ): ClashIntro {
+  const playerOriginalScale = playerModel.group.scale.clone();
+  const aiOriginalScale = aiModel.group.scale.clone();
+
+  normalizeClashAnimal(playerModel, playerOriginalScale);
+  normalizeClashAnimal(aiModel, aiOriginalScale);
+
   return {
     startedAtMilliseconds,
     playerModel,
     aiModel,
     playerCanFly,
     aiCanFly,
+    playerOriginalScale,
+    aiOriginalScale,
   };
 }
 
 /**
- * Reproduces the prototype's pre-match approach, impact pose and camera orbit.
- * Returns true once the 3.8-second presentation has elapsed.
+ * Reproduces the prototype's pre-match approach and impact while fitting both
+ * selected species inside the camera frustum. Temporary display scaling is
+ * restored before the match starts, so gameplay model proportions are intact.
  */
 export function updateClashIntro(
   intro: ClashIntro,
@@ -53,25 +68,95 @@ export function updateClashIntro(
     ),
   );
   const impactStarted = elapsedSeconds > IMPACT_SECONDS;
-  updateAnimalPose(intro.playerModel, -1, intro.playerCanFly, elapsedSeconds,
-    approachProgress, impactStarted);
-  updateAnimalPose(intro.aiModel, 1, intro.aiCanFly, elapsedSeconds,
-    approachProgress, impactStarted);
+
+  updateAnimalPose(
+    intro.playerModel,
+    -1,
+    intro.playerCanFly,
+    elapsedSeconds,
+    approachProgress,
+    impactStarted,
+  );
+  updateAnimalPose(
+    intro.aiModel,
+    1,
+    intro.aiCanFly,
+    elapsedSeconds,
+    approachProgress,
+    impactStarted,
+  );
 
   const shake = impactStarted ? Math.max(0, 2.4 - elapsedSeconds) * 0.4 : 0;
   const orbitAngle = (elapsedSeconds - 1.6) * 0.22;
-  const orbitRadius = Math.max(aspectRatio < 1 ? 13 : 7, 11 - elapsedSeconds * 2);
-  const randomShake = () => (random() * 2 - 1) * shake;
-  camera.fov = 55;
-  camera.updateProjectionMatrix();
-  camera.position.set(
-    Math.sin(orbitAngle) * orbitRadius + randomShake(),
-    1.5 + randomShake(),
-    Math.cos(orbitAngle) * orbitRadius,
+  fitClashCamera(
+    intro,
+    camera,
+    aspectRatio,
+    orbitAngle,
+    () => (random() * 2 - 1) * shake,
   );
-  camera.lookAt(0, 1, 0);
 
-  return elapsedSeconds >= INTRO_DURATION_SECONDS;
+  if (elapsedSeconds < INTRO_DURATION_SECONDS) return false;
+
+  intro.playerModel.group.scale.copy(intro.playerOriginalScale);
+  intro.aiModel.group.scale.copy(intro.aiOriginalScale);
+  return true;
+}
+
+function normalizeClashAnimal(
+  model: AnimalModel,
+  originalScale: THREE.Vector3,
+): void {
+  const bounds = new THREE.Box3().setFromObject(model.group);
+  const size = bounds.getSize(new THREE.Vector3());
+  const visualHeight = Math.max(size.y, size.x * 0.78, size.z * 0.78);
+  if (!Number.isFinite(visualHeight) || visualHeight <= 0) return;
+
+  const factor = THREE.MathUtils.clamp(
+    CLASH_ANIMAL_HEIGHT / visualHeight,
+    MIN_CLASH_SCALE,
+    MAX_CLASH_SCALE,
+  );
+  model.group.scale.copy(originalScale).multiplyScalar(factor);
+}
+
+function fitClashCamera(
+  intro: ClashIntro,
+  camera: THREE.PerspectiveCamera,
+  aspectRatio: number,
+  orbitAngle: number,
+  randomShake: () => number,
+): void {
+  const bounds = new THREE.Box3()
+    .setFromObject(intro.playerModel.group)
+    .union(new THREE.Box3().setFromObject(intro.aiModel.group));
+  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+  const safeAspectRatio = Math.max(0.1, aspectRatio);
+
+  camera.fov = 55;
+  camera.aspect = safeAspectRatio;
+  camera.updateProjectionMatrix();
+
+  const halfVerticalFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+  const halfHorizontalFov = Math.atan(
+    Math.tan(halfVerticalFov) * safeAspectRatio,
+  );
+  const limitingHalfFov = Math.min(halfVerticalFov, halfHorizontalFov);
+  const distance = Math.max(
+    6,
+    (sphere.radius / Math.sin(limitingHalfFov)) * CAMERA_FIT_MARGIN,
+  );
+  const orbitDirection = new THREE.Vector3(
+    Math.sin(orbitAngle),
+    0,
+    Math.cos(orbitAngle),
+  );
+
+  camera.position.copy(sphere.center).addScaledVector(orbitDirection, distance);
+  camera.position.y += distance * 0.06;
+  camera.position.x += randomShake();
+  camera.position.y += randomShake();
+  camera.lookAt(sphere.center);
 }
 
 function updateAnimalPose(
