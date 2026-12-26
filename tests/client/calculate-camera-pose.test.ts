@@ -38,22 +38,24 @@ describe("calculateCameraPose", () => {
   });
 
   it("places first-person view at the species-specific forward offset", () => {
-    expect(
-      calculateCameraPose({
-        player: { x: 2, y: 1, z: 4 },
-        eyeHeight: 0.55,
-        forwardX: 0,
-        forwardZ: 1,
-        pitch: 0,
-        firstPerson: true,
-        firstPersonForwardOffset: 0.4,
-        isFlying: false,
-        verticalOffset: 0.08,
-      }),
-    ).toEqual({
-      position: { x: 2, y: 1.63, z: 4.4 },
-      target: { x: 2, y: 1.63, z: 5.4 },
+    const pose = calculateCameraPose({
+      player: { x: 2, y: 1, z: 4 },
+      eyeHeight: 0.55,
+      forwardX: 0,
+      forwardZ: 1,
+      pitch: 0,
+      firstPerson: true,
+      firstPersonForwardOffset: 0.4,
+      isFlying: false,
+      verticalOffset: 0.08,
     });
+
+    expect(pose.position.x).toBe(2);
+    expect(pose.position.y).toBeCloseTo(1.63);
+    expect(pose.position.z).toBeCloseTo(4.4);
+    expect(pose.target.x).toBe(2);
+    expect(pose.target.y).toBeCloseTo(1.63);
+    expect(pose.target.z).toBeCloseTo(5.4);
   });
 
   it("applies pitch to camera placement and look direction", () => {
