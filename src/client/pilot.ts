@@ -117,6 +117,15 @@ const aiSpeciesLabel = requiredElement<HTMLElement>("ai-species-label");
 const hud = requiredElement<HTMLElement>("hud");
 const pauseButton = requiredElement<HTMLButtonElement>("pause-button");
 const pausePanel = requiredElement<HTMLElement>("pause-panel");
+const pauseMenuView = requiredElement<HTMLElement>("pause-menu-view");
+const pauseOptionsView = requiredElement<HTMLElement>("pause-options-view");
+const pauseOptionsContent = requiredElement<HTMLElement>("pause-options-content");
+const pauseOptionsButton = requiredElement<HTMLButtonElement>("pause-options-button");
+const pauseOptionsBackButton = requiredElement<HTMLButtonElement>("pause-options-back-button");
+const pauseTitle = requiredElement<HTMLElement>("pause-title");
+const pauseOptionsTitle = requiredElement<HTMLElement>("pause-options-title");
+const settingsControls = requiredElement<HTMLElement>("settings-controls");
+const settingsControlsAnchor = requiredElement<HTMLElement>("settings-controls-anchor");
 const resultPanel = requiredElement<HTMLElement>("result-panel");
 const resultTitle = requiredElement<HTMLElement>("result-title");
 const resultDescription = requiredElement<HTMLElement>("result-description");
@@ -175,6 +184,8 @@ function readStoredPilotSelection(): StoredPilotSelection {
 
 const storedPilotSelection = readStoredPilotSelection();
 let playerRole: AnimalRole = storedPilotSelection.playerRole;
+type PauseView = "menu" | "options";
+let pauseView: PauseView = "menu";
 
 function savePilotSelection(): void {
   try {
@@ -936,6 +947,13 @@ function showMessage(text: string): void {
 
 function updatePanels(): void {
   const introActive = clashIntro !== null;
+  pauseMenuView.hidden = pauseView !== "menu";
+  pauseOptionsView.hidden = pauseView !== "options";
+  pauseTitle.textContent = translateText("Pause", language);
+  pauseOptionsButton.textContent = translateText("Options", language);
+  pauseOptionsTitle.textContent = translateText("Options", language);
+  pauseOptionsBackButton.textContent = translateText("Retour à la pause", language);
+  requiredElement<HTMLButtonElement>("resume-button").textContent = translateText("Reprendre", language);
   menu.hidden = applicationState.status !== "menu" || introActive;
   hud.hidden = applicationState.status === "menu" || introActive;
   pauseButton.hidden = applicationState.status !== "playing";
@@ -1067,6 +1085,7 @@ function startPilot(): void {
 }
 function pausePilot(): void {
   if (applicationState.status !== "playing") return;
+  pauseView = "menu";
   applicationState = pauseMatch(applicationState);
   matchAudio.suspend();
   keyboard.releaseAllHeldKeys();
@@ -1078,8 +1097,30 @@ function pausePilot(): void {
   updatePanels();
 }
 
+function openPauseOptions(): void {
+  if (applicationState.status !== "paused" || pauseView === "options") return;
+  pauseView = "options";
+  pendingKeyboardAction = null;
+  renderKeyboardBindings();
+  pauseOptionsContent.append(settingsControls);
+  updatePanels();
+}
+
+function closePauseOptions(): void {
+  if (applicationState.status !== "paused" || pauseView !== "options") return;
+  pauseView = "menu";
+  pendingKeyboardAction = null;
+  renderKeyboardBindings();
+  settingsControlsAnchor.before(settingsControls);
+  updatePanels();
+}
+
 function resumePilot(): void {
   if (applicationState.status !== "paused") return;
+  if (pauseView === "options") {
+    closePauseOptions();
+    return;
+  }
   applicationState = resumeMatch(applicationState);
   matchAudio.resume();
   lastFrameTimestamp = null;
@@ -1626,6 +1667,8 @@ shadowsSelect.addEventListener("change", () => applyShadows(shadowsSelect.value)
 renderQualitySelect.addEventListener("change", () => applyRenderQualityMode(renderQualitySelect.value));
 requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startPilot);
 pauseButton.addEventListener("click", pausePilot);
+pauseOptionsButton.addEventListener("click", openPauseOptions);
+pauseOptionsBackButton.addEventListener("click", closePauseOptions);
 requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumePilot);
 requiredElement<HTMLButtonElement>("menu-button").addEventListener("click", returnToMenuScreen);
 
@@ -1732,7 +1775,9 @@ bindTouchButton("touch-view", () => touch.pressCommand("view"));
 window.addEventListener("keydown", (event: KeyboardEvent) => {
   if (completeKeyboardRebind(event)) return;
   if (event.code === "Escape") {
+    event.preventDefault();
     if (applicationState.status === "playing") pausePilot();
+    else if (applicationState.status === "paused" && pauseView === "options") closePauseOptions();
     else if (applicationState.status === "paused") resumePilot();
     return;
   }
