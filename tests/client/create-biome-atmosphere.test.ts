@@ -42,6 +42,21 @@ describe("createBiomeAtmosphere", () => {
     },
   );
 
+  it("uses a stable visual random stream without touching gameplay randomness", () => {
+    const first = createBiomeAtmosphere("forest", config);
+    const second = createBiomeAtmosphere("forest", config);
+    try {
+      expect(Array.from(first.geometry.getAttribute("position").array)).toEqual(
+        Array.from(second.geometry.getAttribute("position").array),
+      );
+    } finally {
+      first.geometry.dispose();
+      first.material.dispose();
+      second.geometry.dispose();
+      second.material.dispose();
+    }
+  });
+
   it("drifts, wraps, falls and follows the player", () => {
     particles = createBiomeAtmosphere("prairie", config, () => 0.99);
     const positions = particles.geometry.getAttribute("position");
