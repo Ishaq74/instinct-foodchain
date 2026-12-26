@@ -660,10 +660,10 @@ function updateSpeciesOptionsForBiome(): void {
 
   replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
   replaceSpeciesOptions(aiSpeciesSelect, predatorSpecies);
-  if (playerSpecies.includes(selectedPlayerSpecies as (typeof playerSpecies)[number])) {
+  if (new Set<AnimalSpeciesId>(playerSpecies).has(selectedPlayerSpecies)) {
     playerSpeciesSelect.value = selectedPlayerSpecies;
   }
-  if (predatorSpecies.includes(selectedAiSpecies as (typeof predatorSpecies)[number])) {
+  if (new Set<AnimalSpeciesId>(predatorSpecies).has(selectedAiSpecies)) {
     aiSpeciesSelect.value = selectedAiSpecies;
   }
   biomeSelect.value = currentBiome;
