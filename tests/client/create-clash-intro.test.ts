@@ -96,25 +96,31 @@ describe("createClashIntro", () => {
     const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
     expect(player.group.scale.x).toBeGreaterThan(playerScale.x);
-    expect(ai.group.scale.x).not.toBe(aiScale.x);
+    expect(player.group.scale.x).toBeGreaterThan(ai.group.scale.x);
 
     updateClashIntro(intro, 1000, camera, 16 / 9);
     const landscapeBounds = new THREE.Box3()
       .setFromObject(player.group)
       .union(new THREE.Box3().setFromObject(ai.group));
     const landscapeSphere = landscapeBounds.getBoundingSphere(new THREE.Sphere());
-    expect(camera.position.distanceTo(landscapeSphere.center)).toBeGreaterThan(
-      landscapeSphere.radius,
+    const landscapeHalfFov = Math.min(
+      THREE.MathUtils.degToRad(camera.fov * 0.5),
+      Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * (16 / 9)),
     );
+    expect(camera.position.distanceTo(landscapeSphere.center) * Math.sin(landscapeHalfFov))
+      .toBeGreaterThanOrEqual(landscapeSphere.radius);
 
     updateClashIntro(intro, 1200, camera, 9 / 16);
     const portraitBounds = new THREE.Box3()
       .setFromObject(player.group)
       .union(new THREE.Box3().setFromObject(ai.group));
     const portraitSphere = portraitBounds.getBoundingSphere(new THREE.Sphere());
-    expect(camera.position.distanceTo(portraitSphere.center)).toBeGreaterThan(
-      portraitSphere.radius,
+    const portraitHalfFov = Math.min(
+      THREE.MathUtils.degToRad(camera.fov * 0.5),
+      Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * (9 / 16)),
     );
+    expect(camera.position.distanceTo(portraitSphere.center) * Math.sin(portraitHalfFov))
+      .toBeGreaterThanOrEqual(portraitSphere.radius);
   });
 
   it("keeps deterministic camera shake around the fitted composition", () => {
