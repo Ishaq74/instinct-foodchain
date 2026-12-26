@@ -507,7 +507,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
 
-const savannaWindTime = { value: 0 };
+const biomeWindTime = { value: 0 };
 let currentBiome: PilotBiome = readStoredBiome();
 let currentScenario: PilotScenario = savannaPilotScenario;
 let biomeAtmosphere: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
@@ -560,7 +560,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
   const savannaScene = createSavannaEnvironment(
     savannaPilotScenario,
     savannaPresentation,
-    savannaWindTime,
+    biomeWindTime,
   );
   biomeAtmosphere = createBiomeAtmosphere("savanna", atmosphereConfig);
   savannaScene.add(biomeAtmosphere);
@@ -1335,7 +1335,7 @@ function createInputSnapshot() {
 }
 
 function animate(timestamp: number): void {
-  savannaWindTime.value = timestamp / 600;
+  biomeWindTime.value = timestamp / 600;
   if (document.visibilityState === "hidden") {
     lastQualityFrameTimestamp = null;
     return;
