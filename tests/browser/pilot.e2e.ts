@@ -257,6 +257,37 @@ test("legacy prototype preferences are imported into the pilot settings", async 
   }))).toEqual({ ambience: "dusk", exposure: "1.4", shadows: "off", volume: "0.6", sensitivity: "1.75", difficulty: "hard" });
 });
 
+test("the prairie biome selects its species, builds its scene and persists", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto("/pilot.html");
+  await page.getByTestId("biome").selectOption("prairie");
+  await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
+  await expect(page.getByTestId("ai-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveCount(1);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveCount(1);
+  await expect(page.getByTestId("ambience")).toBeDisabled();
+  await expect(page.locator("canvas")).toHaveAttribute("data-biome", "prairie");
+
+  await page.reload();
+  await expect(page.getByTestId("biome")).toHaveValue("prairie");
+  await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
+  await expect(page.getByTestId("ai-species")).toHaveValue("falcon");
+
+  await page.getByTestId("biome").selectOption("savanna");
+  await expect(page.getByTestId("player-species").locator("option")).toHaveCount(2);
+  await expect(page.getByTestId("ai-species").locator("option")).toHaveCount(2);
+  await expect(page.getByTestId("ambience")).toBeEnabled();
+
+  await page.getByTestId("biome").selectOption("prairie");
+  await startPilotMatch(page);
+  await expect(page.getByTestId("player-species-label")).toHaveText("Lapin — proie");
+  await expect(page.getByTestId("ai-species-label")).toHaveText("Faucon — prédateur");
+  await expect(page.locator("canvas")).toHaveAttribute("data-biome", "prairie");
+
+  expect(browserErrors).toEqual([]);
+});
+
 test("the selected savanna species are used by the active match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
