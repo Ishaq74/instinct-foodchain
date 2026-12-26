@@ -223,6 +223,41 @@ test("the selected animal card follows species, biome, role and language changes
   await expect(page.locator("#selected-animal-card .animal-stat-row")).toContainText(["Speed", "Stamina", "Senses"]);
 });
 
+test("pause options reuse live settings, keep the match paused and return safely", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+  await page.keyboard.press("Escape");
+  const pausePanel = page.getByTestId("pause-panel");
+  const settings = page.getByTestId("settings-controls");
+  const status = page.getByTestId("pilot-status");
+  await expect(pausePanel).toBeVisible();
+  await expect(page.getByTestId("pause-menu-view")).toBeVisible();
+  const pausedStatus = await status.textContent();
+  await page.getByTestId("pause-options-button").click();
+  await expect(page.getByTestId("pause-options-view")).toBeVisible();
+  await expect(settings).toBeVisible();
+  await expect(page.getByTestId("pilot-menu")).toBeHidden();
+  await page.getByTestId("language").selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByTestId("pause-options-back-button")).toHaveText("Back to pause");
+  await page.getByTestId("audio-volume").evaluate((el: HTMLInputElement) => { el.value = "42"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.getByTestId("exposure").evaluate((el: HTMLInputElement) => { el.value = "1.4"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.getByTestId("key-binding-forward").click();
+  await page.keyboard.press("i");
+  expect(await status.textContent()).toBe(pausedStatus);
+  await expect.poll(() => page.evaluate(() => ({
+    volume: localStorage.getItem("instinct.client.audio.volume"),
+    exposure: localStorage.getItem("instinct.client.graphics.exposure"),
+    binding: JSON.parse(localStorage.getItem("instinct.client.input.bindings") ?? "{}").forward?.code,
+  }))).toEqual({ volume: "0.42", exposure: "1.4", binding: "KeyI" });
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("pause-menu-view")).toBeVisible();
+  await expect(page.getByTestId("pause-options-view")).toBeHidden();
+  await page.getByTestId("resume-button").click();
+  await expect(pausePanel).toBeHidden();
+  await expect(page.getByTestId("pilot-hud")).toBeVisible();
+});
+
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
   await page.goto("/pilot.html");
 
