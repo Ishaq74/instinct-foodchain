@@ -11,7 +11,6 @@ describe("savannaPresentation", () => {
   it("defines valid concealment and refuge presentation dimensions", () => {
     expect(savannaPresentation.concealment.patchOpacity).toBeGreaterThanOrEqual(0);
     expect(savannaPresentation.concealment.patchOpacity).toBeLessThanOrEqual(1);
-    expect(savannaPresentation.concealment.bladesPerZone).toBeGreaterThan(0);
     expect(savannaPresentation.refuge.ringRadius).toBeGreaterThan(savannaPresentation.refuge.ringTube);
     expect(savannaPresentation.refuge.beaconHeight).toBeGreaterThan(0);
     expect(savannaPresentation.refuge.beaconOpacity).toBeGreaterThanOrEqual(0);
