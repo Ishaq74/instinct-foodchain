@@ -31,7 +31,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Modèles distincts pour les treize espèces actuellement jouables (gazelle, zèbre, lionne, guépard, lapin, faucon, cerf, lièvre, loup, lynx, fennec, aigle royal et gerboise) ; les modèles et animations sont côté Client. Le renard est construit mais non jouable. |
 | Environnement | Scènes de savane, prairie, forêt et désert raccordées au menu et au cycle de partie ; chaque scène utilise son scénario Core et ses espèces. Le désert comprend son ciel shader, ses dunes, ses rochers instanciés, ses buissons arides, ses cactus et son refuge. L'ambiance jour/crépuscule/nuit est réservée à la savane. |
-| Présentation | HUD, messages, pause et écran de résultat présents ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche, pose d'impact et caméra orbitale/secouée ; audio synthétisé branché aux actions, cris, flair, impact, proximité et résultats ; volume global réglable depuis le menu et persisté localement ; résolution de rendu adaptative fondée sur des fenêtres de 60 images, avec réduction après deux fenêtres lentes et récupération après six fenêtres rapides ; parité complète non atteinte. |
+| Présentation | HUD, messages, pause et écran de résultat présents ; le HUD indique également lorsque l'IA détecte le joueur en réutilisant la règle Core `canDetect()` et le vent/camouflage du scénario ; rochers, touffes d'herbe, acacias et rochers lointains migrés en instances ; balancement des herbes et 300 poussières ambiantes migrés ; flair directionnel à 14 particules piloté par le Core ; introduction pré-match de 3,8 s avec approche, pose d'impact et caméra orbitale/secouée ; audio synthétisé branché aux actions, cris, flair, impact, proximité et résultats ; volume global réglable depuis le menu et persisté localement ; résolution de rendu adaptative fondée sur des fenêtres de 60 images, avec réduction après deux fenêtres lentes et récupération après six fenêtres rapides ; parité complète non atteinte. |
 
 ## 4. Core et catalogue de données
 
@@ -93,3 +93,8 @@ Le menu du pilote affiche la fiche de l'espèce contrôlée par le joueur : desc
 ## Persistance de la configuration de partie
 
 Le pilote sauvegarde maintenant dans `instinct.client.selection` le rôle du joueur et les deux espèces sélectionnées. Au chargement, les valeurs sont validées contre le catalogue Core puis filtrées par biome et rôles opposés ; une valeur invalide ou incompatible retombe sur la première espèce jouable du groupe correspondant. Le changement de biome sauvegarde également les espèces effectivement sélectionnées après adaptation. La persistance reste côté Client et n'altère pas les règles Core.
+
+
+### Retour de détection dans le HUD
+
+Le Client calcule à chaque mise à jour du HUD si l'IA détecte le joueur à cet instant, en réutilisant `canDetect()` avec les positions, la vitesse, le vent, la portée visuelle et les zones de camouflage du match. L'indicateur « vous êtes repéré » est localisé en français, anglais, espagnol et arabe. Il ne s'appuie pas sur la mémoire différée de poursuite de l'IA : cela conserve la distinction du prototype entre détection courante et cible mémorisée.
