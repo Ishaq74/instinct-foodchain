@@ -23,7 +23,7 @@ describe("keyboard bindings", () => {
 
     expect(resolveKeyboardCode("KeyI", rebound)).toBe("KeyW");
     expect(resolveKeyboardCode("KeyW", rebound)).toBe("");
-    expect(createKeyboardMovementKeys(rebound).forward).toEqual(["KeyW"]);
+    expect(createKeyboardMovementKeys(rebound).forward).toEqual(["KeyW", "ArrowUp"]);
   });
 
   it("swaps a conflicting binding instead of making two actions share a key", () => {
