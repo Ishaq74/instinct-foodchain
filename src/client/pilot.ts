@@ -1192,13 +1192,14 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   if (applicationState.status === "playing") {
     const phaseMultiplier = match.playerDefinition.id === "rabbit" ? 2.5 : 1.4;
     playerAnimationPhase += match.player.speed * deltaSeconds * phaseMultiplier;
-    if (!match.playerDefinition.canFly && match.player.speed > 7) {
-      if (timestampMilliseconds >= nextCameraShakeAtMilliseconds) {
-        cameraShakeIntensity = 0.06;
-        nextCameraShakeAtMilliseconds = timestampMilliseconds + 1000 / 9;
-      }
-    } else {
-      cameraShakeIntensity *= Math.pow(0.85, deltaSeconds * 60);
+    cameraShakeIntensity *= Math.pow(0.85, deltaSeconds * 60);
+    if (
+      !match.playerDefinition.canFly &&
+      match.player.speed > 7 &&
+      timestampMilliseconds >= nextCameraShakeAtMilliseconds
+    ) {
+      cameraShakeIntensity = 0.06;
+      nextCameraShakeAtMilliseconds = timestampMilliseconds + 1000 / 9;
     }
   }
   const cameraBob = match.playerDefinition.canFly
