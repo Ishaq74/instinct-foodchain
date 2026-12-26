@@ -27,7 +27,7 @@ Le Core est déjà branché au pilote. La chaîne exécutée par celui-ci passe 
 | Cycle de vie | Menu, partie, pause et fin de partie gérés côté Application. |
 | Entrées clavier | Branchées : ZQSD, WASD, flèches et commandes ponctuelles. |
 | Entrées tactiles | Joystick analogique, boutons d'action et glissement caméra ; validation en émulation navigateur, appareil réel restant à vérifier. |
-| Sélection d'espèces, de biome et de camp | Savane : gazelle/zèbre contre lionne/guépard ; prairie : lapin contre faucon ; forêt : cerf/lièvre contre loup/lynx ; désert : gerboise contre fennec/aigle royal. Le joueur peut choisir le rôle proie ou prédateur ; l'IA prend le rôle opposé. Le biome choisi est persisté. |
+| Sélection d'espèces, de biome et de camp | Savane : gazelle/zèbre contre lionne/guépard ; prairie : lapin contre faucon ; forêt : cerf/lièvre contre loup/lynx ; désert : gerboise contre fennec/aigle royal. Le joueur peut choisir le rôle proie ou prédateur ; l'IA prend le rôle opposé. Le biome, le rôle et les deux espèces sélectionnées sont persistés et restaurés après rechargement, avec validation des espèces selon le biome et les rôles disponibles. |
 | Simulation des espèces | Les définitions Core sélectionnées sont transmises au match. |
 | Rendu des animaux | Modèles distincts pour les treize espèces actuellement jouables (gazelle, zèbre, lionne, guépard, lapin, faucon, cerf, lièvre, loup, lynx, fennec, aigle royal et gerboise) ; les modèles et animations sont côté Client. Le renard est construit mais non jouable. |
 | Environnement | Scènes de savane, prairie, forêt et désert raccordées au menu et au cycle de partie ; chaque scène utilise son scénario Core et ses espèces. Le désert comprend son ciel shader, ses dunes, ses rochers instanciés, ses buissons arides, ses cactus et son refuge. L'ambiance jour/crépuscule/nuit est réservée à la savane. |
@@ -88,3 +88,8 @@ Le menu du pilote affiche maintenant les deux modèles 3D sélectionnés, sur l'
 ## Fiche des caractéristiques animales
 
 Le menu du pilote affiche la fiche de l'espèce contrôlée par le joueur : description historique localisée et notes de vitesse, d'endurance et de perception. Les notes reprennent les formules du prototype (`sprintSpeed / 4.2`, `40 / staminaDrain`, `visionRange / 18`), arrondies puis bornées de 1 à 5. Les valeurs proviennent exclusivement du catalogue Core ; les libellés et descriptions restent dans la présentation Client. Le test navigateur couvre les changements d'espèce, de rôle, de biome et de langue.
+
+
+## Persistance de la configuration de partie
+
+Le pilote sauvegarde maintenant dans `instinct.client.selection` le rôle du joueur et les deux espèces sélectionnées. Au chargement, les valeurs sont validées contre le catalogue Core puis filtrées par biome et rôles opposés ; une valeur invalide ou incompatible retombe sur la première espèce jouable du groupe correspondant. Le changement de biome sauvegarde également les espèces effectivement sélectionnées après adaptation. La persistance reste côté Client et n'altère pas les règles Core.
