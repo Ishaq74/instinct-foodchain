@@ -909,6 +909,8 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Proie","Prey","Presa","فريسة"],
   ["Choisir votre camp","Choose your side","Elige tu bando","اختر طرفك"],
 
+  ["ZQSD bouger · Souris regarder · Maj sprint · Espace attaquer / esquiver · F flair · E cri · V vue","WASD move · Mouse look · Shift sprint · Space attack / dodge · F scent · E call · V view","WASD mover · Ratón mirar · Mayús correr · Espacio atacar / esquivar · F olfato · E grito · V vista","WASD للحركة · الفأرة للنظر · Shift للركض · المسافة للهجوم أو المراوغة · F للشم · E للصيحة · V للمنظور"],
+
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
