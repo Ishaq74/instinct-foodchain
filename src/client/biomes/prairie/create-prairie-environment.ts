@@ -54,13 +54,10 @@ export function createPrairieEnvironment(
   scene.add(sunlight);
 
   scene.add(createPrairieSky(presentation));
- scene.add(sky);
 
   scene.add(createPrairieGround(presentation, random));
- scene.add(ground);
 
   createPrairieVegetation(scene, presentation, random, windTime);
- scene.add(hillInstances);
 
   const concealment = new THREE.Group();
   concealment.name = "prairie-concealment";
