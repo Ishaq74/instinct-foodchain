@@ -5,6 +5,7 @@ import { animalSurfaceMaterial, getAnimalDetailMaterial } from "./animal-materia
 import { mergeStaticAnimalGeometry } from "./merge-static-animal-geometry";
 import { createLoftGeometry } from "./geometry/create-loft-geometry";
 import type { AnimalModel } from "./animal-model";
+import type { QuadrupedShape } from "./animal-shape";
 import { falconPresentation } from "../falcon/model";
 import { goldenEaglePresentation } from "../golden-eagle/model";
 
@@ -28,6 +29,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
   group.name = `animal-model-${speciesId}`;
   const geometries = new Set<THREE.BufferGeometry>();
   const legPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
+  const headPivots: THREE.Group[] = [];
   const wingPivots: Array<{ pivot: THREE.Group; direction: number }> = [];
   let animationPhase = 0;
   let animationTime = 0;
@@ -170,7 +172,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
     }
     group.scale.setScalar(birdScale);
   } else {
-    const shape = QUADRUPED_SHAPES[speciesId];
+    const shape: QuadrupedShape = QUADRUPED_SHAPES[speciesId];
     const isHopper = speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa";
     const coatColor = shape.coat;
     const bellyColor = shape.belly;
@@ -200,6 +202,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
 
     const head = new THREE.Group();
     head.name = "animal-head";
+    headPivots.push(head);
     head.position.set(
       0,
       shape.height + shape.neckY + shape.headRadius * 0.15,
@@ -454,7 +457,7 @@ export function createSharedAnimalModel(speciesId: AnimalSpeciesId): AnimalModel
     }
   }
 
-  mergeStaticAnimalGeometry(group, [...legPivots, ...wingPivots].map(({ pivot }) => pivot), geometries);
+  mergeStaticAnimalGeometry(group, [...headPivots, ...legPivots, ...wingPivots].map(({ pivot }) => pivot), geometries);
 
   return {
     group,
