@@ -63,6 +63,12 @@ Commits de code : `b8f459b` (données de présentation), `7dc1afa` (tests unitai
 - La fiche présente « Discrétion », calculée par `round(2.6 / eyeHeight)`, bornée de 1 à 5 comme les autres notes.
 - Tests ajoutés : couverture des 14 entrées et de la formule, puis scénario E2E renard joueur/IA, fiche et hauteur caméra. **Aucun résultat d'exécution n'est encore disponible pour ce lot.**
 
+### 0.3 Lot B — options accessibles depuis la pause
+
+Le pilote réutilise un seul conteneur de réglages. À l’ouverture des options, il est déplacé dans la vue Options de la pause ; au retour, il est replacé à son emplacement d’origine dans le menu. Les champs ne sont donc ni dupliqués ni réinitialisés, et leurs gestionnaires continuent d’appliquer les réglages et d’écrire dans les mêmes clés de persistance.
+
+La pause reste active pendant l’affichage des options. Échap ferme d’abord les options et revient à la pause ; un second Échap depuis la pause reprend la partie. Les contrôles tactiles restent relâchés tant que l’état Application est paused. Le mode développeur historique n’est pas inclus dans ce lot.
+
 ## 1. Architecture réellement branchée
 
 Le nouveau pilote n'est pas une simple scène Three.js isolée. Sa chaîne de simulation utilise déjà les modules Core :
