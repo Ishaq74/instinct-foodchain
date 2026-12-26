@@ -135,6 +135,15 @@ function rebuildKeyboardInput(): void {
   keyboard = new KeyboardMatchInput(createKeyboardMovementKeys());
 }
 
+function displayKeyboardBindingLabel(actionId: KeyboardActionId): string {
+  const binding = keyboardBindings[actionId];
+  if (binding.code === "Space") return translateText("Espace", language);
+  if (binding.code === "ShiftLeft" || binding.code === "ShiftRight") {
+    return translateText("Maj", language);
+  }
+  return binding.label;
+}
+
 function renderKeyboardBindings(): void {
   keyboardBindingsList.replaceChildren();
   for (const action of KEYBOARD_ACTIONS) {
@@ -148,14 +157,14 @@ function renderKeyboardBindings(): void {
     button.dataset.test = `key-binding-${action.id}`;
     button.textContent = pendingKeyboardAction === action.id
       ? translateText("Appuyez sur une touche", language)
-      : keyboardBindings[action.id].label;
+      : displayKeyboardBindingLabel(action.id);
     row.append(name, button);
     keyboardBindingsList.append(row);
   }
 }
 
 function updateKeyboardHelp(): void {
-  const binding = (id: KeyboardActionId) => keyboardBindings[id].label;
+  const binding = (id: KeyboardActionId) => displayKeyboardBindingLabel(id);
   const helpText = [
     translateText("ZQSD / flèches", language),
     `${translateText("Sprint", language)} (${binding("run")})`,
@@ -185,8 +194,8 @@ function applyLanguage(): void {
 }
 
 function keyboardLabel(event: KeyboardEvent): string {
-  if (event.code === "Space") return translateText("Espace", language);
-  if (event.code === "ShiftLeft" || event.code === "ShiftRight") return translateText("Maj", language);
+  if (event.code === "Space") return "Espace";
+  if (event.code === "ShiftLeft" || event.code === "ShiftRight") return "Maj";
   if (event.code.startsWith("Arrow")) {
     return ({ ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" })[event.code] ?? event.code;
   }
