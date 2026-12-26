@@ -9,6 +9,7 @@ export interface BiomeAtmosphereConfig {
   readonly height: number;
   readonly driftSpeed: number;
   readonly fallSpeed: number;
+  readonly fallVariation?: number;
 }
 
 export type BiomeAtmosphereRandom = () => number;
@@ -25,12 +26,12 @@ function createVisualRandom(seed: number): BiomeAtmosphereRandom {
 
 /** Creates lightweight, presentation-only particles around the player. */
 export function createBiomeAtmosphere(
-  biome: "prairie" | "forest" | "desert",
+  biome: "savanna" | "prairie" | "forest" | "desert",
   config: BiomeAtmosphereConfig,
   random?: BiomeAtmosphereRandom,
 ): THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> {
   const visualRandom = random ?? createVisualRandom(
-    biome === "prairie" ? 0x91a11e : biome === "forest" ? 0xf04757 : 0xd35e47,
+    biome === "savanna" ? 0x51a77a : biome === "prairie" ? 0x91a11e : biome === "forest" ? 0xf04757 : 0xd35e47,
   );
   const positions = new Float32Array(config.count * 3);
   for (let index = 0; index < config.count; index += 1) {
@@ -67,7 +68,7 @@ export function updateBiomeAtmosphere(
   for (let index = 0; index < positions.count; index += 1) {
     const x = positions.getX(index) + config.driftSpeed * elapsedSeconds;
     const fall = config.fallSpeed -
-      Math.sin(timestampMilliseconds / 900 + index) * config.fallSpeed * 0.35;
+      Math.sin(timestampMilliseconds / 900 + index) * (config.fallVariation ?? config.fallSpeed * 0.35);
     let y = positions.getY(index) - fall * elapsedSeconds;
     positions.setX(
       index,
