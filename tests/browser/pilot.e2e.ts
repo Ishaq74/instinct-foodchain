@@ -1013,10 +1013,12 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
     ]).toContain(resultDescription);
   }
 
-  await page.getByTestId("menu-button").click();
-  await expect(page.getByTestId("pilot-menu")).toBeVisible();
+  const menu = page.getByTestId("pilot-menu");
+  await expect(menu).toBeHidden();
+  await expect(menu).toBeVisible({ timeout: 5_000 });
   await expect(page.getByTestId("pilot-hud")).toBeHidden();
-  await expect(page.getByTestId("result-panel")).toBeHidden();
+  await expect(resultPanel).toBeHidden();
+  await expect(page.getByTestId("last-result")).toContainText(resultStats);
 
   await startPilotMatch(page);
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
