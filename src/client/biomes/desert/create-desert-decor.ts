@@ -28,7 +28,7 @@ function createInstances(
   return instances;
 }
 
-/** Builds the desert environment; randomness affects decoration, never Core. */
+/** Creates the desert's instanced rocks, windblown scrub and cacti. */
 
 export function createDesertDecor(
   scene: THREE.Scene,
@@ -104,5 +104,4 @@ export function createDesertDecor(
     },
   );
 
-  const concealment = new THREE.Group();
 }
