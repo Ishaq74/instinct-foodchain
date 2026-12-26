@@ -2,16 +2,18 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
 
 describe("createSavannaDecor", () => {
-  it("creates the historical savanna decoration as four instanced batches", () => {
+  it("creates the historical savanna grass, tree and rock batches", () => {
     const decor = createSavannaDecor(savannaPresentation, () => 0.5);
 
     expect(decor.name).toBe("savanna-decor");
     const expected = [
       ["savanna-rock-instances", savannaPresentation.decor.rocks.count],
       ["savanna-grass-tuft-instances", savannaPresentation.decor.grassTufts.count],
-      ["savanna-acacia-instances", savannaPresentation.decor.acacias.count],
+      ["savanna-tree-trunks", savannaPresentation.decor.trees.count],
+      ["savanna-tree-canopies", savannaPresentation.decor.trees.count],
       ["savanna-distant-rock-instances", savannaPresentation.decor.distantRocks.count],
     ] as const;
 
@@ -74,32 +76,32 @@ describe("createSavannaDecor", () => {
     });
   });
 
-  it("groups grass blades into clumps using the injected random source", () => {
-    let seed = 0;
-    const decor = createSavannaDecor(savannaPresentation, () => {
-      seed = (seed + 37) % 101;
-      return seed / 101;
-    });
+  it("places tall grass inside cover patches and short grass in the open field", () => {
+    const decor = createSavannaDecor(savannaPresentation, () => 0.5);
     const grass = decor.getObjectByName(
       "savanna-grass-tuft-instances",
     ) as THREE.InstancedMesh;
-    const first = new THREE.Matrix4();
-    const ninth = new THREE.Matrix4();
-    const nextClump = new THREE.Matrix4();
-    const firstPosition = new THREE.Vector3();
-    const ninthPosition = new THREE.Vector3();
-    const nextPosition = new THREE.Vector3();
+    const tallMatrix = new THREE.Matrix4();
+    const shortMatrix = new THREE.Matrix4();
+    const tallPosition = new THREE.Vector3();
+    const shortPosition = new THREE.Vector3();
+    const tallScale = new THREE.Vector3();
+    const shortScale = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const position = new THREE.Vector3();
 
-    grass.getMatrixAt(0, first);
-    grass.getMatrixAt(8, ninth);
-    grass.getMatrixAt(9, nextClump);
-    firstPosition.setFromMatrixPosition(first);
-    ninthPosition.setFromMatrixPosition(ninth);
-    nextPosition.setFromMatrixPosition(nextClump);
+    grass.getMatrixAt(0, tallMatrix);
+    grass.getMatrixAt(savannaPresentation.decor.grassTufts.tallBladeCount, shortMatrix);
+    tallMatrix.decompose(tallPosition, rotation, tallScale);
+    shortMatrix.decompose(shortPosition, rotation, shortScale);
 
-    expect(firstPosition.x).toBe(ninthPosition.x);
-    expect(firstPosition.z).toBe(ninthPosition.z);
-    expect(nextPosition.toArray()).not.toEqual(firstPosition.toArray());
+    const firstZone = savannaPilotScenario.concealmentZones[0];
+    expect(Math.hypot(tallPosition.x - firstZone.x, tallPosition.z - firstZone.z))
+      .toBeLessThan(firstZone.radius);
+    expect(Math.hypot(shortPosition.x - firstZone.x, shortPosition.z - firstZone.z))
+      .toBeGreaterThan(firstZone.radius);
+    expect(tallScale.y).toBeGreaterThan(shortScale.y);
+    expect(grass.count).toBe(9000);
 
     decor.traverse((object) => {
       if (object instanceof THREE.Mesh) {
