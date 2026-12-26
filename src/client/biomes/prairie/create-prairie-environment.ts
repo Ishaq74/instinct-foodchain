@@ -5,6 +5,7 @@ import { prairiePresentation, type PrairiePresentation } from "@/client/biomes/p
 import { createPrairieSky } from "@/client/biomes/prairie/create-prairie-sky";
 import { createPrairieGround } from "@/client/biomes/prairie/create-prairie-ground";
 import { createPrairieVegetation } from "@/client/biomes/prairie/create-prairie-vegetation";
+import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 export type PrairieRandomSource = () => number;
 
@@ -15,7 +16,7 @@ export type PrairieRandomSource = () => number;
 export function createPrairieEnvironment(
   scenario: PilotScenario = prairiePilotScenario,
   presentation: PrairiePresentation = prairiePresentation,
-  random: PrairieRandomSource = Math.random,
+  random: PrairieRandomSource = createBiomeVisualRandom(0x9a411e),
   windTime: { readonly value: number } = { value: 0 },
 ): THREE.Scene {
   if (scenario.biome !== "prairie") {
