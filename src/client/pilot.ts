@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { calculateCameraPose } from "@/client/camera/calculate-camera-pose";
 import { createMatchAudio } from "@/client/audio/create-match-audio";
 import type { AiControlledAnimal } from "@/core/ai/advance-animal-ai-frame";
 import { animalCatalog } from "@/core/data/animals";
@@ -1422,33 +1423,28 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
 
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
-  if (firstPersonView) {
-    const cameraPosition = new THREE.Vector3(
-      match.player.x + forwardX * 0.65,
-      match.player.y + playerEyeHeight + cameraVerticalOffset,
-      match.player.z + forwardZ * 0.65,
-    );
-    const viewDirection = new THREE.Vector3(
-      forwardX * Math.cos(cameraPitch),
-      Math.sin(cameraPitch),
-      forwardZ * Math.cos(cameraPitch),
-    );
-    camera.position.copy(cameraPosition);
-    camera.lookAt(cameraPosition.clone().add(viewDirection));
-  } else {
-    const target = new THREE.Vector3(
-      match.player.x + forwardX * 2.2,
-      match.player.y + playerEyeHeight + Math.sin(cameraPitch) * 3 + cameraVerticalOffset,
-      match.player.z + forwardZ * 2.2,
-    );
-    const cameraPosition = new THREE.Vector3(
-      match.player.x - forwardX * 9,
-      match.player.y + 5.2 + cameraVerticalOffset,
-      match.player.z - forwardZ * 9,
-    );
-    camera.position.lerp(cameraPosition, 0.18);
-    camera.lookAt(target);
-  }
+  const cameraPose = calculateCameraPose({
+    player: match.player,
+    eyeHeight: playerEyeHeight,
+    forwardX,
+    forwardZ,
+    pitch: cameraPitch,
+    firstPerson: firstPersonView,
+    firstPersonForwardOffset:
+      match.playerDefinition.id === "rabbit" ? 0.4 : 1.1,
+    isFlying: match.playerDefinition.canFly,
+    verticalOffset: cameraVerticalOffset,
+  });
+  camera.position.set(
+    cameraPose.position.x,
+    cameraPose.position.y,
+    cameraPose.position.z,
+  );
+  camera.lookAt(
+    cameraPose.target.x,
+    cameraPose.target.y,
+    cameraPose.target.z,
+  );
   updateHud();
 }
 
