@@ -115,6 +115,15 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-preview-active", "true");
   await expect(canvas).toHaveAttribute("data-preview-player", "gazelle");
   await expect(canvas).toHaveAttribute("data-preview-ai", "lioness");
+  await expect(canvas).toHaveAttribute("data-preview-player-position", "0.00,0.00,0.00");
+  await expect(canvas).toHaveAttribute("data-preview-ai-position", "2.60,0.00,-2.50");
+  await expect(canvas).toHaveAttribute("data-preview-camera-fov", "50.00");
+  await expect(canvas).toHaveAttribute("data-preview-camera-angle", /^-?\\d+\\.\\d{4}$/);
+  const initialPreviewAngle = await canvas.getAttribute("data-preview-camera-angle");
+  await expect.poll(
+    async () => canvas.getAttribute("data-preview-camera-angle"),
+    { timeout: 2_000 },
+  ).not.toBe(initialPreviewAngle);
 
   await page.getByTestId("player-role").selectOption("predator");
   await expect(canvas).toHaveAttribute("data-preview-player", "lioness");
@@ -127,6 +136,8 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await expect(canvas).toHaveAttribute("data-biome", "prairie");
   await expect(canvas).toHaveAttribute("data-preview-player", "falcon");
   await expect(canvas).toHaveAttribute("data-preview-ai", "rabbit");
+  await expect(canvas).toHaveAttribute("data-preview-player-position", "0.00,1.80,0.00");
+  await expect(canvas).toHaveAttribute("data-preview-ai-position", "2.60,0.00,-2.50");
 
   await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
