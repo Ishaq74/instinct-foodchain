@@ -47,6 +47,9 @@
       #touch-actions button { min-width: 0; min-height: 48px; padding: 6px 4px; border-color: #e8c66c99; background: #172018dd; font-size: 11px; touch-action: none; user-select: none; -webkit-user-select: none; }
       #touch-actions button:active, #touch-joystick:active { background: #78602ddd; }
       @media (any-pointer: coarse) { #touch-controls:not([hidden]) { display: flex; } #help { display: none; } }
+      .key-binding-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0; text-align: left; }
+      .key-binding-row button { min-width: 88px; }
+      #keyboard-bindings { margin: 8px 0 12px; }
       #help { position: fixed; z-index: 1; bottom: 12px; left: 50%; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 7px 12px; border-radius: 6px; background: #101811b8; color: #eee5ce; font-size: 12px; text-align: center; pointer-events: none; }
       @media (max-width: 560px) { #help { font-size: 10px; } .panel-card { padding: 22px 18px; } }
       @media (max-width: 360px) { #touch-actions { grid-template-columns: repeat(2, minmax(48px, 1fr)); width: 126px; } }
@@ -57,6 +60,17 @@
       <section class="panel-card">
         <h1 data-test="pilot-title">INSTINCT</h1>
         <p>Choisissez les espèces de la savane avant de lancer une partie.</p>
+        <label for="language">Langue</label>
+        <select id="language" data-test="language">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="ar">العربية</option>
+        </select>
+        <h2>Commandes</h2>
+        <div id="keyboard-bindings" data-test="keyboard-bindings"></div>
+        <button id="reset-keyboard-bindings" data-test="reset-keyboard-bindings" type="button">Réinitialiser les touches</button>
+        <p>Appuyez sur un bouton de commande puis sur la touche souhaitée. Échap annule la saisie.</p>
         <label for="player-species">Votre proie</label>
         <select id="player-species" data-test="player-species">
           <option value="gazelle" selected>Gazelle</option>
