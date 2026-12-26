@@ -59,7 +59,7 @@ describe("calculateCameraPose", () => {
   });
 
   it("moves the third-person camera vertically along the pitched view vector", () => {
-    const pitch = Math.PI / 6;
+    const pitch = 0.1;
     const pose = calculateCameraPose({
       player: { x: 0, y: 0, z: 0 },
       eyeHeight: 1,
