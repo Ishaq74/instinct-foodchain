@@ -131,16 +131,20 @@ test("menu stacks cleanly on a narrow viewport without horizontal overflow", asy
   const layout = await page.getByTestId("pilot-menu").evaluate((element) => {
     const player = element.querySelector(".player-panel")!.getBoundingClientRect();
     const ai = element.querySelector(".ai-panel")!.getBoundingClientRect();
+    const title = element.querySelector(".menu-brand h1")!.getBoundingClientRect();
+    const options = element.querySelector("#menu-options-button")!.getBoundingClientRect();
     return {
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
       playerTop: player.top,
       aiTop: ai.top,
+      headerOverlap: title.right > options.left,
     };
   });
 
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.aiTop).toBeGreaterThan(layout.playerTop);
+  expect(layout.headerOverlap).toBe(false);
   await page.getByTestId("start-button").scrollIntoViewIfNeeded();
   await expect(page.getByTestId("start-button")).toBeInViewport();
 });
