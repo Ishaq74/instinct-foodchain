@@ -525,3 +525,46 @@ Lancer `pnpm dev`, ouvrir `/pilot.html`, puis vérifier :
 7. `index.html` continue de servir l'ancien prototype inchangé.
 
 La page pilote est également incluse dans le build multi-page Vite. Elle ne doit pas devenir l'entrée principale tant que ces vérifications manuelles n'ont pas été effectuées.
+
+
+## 7. Modèles 3D des animaux — implémentation actuelle
+
+Le catalogue de présentation des animaux est maintenant organisé par espèce dans
+`src/client/animals/<species>/model.ts`. Chaque module exporte son constructeur
+(`createLionessModel()`, `createFalconModel()`, etc.) et fournit les données qui
+décrivent réellement cette espèce. Le point d'entrée public
+`src/client/animals/create-animal-model.ts` ne fait que distribuer l'identifiant
+vers le constructeur correspondant.
+
+Les quatorze constructeurs présents sont : lionne, guépard, gazelle, zèbre,
+faucon, renard, lapin, loup, lynx, cerf, lièvre, fennec, aigle royal et gerboise.
+Aucun animal jouable n'est laissé dans un registre partiel ou dans un constructeur
+par défaut silencieux.
+
+Le constructeur partagé reçoit une configuration explicite :
+- les quadrupèdes déclarent leurs proportions, couleurs, motifs, particularités
+  de queue, marques des membres et paramètres de locomotion dans leur
+  `QuadrupedShape` ;
+- les oiseaux déclarent leur plumage, leur échelle et leurs accents de couleur
+  dans leur présentation ;
+- les espèces qui ont des détails de tête propres fournissent leur builder
+  dédié. Les détails communs, comme vibrisses et touffes de joues, restent des
+  fonctions partagées réutilisables.
+
+Le constructeur partagé ne doit pas déduire une particularité visuelle du nom
+de l'espèce. Il applique les données de présentation reçues. L'identifiant
+d'espèce sert à nommer le modèle et à signaler une configuration absente, pas
+à choisir arbitrairement une couleur, une queue ou une animation.
+
+Les géométries statiques du corps et de la tête sont fusionnées séparément afin
+de conserver le pivot de tête animé. Les quatre pivots de jambes des
+quadrupèdes et les deux pivots d'ailes des oiseaux restent indépendants pour
+l'animation. Les matériaux de surface et de détails restent mutualisés ; chaque
+modèle libère uniquement les géométries qu'il possède.
+
+La suite `tests/client/create-animal-model.test.ts` couvre les quatorze espèces,
+les détails distinctifs, les pivots, les animations de vol et de bond, les
+géométries fusionnées, le partage des matériaux et le comportement de la
+fusion en cas d'échec. Les nombres de meshes attendus sont vérifiés sur un
+quadrupède et un oiseau représentatifs ; cela ne remplace pas un profilage FPS
+dans un navigateur réel ni une comparaison visuelle sur les quatre biomes.
