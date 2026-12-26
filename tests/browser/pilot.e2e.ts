@@ -1039,6 +1039,21 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
   ).toBeLessThan(0.005);
 });
 
+test("camera starts at the historical pitch for ground and flying animals", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-camera-pitch", "0.0000");
+
+  await page.reload();
+  await page.getByTestId("biome").selectOption("prairie");
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await startPilotMatch(page);
+  await expect(canvas).toHaveAttribute("data-camera-pitch", "-0.4500");
+});
+
 test("V toggles first-person and third-person camera views", async ({ page }) => {
   await page.goto("/pilot.html");
   await startPilotMatch(page);
