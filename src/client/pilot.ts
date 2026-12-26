@@ -1096,7 +1096,32 @@ function returnToMenuScreen(): void {
   accumulatorSeconds = 0;
   lastFrameTimestamp = null;
   showMessage("");
-  setRefugeMarkerX(currentScenario.refuge.x);
+
+  const previousScene = scene;
+  if (flairTrail !== null) {
+    scene.remove(flairTrail);
+    disposeFlairTrail(flairTrail);
+    flairTrail = null;
+  }
+  if (playerModel !== null) {
+    scene.remove(playerModel.group);
+    playerModel.dispose();
+    playerModel = null;
+  }
+  if (aiModel !== null) {
+    scene.remove(aiModel.group);
+    aiModel.dispose();
+    aiModel = null;
+  }
+
+  scene = createBiomeScene(currentBiome);
+  renderer.domElement.dataset.biome = currentBiome;
+  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
+  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+  applyRenderQualityMode(renderQualityMode);
+  if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
+  disposeScene(previousScene);
+
   updatePanels();
   playerAnimationPhase = 0;
   cameraShakeIntensity = 0;
