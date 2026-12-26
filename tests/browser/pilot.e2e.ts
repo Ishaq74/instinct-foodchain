@@ -58,6 +58,30 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   expect(browserErrors).toEqual([]);
 });
 
+test("menu previews the selected animals and refreshes them with biome and role changes", async ({ page }) => {
+  await page.goto("/pilot.html");
+
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-preview-active", "true");
+  await expect(canvas).toHaveAttribute("data-preview-player", "gazelle");
+  await expect(canvas).toHaveAttribute("data-preview-ai", "lioness");
+
+  await page.getByTestId("player-role").selectOption("predator");
+  await expect(canvas).toHaveAttribute("data-preview-player", "lioness");
+  await expect(canvas).toHaveAttribute("data-preview-ai", "gazelle");
+
+  await page.getByTestId("player-species").selectOption("cheetah");
+  await expect(canvas).toHaveAttribute("data-preview-player", "cheetah");
+
+  await page.getByTestId("biome").selectOption("prairie");
+  await expect(canvas).toHaveAttribute("data-biome", "prairie");
+  await expect(canvas).toHaveAttribute("data-preview-player", "falcon");
+  await expect(canvas).toHaveAttribute("data-preview-ai", "rabbit");
+
+  await page.getByTestId("start-button").click();
+  await expect(canvas).toHaveAttribute("data-preview-active", "false");
+});
+
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
   await page.goto("/pilot.html");
 
