@@ -4,6 +4,7 @@ import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { randomizePilotScenario } from "@/client/biomes/pilot-scenario";
 
 function getSoilTexture(
   ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>,
@@ -123,6 +124,26 @@ describe("createSavannaEnvironment", () => {
     expect(beacon?.position.x).toBe(savannaPilotScenario.refuge.x);
     expect(beacon?.position.y).toBe(savannaPresentation.refuge.beaconHeight / 2);
     expect(beacon?.position.z).toBe(savannaPilotScenario.refuge.z);
+  });
+
+  it("rebuilds the 30 historical camouflage patches and grass from one scenario", () => {
+    const scenario = randomizePilotScenario(savannaPilotScenario, () => 0.5);
+    scene = createSavannaEnvironment(scenario);
+    const concealment = scene.getObjectByName("savanna-concealment");
+    const grass = scene.getObjectByName("savanna-grass-tuft-instances") as THREE.InstancedMesh;
+    const firstMatrix = new THREE.Matrix4();
+    const firstPosition = new THREE.Vector3();
+
+    expect(scenario.concealmentZones).toHaveLength(30);
+    expect(concealment?.children.filter((child) =>
+      child.name.startsWith("savanna-concealment-patch-"),
+    )).toHaveLength(30);
+    expect(grass.count).toBe(9000);
+    grass.getMatrixAt(0, firstMatrix);
+    firstPosition.setFromMatrixPosition(firstMatrix);
+    const firstZone = scenario.concealmentZones[0];
+    expect(Math.hypot(firstPosition.x - firstZone.x, firstPosition.z - firstZone.z))
+      .toBeLessThan(firstZone.radius);
   });
 
   it("rejects a scenario from another biome", () => {
