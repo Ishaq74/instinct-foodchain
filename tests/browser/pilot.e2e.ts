@@ -312,6 +312,15 @@ test("the danger vignette follows the prototype distance and player-role thresho
   await startPilotMatch(page);
   await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
+
+  await page.reload();
+  await page.getByTestId("biome").selectOption("savanna");
+  await page.getByTestId("player-role").selectOption("prey");
+  await startPilotMatch(page);
+  await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
+  await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
+  await expect.poll(async () => Number(await vignette.getAttribute("data-vignette-distance"))).toBeGreaterThan(30);
+  await expect(vignette).toHaveAttribute("data-vignette-blur", "60");
 });
 
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
