@@ -35,6 +35,7 @@ import {
   type ClashIntro,
 } from "@/client/effects/create-clash-intro";
 import { createSavannaEnvironment } from "@/client/biomes/create-savanna-environment";
+import { createBiomeAtmosphere, updateBiomeAtmosphere, type BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
 import { createPrairieEnvironment } from "@/client/biomes/create-prairie-environment";
 import { createForestEnvironment } from "@/client/biomes/create-forest-environment";
 import { forestPresentation } from "@/client/biomes/forest-presentation";
@@ -514,28 +515,49 @@ const savannaWindTime = { value: 0 };
 let currentBiome: PilotBiome = readStoredBiome();
 let currentScenario: PilotScenario = savannaPilotScenario;
 let savannaMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
+let biomeMotes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
+let biomeAtmosphereConfig: BiomeAtmosphereConfig | null = null;
 let scene: THREE.Scene;
 
 function createBiomeScene(biome: PilotBiome): THREE.Scene {
+  savannaMotes = null;
+  biomeMotes = null;
+  biomeAtmosphereConfig = null;
+
   if (biome === "desert") {
     currentScenario = desertPilotScenario;
-    savannaMotes = null;
-    return createDesertEnvironment(desertPilotScenario, desertPresentation);
+    biomeAtmosphereConfig = {
+      count: 180, color: 0xe9c58f, size: 0.1, opacity: 0.28,
+      horizontalRange: 24, height: 7, driftSpeed: 1.15, fallSpeed: 0.025,
+    };
+    const desertScene = createDesertEnvironment(desertPilotScenario, desertPresentation);
+    biomeMotes = createBiomeAtmosphere("desert", biomeAtmosphereConfig);
+    desertScene.add(biomeMotes);
+    return desertScene;
   }
 
   if (biome === "forest") {
     currentScenario = forestPilotScenario;
-    savannaMotes = null;
-    return createForestEnvironment(forestPilotScenario, forestPresentation);
+    biomeAtmosphereConfig = {
+      count: 140, color: 0xd5e5bd, size: 0.055, opacity: 0.32,
+      horizontalRange: 18, height: 9, driftSpeed: 0.12, fallSpeed: 0.16,
+    };
+    const forestScene = createForestEnvironment(forestPilotScenario, forestPresentation);
+    biomeMotes = createBiomeAtmosphere("forest", biomeAtmosphereConfig);
+    forestScene.add(biomeMotes);
+    return forestScene;
   }
 
   if (biome === "prairie") {
     currentScenario = prairiePilotScenario;
-    savannaMotes = null;
-    return createPrairieEnvironment(
-      prairiePilotScenario,
-      prairiePresentation,
-    );
+    biomeAtmosphereConfig = {
+      count: 220, color: 0xfff0b5, size: 0.045, opacity: 0.38,
+      horizontalRange: 20, height: 6, driftSpeed: 0.32, fallSpeed: 0.035,
+    };
+    const prairieScene = createPrairieEnvironment(prairiePilotScenario, prairiePresentation);
+    biomeMotes = createBiomeAtmosphere("prairie", biomeAtmosphereConfig);
+    prairieScene.add(biomeMotes);
+    return prairieScene;
   }
 
   currentScenario = savannaPilotScenario;
@@ -1348,6 +1370,15 @@ function animate(timestamp: number): void {
       timestamp,
       { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
       savannaPresentation,
+    );
+  }
+  if (biomeMotes !== null && biomeAtmosphereConfig !== null) {
+    updateBiomeAtmosphere(
+      biomeMotes,
+      biomeAtmosphereConfig,
+      atmosphereDelta,
+      timestamp,
+      { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
     );
   }
 
