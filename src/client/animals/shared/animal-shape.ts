@@ -24,6 +24,7 @@ export interface QuadrupedShape {
   readonly tailMidRadiusScale?: number;
   readonly tailUpperRadiusScale?: number;
   readonly tailTipRadiusScale?: number;
+  readonly tailTipMeshRadiusScale?: number;
   readonly tailTipOffsetScale?: number;
   readonly tailTipDepthScale?: number;
   readonly tailTipColor?: string;
