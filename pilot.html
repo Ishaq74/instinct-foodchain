@@ -104,7 +104,13 @@
           <option value="on" selected>Activées</option>
           <option value="off">Désactivées</option>
         </select>
-        <p id="render-quality" data-test="render-quality" data-render-scale="1">Échelle de rendu : 100 %</p>
+        <label for="render-quality-mode">Qualité</label>
+        <select id="render-quality-mode" data-test="render-quality-mode">
+          <option value="auto" selected>Auto</option>
+          <option value="low">Basse</option>
+          <option value="high">Haute</option>
+        </select>
+        <p id="render-quality" data-test="render-quality" data-render-scale="1" data-render-mode="auto">Échelle de rendu : 100 %</p>
         <p id="keyboard-menu-help"></p>
         <p>Écran tactile : joystick gauche · glissement à droite pour regarder · boutons d'action.</p>
         <button id="start-button" data-test="start-button" type="button">Lancer le pilote</button>
