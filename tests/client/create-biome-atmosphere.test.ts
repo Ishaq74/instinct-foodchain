@@ -62,7 +62,7 @@ describe("createBiomeAtmosphere", () => {
     const positions = particles.geometry.getAttribute("position");
     (positions as THREE.BufferAttribute).setY(0, 0.01);
     updateBiomeAtmosphere(particles, config, 1, 0, { x: 8, z: -4 });
-    expect(positions.getX(0)).toBeCloseTo(0.99 * 20 + 0.5 - 20);
+    expect(positions.getX(0)).toBeCloseTo((0.99 * 2 - 1) * 10 + 0.5 - 20);
     expect(positions.getY(0)).toBe(config.height);
     expect(particles.position.toArray()).toEqual([8, 0, -4]);
     expect((positions as THREE.BufferAttribute).version).toBe(1);
