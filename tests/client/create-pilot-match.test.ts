@@ -4,6 +4,29 @@ import { savannaPilotScenario } from "@/client/scenarios/savanna-pilot";
 import { prairiePilotScenario } from "@/client/scenarios/prairie-pilot";
 import { forestPilotScenario } from "@/client/scenarios/forest-pilot";
 import { desertPilotScenario } from "@/client/scenarios/desert-pilot";
+import { randomizePilotScenarioSpawns } from "@/client/scenarios/pilot-scenario";
+
+describe("randomizePilotScenarioSpawns", () => {
+  it("uses two independent historical spawn offsets without mutating the scenario", () => {
+    const randomValues = [0, 0.75];
+    const random = () => randomValues.shift() ?? 0;
+    const randomized = randomizePilotScenarioSpawns(savannaPilotScenario, random);
+
+    expect(randomized.playerSpawn).toEqual({ x: -15, z: 0, angle: 0 });
+    expect(randomized.aiSpawn).toEqual({ x: 7.5, z: -25, angle: Math.PI });
+    expect(randomized.refuge).toBe(savannaPilotScenario.refuge);
+    expect(randomized.concealmentZones).toBe(savannaPilotScenario.concealmentZones);
+    expect(savannaPilotScenario.playerSpawn.x).toBe(0);
+    expect(savannaPilotScenario.aiSpawn.x).toBe(0);
+  });
+
+  it("rejects random values outside the Math.random contract", () => {
+    expect(() => randomizePilotScenarioSpawns(savannaPilotScenario, () => 1))
+      .toThrow("The scenario random source must return a value in [0, 1).");
+    expect(() => randomizePilotScenarioSpawns(savannaPilotScenario, () => Number.NaN))
+      .toThrow("The scenario random source must return a value in [0, 1).");
+  });
+});
 
 describe("createPilotMatch", () => {
   it("creates a gazelle player against a lioness AI", () => {
