@@ -56,17 +56,28 @@ describe("createAnimalModel", () => {
     const falcon = createAnimalModel("falcon");
     const eagle = createAnimalModel("golden-eagle");
     const wolf = createAnimalModel("wolf");
+    const lioness = createAnimalModel("lioness");
+    const lynx = createAnimalModel("lynx");
+    const deer = createAnimalModel("deer");
+    const fennec = createAnimalModel("fennec");
 
+    expect(staticParts(lioness)).toContain("animal-whisker-1-0");
     expect(staticParts(cheetah)).toContain("animal-spot-1-0");
     expect(staticParts(cheetah)).toContain("animal-cheetah-tear-1");
     expect(staticParts(wolf)).toContain("animal-cheek-tuft-1-0");
+    expect(staticParts(fox)).toContain("animal-cheek-tuft-1-0");
+    expect(staticParts(lynx)).toContain("animal-ear-tuft-1");
+    expect(staticParts(deer)).toContain("animal-antler-tine-1");
+    expect(staticParts(fennec)).toContain("animal-whisker-1-0");
     expect(staticParts(zebra)).toContain("animal-stripe-1-0");
     expect(staticParts(gazelle)).toContain("animal-horn-1");
     expect(staticParts(fox)).toContain("animal-tail");
     expect(falcon.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(eagle.group.scale.x).toBe(1.4);
 
-    for (const model of [cheetah, zebra, gazelle, fox, falcon, eagle, wolf]) model.dispose();
+    for (const model of [
+      lioness, cheetah, zebra, gazelle, fox, falcon, eagle, wolf, lynx, deer, fennec,
+    ]) model.dispose();
   });
   it("creates distinct models for the four currently selectable savanna species", () => {
     const models = ["lioness", "cheetah", "gazelle", "zebra"] as const;
