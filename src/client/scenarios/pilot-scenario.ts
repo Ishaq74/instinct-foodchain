@@ -15,13 +15,20 @@ export interface PilotScenario {
   readonly concealmentZones: readonly ConcealmentZone[];
 }
 
+function randomScenarioValue(): number {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] / 0x1_0000_0000;
+}
+
 /**
  * Reproduces the prototype's independent horizontal spawn offsets.
+ * Web Crypto keeps presentation randomness separate from the AI's Math.random stream.
  * The refuge and biome-specific presentation data remain unchanged.
  */
 export function randomizePilotScenarioSpawns(
   scenario: PilotScenario,
-  random: () => number = Math.random,
+  random: () => number = randomScenarioValue,
 ): PilotScenario {
   const randomSpawnX = (): number => {
     const value = random();
