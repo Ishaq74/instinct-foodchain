@@ -10,6 +10,7 @@ import {
   returnToMenu,
   startMatch,
 } from "@/application/match-lifecycle";
+import { canDetect } from "@/core/perception/can-detect";
 import { isHidden } from "@/core/perception/is-hidden";
 import {
   advanceClientMatchFrame,
@@ -1018,6 +1019,21 @@ function updateHud(): void {
     },
     match.concealmentZones,
   );
+  const detected = canDetect(
+    {
+      x: match.ai.x,
+      z: match.ai.z,
+      visionRange: match.aiDefinition.visionRange,
+    },
+    {
+      x: player.x,
+      z: player.z,
+      speed: player.speed,
+      canFly: match.playerDefinition.canFly,
+    },
+    match.windAngle,
+    match.concealmentZones,
+  );
   const exactRefugeDistance = Math.hypot(
     player.x - match.refuge.x,
     player.z - match.refuge.z,
@@ -1028,9 +1044,11 @@ function updateHud(): void {
   hungerBar.style.width = `${Math.min(100, match.predatorHunger)}%`;
   statusText.dataset.refugeDistance = exactRefugeDistance.toString();
   statusText.dataset.flairActive = String(match.flairSeconds > 0);
+  statusText.dataset.detected = String(detected);
   statusText.textContent =
     `${Math.ceil(match.remainingTime)} s · ${translateText("refuge : ", language)}${displayedRefugeDistance} m` +
-    (hidden ? ` · ${translateText("cachée dans les herbes", language)}` : "");
+    (hidden ? ` · ${translateText("cachée dans les herbes", language)}` : "") +
+    (detected ? translateText(", vous êtes repéré", language) : "");
 }
 
 function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void {
