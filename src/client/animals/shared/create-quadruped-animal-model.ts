@@ -186,7 +186,7 @@ export function buildQuadrupedAnimalModel(
 
   if (shape.rumpPatches) {
     for (const side of [-1, 1]) {
-      const tailPatch = addSphere(group, `animal-deer-rump-${side}`, pale,
+      const tailPatch = addSphere(group, `animal-rump-patch-${side}`, pale,
         side * shape.bodyRadius * 0.7, shape.height, -shape.length * 0.9,
         0.045, shape.bodyRadius * 0.45, 0.06);
       tailPatch.visible = true;
