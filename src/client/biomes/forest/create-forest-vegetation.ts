@@ -28,9 +28,7 @@ function createInstances(
   return instances;
 }
 
-/**
- * Builds a temperate conifer forest.
-
+/** Creates the forest's instanced trees, understory, rocks and fallen logs. */
 export function createForestVegetation(
   scene: THREE.Scene,
   presentation: ForestPresentation,
@@ -184,5 +182,4 @@ export function createForestVegetation(
     },
   );
 
-  const concealment = new THREE.Group();
 }
