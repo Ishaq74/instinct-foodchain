@@ -110,6 +110,10 @@ La logique de décision IA conserve l'ordre des tirages conditionnels à l'inté
 
 Ne pas réintroduire des tirages cosmétiques dans le Core pour reproduire cet effet de bord. Si le replay déterministe devient une exigence, séparer explicitement les flux aléatoires gameplay et présentation.
 
+### 3.7 Atmosphère des quatre biomes
+
+La savane conserve ses 300 poussières flottantes historiques via `create-savanna-atmosphere.ts`. La prairie, la forêt et le désert possèdent maintenant chacune une couche atmosphérique Client dédiée, respectivement 220 particules de pollen, 140 particules de sous-bois et 180 grains de poussière. Le module partagé `create-biome-atmosphere.ts` initialise les positions, fait dériver et retomber les particules, les reboucle dans leur volume et les recentre autour du joueur. Les paramètres restent propres à chaque biome. Son générateur pseudo-aléatoire local est déterministe et ne consomme pas le flux aléatoire du Core. La mise à jour utilise le temps de rendu, pas les ticks de simulation.
+
 ### 3.6 Retour directionnel de l'instinct
 
 Le Client reprend la présentation historique de `index.html` sans ajouter de perception au Core :
