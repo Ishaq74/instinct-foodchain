@@ -23,6 +23,7 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/biomes/create-pilot-match";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
+import { animalPresentation, getAnimalStealthRating } from "@/client/animals/animal-presentation";
 import {
   createFlairTrail,
   disposeFlairTrail,
@@ -96,6 +97,7 @@ const selectedAnimalDescription = requiredElement<HTMLElement>("selected-animal-
 const selectedAnimalSpeed = requiredElement<HTMLElement>("selected-animal-speed");
 const selectedAnimalStamina = requiredElement<HTMLElement>("selected-animal-stamina");
 const selectedAnimalPerception = requiredElement<HTMLElement>("selected-animal-perception");
+const selectedAnimalStealth = requiredElement<HTMLElement>("selected-animal-stealth");
 const audioVolumeInput = requiredElement<HTMLInputElement>("audio-volume");
 const audioVolumeOutput = requiredElement<HTMLOutputElement>("audio-volume-value");
 const cameraSensitivityInput = requiredElement<HTMLInputElement>("camera-sensitivity");
@@ -795,10 +797,8 @@ function updateSpeciesOptionsForBiome(
     preferredPlayerSpecies ?? playerSpeciesSelect.value as AnimalSpeciesId;
   const selectedAiSpecies =
     preferredAiSpecies ?? aiSpeciesSelect.value as AnimalSpeciesId;
-  // The fox model exists, but it is not part of the playable species
-  // roster yet. Keep it in the Core catalog without exposing it in setup.
   const biomeSpecies = Object.values(animalCatalog).filter(
-    (animal) => animal.biome === currentBiome && animal.id !== "fox",
+    (animal) => animal.biome === currentBiome,
   );
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerSpecies = biomeSpecies
@@ -895,6 +895,7 @@ function renderSelectedAnimalCard(): void {
   renderRating(selectedAnimalSpeed, animal.sprintSpeed / 4.2);
   renderRating(selectedAnimalStamina, 40 / animal.staminaDrain);
   renderRating(selectedAnimalPerception, animal.visionRange / 18);
+  renderRating(selectedAnimalStealth, getAnimalStealthRating(speciesId));
 }
 
 function updateSelectionLabels(): void {
@@ -1241,6 +1242,8 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   playerModel.group.visible = !firstPersonView;
   renderer.domElement.dataset.cameraView = firstPersonView ? "first-person" : "third-person";
   renderer.domElement.dataset.playerModelVisible = String(playerModel.group.visible);
+  const playerEyeHeight = animalPresentation[match.playerDefinition.id].eyeHeight;
+  renderer.domElement.dataset.cameraEyeHeight = String(playerEyeHeight);
   if (applicationState.status === "playing") {
     playerModel.updateAnimation(
       match.player.speed,
@@ -1299,7 +1302,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   if (firstPersonView) {
     const cameraPosition = new THREE.Vector3(
       match.player.x + forwardX * 0.65,
-      match.player.y + 1.1 + cameraVerticalOffset,
+      match.player.y + playerEyeHeight + cameraVerticalOffset,
       match.player.z + forwardZ * 0.65,
     );
     const viewDirection = new THREE.Vector3(
@@ -1312,7 +1315,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   } else {
     const target = new THREE.Vector3(
       match.player.x + forwardX * 2.2,
-      match.player.y + 1.1 + Math.sin(cameraPitch) * 3 + cameraVerticalOffset,
+      match.player.y + playerEyeHeight + Math.sin(cameraPitch) * 3 + cameraVerticalOffset,
       match.player.z + forwardZ * 2.2,
     );
     const cameraPosition = new THREE.Vector3(
