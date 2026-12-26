@@ -110,6 +110,21 @@ test("selected role and species persist across reloads and biome changes", async
   await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
 });
 
+test("invalid saved species fall back to valid choices for the restored role and biome", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("instinct.client.selection", JSON.stringify({
+      playerRole: "predator",
+      playerSpecies: "rabbit",
+      aiSpecies: "not-an-animal",
+    }));
+  });
+
+  await page.goto("/pilot.html");
+  await expect(page.getByTestId("player-role")).toHaveValue("predator");
+  await expect(page.getByTestId("player-species")).toHaveValue("lioness");
+  await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
+});
+
 test("the selected animal card follows species, biome, role and language changes", async ({ page }) => {
   await page.goto("/pilot.html");
 
