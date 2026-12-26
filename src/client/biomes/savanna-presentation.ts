@@ -43,6 +43,7 @@ export interface SavannaPresentation {
     readonly distantRocks: { readonly count: number; readonly color: number; readonly ringRadius: number; readonly ringJitter: number; readonly minimumHeight: number; readonly maximumHeight: number; readonly minimumScale: Readonly<{ x: number; y: number; z: number }>; readonly maximumScale: Readonly<{ x: number; y: number; z: number }> };
   };
   readonly atmosphere: BiomeAtmosphereConfig;
+  readonly wind: { readonly amplitude: number };
   readonly refuge: {
     readonly ringColor: number; readonly ringEmissiveColor: number; readonly ringRoughness: number;
     readonly ringRadius: number; readonly ringTube: number; readonly ringRadialSegments: number;
@@ -83,6 +84,7 @@ export const savannaPresentation = {
       minimumScale: { x: 3, y: 2, z: 3 }, maximumScale: { x: 6, y: 5, z: 6 },
     },
   },
+  wind: { amplitude: 0.22 },
   atmosphere: {
     count: 300,
     color: 0xffe2a0,
