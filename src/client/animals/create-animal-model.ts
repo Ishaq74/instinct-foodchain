@@ -130,6 +130,14 @@ function shade(hex: string, x: number, y: number, z: number): THREE.Color {
 }
 
 export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
+  if (
+    speciesId !== "falcon" &&
+    speciesId !== "golden-eagle" &&
+    !Object.prototype.hasOwnProperty.call(QUADRUPED_SHAPES, speciesId)
+  ) {
+    throw new Error(`No 3D model is defined for "${speciesId}".`);
+  }
+
   const group = new THREE.Group();
   group.name = `animal-model-${speciesId}`;
   const materials = new Set<THREE.Material>();
