@@ -90,7 +90,7 @@ describe("createAnimalModel", () => {
   });
 
   it("rejects an unknown species without a presentation model", () => {
-    expect(() => createAnimalModel("unknown" as "fennec")).toThrow(
+    expect(() => createAnimalModel("unknown" as never)).toThrow(
       'No 3D model is defined for "unknown".',
     );
   });
