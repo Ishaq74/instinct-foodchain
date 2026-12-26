@@ -772,7 +772,8 @@ function updateSelectionLabels(): void {
   playerSpeciesLabel.textContent =
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
-    `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;  updateMenuPreview();
+    `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
+  updateMenuPreview();
 }
 
 biomeSelect.value = currentBiome;
