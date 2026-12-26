@@ -78,6 +78,42 @@ async function startPilotMatch(page: Page): Promise<void> {
   await expect(page.locator("canvas")).toHaveAttribute("data-refuge-x", "0");
 }
 
+test("clash intro presents both selected animals with the prototype visual treatment", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await centerPilotSpawnRandomness(page);
+  await page.getByTestId("start-button").click();
+
+  const intro = page.getByTestId("clash-intro");
+  await expect(intro).toBeVisible();
+  await expect(page.getByTestId("clash-player-name")).toHaveText("Gazelle");
+  await expect(page.getByTestId("clash-ai-name")).toHaveText("Lionne");
+  const presentation = await intro.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      alignItems: style.alignItems,
+      fontStyle: style.fontStyle,
+      fontFamily: style.fontFamily,
+      textShadow: style.textShadow,
+      backgroundImage: style.backgroundImage,
+      playerAnimation: getComputedStyle(element.querySelector("#clash-player-name")!).animationName,
+      aiAnimation: getComputedStyle(element.querySelector("#clash-ai-name")!).animationName,
+      versusAnimation: getComputedStyle(element.querySelector("b")!).animationName,
+    };
+  });
+
+  expect(presentation.alignItems).toBe("flex-end");
+  expect(presentation.fontStyle).toBe("italic");
+  expect(presentation.fontFamily).toContain("Impact");
+  expect(presentation.textShadow).not.toBe("none");
+  expect(presentation.backgroundImage).toContain("linear-gradient");
+  expect(presentation.playerAnimation).toBe("clash-in-left");
+  expect(presentation.aiAnimation).toBe("clash-in-right");
+  expect(presentation.versusAnimation).toBe("clash-boom");
+
+  await expect(intro).toBeHidden({ timeout: 10_000 });
+  await expect(page.getByTestId("pilot-hud")).toBeVisible();
+});
+
 test("messages expire after three seconds of active play and remain visible while paused", async ({ page }) => {
   await page.goto("/pilot.html");
   await startPilotMatch(page);
