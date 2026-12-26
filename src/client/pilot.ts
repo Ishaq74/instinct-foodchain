@@ -342,7 +342,7 @@ function applyLanguage(): void {
   applyDocumentLanguage(document.body, language);
   updateSpeciesOptionsForBiome();
   updateSelectionLabels();
-  showMessage(currentMessageText);
+  renderCurrentMessage();
   renderKeyboardBindings();
   updateKeyboardHelp();
   updatePanels();
@@ -1009,10 +1009,16 @@ updateSpeciesOptionsForBiome(
 updateSelectionLabels();
 
 let currentMessageText = "";
+let messageRemainingSeconds = 0;
+
+function renderCurrentMessage(): void {
+  message.textContent = translateText(currentMessageText, language);
+}
 
 function showMessage(text: string): void {
   currentMessageText = text;
-  message.textContent = translateText(text, language);
+  messageRemainingSeconds = text === "" ? 0 : 3;
+  renderCurrentMessage();
   if (text !== "") recordJournalEntry(text);
 }
 
@@ -1680,6 +1686,17 @@ function animate(timestamp: number): void {
         ? 0
         : Math.max(0, (timestamp - lastFrameTimestamp) / 1000);
     lastFrameTimestamp = timestamp;
+
+    if (messageRemainingSeconds > 0) {
+      messageRemainingSeconds = Math.max(
+        0,
+        messageRemainingSeconds - Math.min(elapsedSeconds, 0.05),
+      );
+      if (messageRemainingSeconds === 0) {
+        currentMessageText = "";
+        renderCurrentMessage();
+      }
+    }
 
     const keyboardViewToggle = keyboard.consumeViewToggleRequest();
     const touchViewToggle = touch.consumeViewToggleRequest();
