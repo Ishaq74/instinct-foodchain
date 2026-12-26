@@ -520,6 +520,24 @@ test("the desert biome selects valid species, builds its scene and persists", as
   expect(browserErrors).toEqual([]);
 });
 
+test("all four biomes render their own ambient atmosphere", async ({ page }) => {
+  await page.goto("/pilot.html");
+  const canvas = page.locator("canvas");
+
+  await expect(canvas).toHaveAttribute("data-biome", "savanna");
+  await expect(canvas).toHaveAttribute("data-atmosphere-particles", "300");
+
+  for (const [biome, count] of [
+    ["prairie", "220"],
+    ["forest", "140"],
+    ["desert", "180"],
+  ] as const) {
+    await page.getByTestId("biome").selectOption(biome);
+    await expect(canvas).toHaveAttribute("data-biome", biome);
+    await expect(canvas).toHaveAttribute("data-atmosphere-particles", count);
+  }
+});
+
 test("the player can choose the predator role and control the selected predator", async ({ page }) => {
   await page.goto("/pilot.html");
   await page.getByTestId("player-role").selectOption("predator");
