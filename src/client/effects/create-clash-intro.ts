@@ -76,6 +76,7 @@ export function updateClashIntro(
     elapsedSeconds,
     approachProgress,
     impactStarted,
+    aspectRatio,
   );
   updateAnimalPose(
     intro.aiModel,
@@ -84,6 +85,7 @@ export function updateClashIntro(
     elapsedSeconds,
     approachProgress,
     impactStarted,
+    aspectRatio,
   );
 
   const shake = impactStarted ? Math.max(0, 2.4 - elapsedSeconds) * 0.4 : 0;
@@ -130,7 +132,8 @@ function fitClashCamera(
   const bounds = new THREE.Box3()
     .setFromObject(intro.playerModel.group)
     .union(new THREE.Box3().setFromObject(intro.aiModel.group));
-  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
   const safeAspectRatio = Math.max(0.1, aspectRatio);
 
   camera.fov = 55;
@@ -141,10 +144,15 @@ function fitClashCamera(
   const halfHorizontalFov = Math.atan(
     Math.tan(halfVerticalFov) * safeAspectRatio,
   );
-  const limitingHalfFov = Math.min(halfVerticalFov, halfHorizontalFov);
+  const halfWidth =
+    (Math.abs(Math.cos(orbitAngle)) * size.x +
+      Math.abs(Math.sin(orbitAngle)) * size.z) * 0.5;
+  const halfHeight = size.y * 0.5 + (size.x + size.z) * 0.03;
+  const horizontalDistance = halfWidth / Math.tan(halfHorizontalFov);
+  const verticalDistance = halfHeight / Math.tan(halfVerticalFov);
   const distance = Math.max(
     6,
-    (sphere.radius / Math.sin(limitingHalfFov)) * CAMERA_FIT_MARGIN,
+    Math.max(horizontalDistance, verticalDistance) * CAMERA_FIT_MARGIN,
   );
   const orbitDirection = new THREE.Vector3(
     Math.sin(orbitAngle),
@@ -152,11 +160,11 @@ function fitClashCamera(
     Math.cos(orbitAngle),
   );
 
-  camera.position.copy(sphere.center).addScaledVector(orbitDirection, distance);
+  camera.position.copy(center).addScaledVector(orbitDirection, distance);
   camera.position.y += distance * 0.06;
   camera.position.x += randomShake();
   camera.position.y += randomShake();
-  camera.lookAt(sphere.center);
+  camera.lookAt(center);
 }
 
 function updateAnimalPose(
@@ -166,6 +174,7 @@ function updateAnimalPose(
   elapsedSeconds: number,
   approachProgress: number,
   impactStarted: boolean,
+  aspectRatio: number,
 ): void {
   const impactBounce = impactStarted
     ? Math.max(0, 0.6 - (elapsedSeconds - IMPACT_SECONDS)) * 0.8
@@ -178,8 +187,9 @@ function updateAnimalPose(
     ? 1.2 + 3 * (1 - approachProgress)
     : approachBounce + impactBounce;
 
+  const horizontalSpread = THREE.MathUtils.clamp(aspectRatio, 0.62, 1);
   model.group.position.set(
-    side * (1.3 + 8 * (1 - approachProgress ** 3)),
+    side * (1.3 + 8 * (1 - approachProgress ** 3)) * horizontalSpread,
     height,
     0,
   );
