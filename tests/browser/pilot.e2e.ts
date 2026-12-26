@@ -520,7 +520,8 @@ test("the desert biome selects valid species, builds its scene and persists", as
   expect(browserErrors).toEqual([]);
 });
 
-test("all four biomes render their own ambient atmosphere", async ({ page }) => {
+test("all four biomes render their own ambient atmosphere and vegetation shaders", async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
   await page.goto("/pilot.html");
   const canvas = page.locator("canvas");
 
@@ -536,6 +537,8 @@ test("all four biomes render their own ambient atmosphere", async ({ page }) => 
     await expect(canvas).toHaveAttribute("data-biome", biome);
     await expect(canvas).toHaveAttribute("data-atmosphere-particles", count);
   }
+
+  expect(browserErrors).toEqual([]);
 });
 
 test("the player can choose the predator role and control the selected predator", async ({ page }) => {
