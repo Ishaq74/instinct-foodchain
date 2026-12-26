@@ -47,6 +47,8 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
   await expect(page.getByTestId("ambience")).toHaveValue("day");
   await expect(page.getByTestId("exposure")).toHaveValue("1.15");
   await expect(page.getByTestId("shadows")).toHaveValue("on");
+  await expect(page.getByTestId("render-quality")).toHaveText("Échelle de rendu : 100 %");
+  await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-scale", "1");
   await expect(page.getByTestId("player-species")).toHaveValue("gazelle");
   await expect(page.getByTestId("ai-species")).toHaveValue("lioness");
   await expect(page.locator("canvas")).toBeVisible();
