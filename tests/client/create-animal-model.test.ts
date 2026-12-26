@@ -206,6 +206,21 @@ describe("createAnimalModel", () => {
     model.dispose();
   });
 
+  it("supports the prototype preview wing amplitude without changing match animation", () => {
+    const matchFalcon = createAnimalModel("falcon");
+    const matchWing = matchFalcon.group.getObjectByName("animal-wing-1") as THREE.Group;
+    matchFalcon.updateAnimation(0, 0.1, false, 0);
+    expect(matchWing.rotation.z).toBeCloseTo(Math.sin(0.1 * (1000 / 150)) * 0.45);
+    matchFalcon.dispose();
+
+    const previewFalcon = createAnimalModel("falcon");
+    const previewWing = previewFalcon.group.getObjectByName("animal-wing-1") as THREE.Group;
+    previewFalcon.updateAnimation(0, 0.075, false, 1.8, 0.4);
+    expect(previewWing.rotation.z).toBeCloseTo(Math.sin(0.5) * 0.4);
+    expect(previewFalcon.group.position.y).toBe(1.8);
+    previewFalcon.dispose();
+  });
+
   it("animates falcon wings and the rabbit's running bounce", () => {
     const falcon = createAnimalModel("falcon");
     const wing = falcon.group.getObjectByName("animal-wing-1");
