@@ -1043,10 +1043,11 @@ window.addEventListener("keydown", (event: KeyboardEvent) => {
 
   if (applicationState.status !== "playing") return;
   const inputCode = resolveKeyboardCode(event.code, keyboardBindings);
-  if (inputCode === "Space" || event.code.startsWith("Arrow")) {
+  if (event.code === "Space" || event.code.startsWith("Arrow") || inputCode === "Space") {
     event.preventDefault();
   }
 
+  if (inputCode === "") return;
   const createAction =
     inputCode === "Space" ? createCurrentPlayerAction : undefined;
 
@@ -1054,7 +1055,8 @@ window.addEventListener("keydown", (event: KeyboardEvent) => {
 });
 
 window.addEventListener("keyup", (event: KeyboardEvent) => {
-  keyboard.releaseKey(resolveKeyboardCode(event.code, keyboardBindings));
+  const inputCode = resolveKeyboardCode(event.code, keyboardBindings);
+  if (inputCode !== "") keyboard.releaseKey(inputCode);
 });
 
 window.addEventListener("blur", () => {
