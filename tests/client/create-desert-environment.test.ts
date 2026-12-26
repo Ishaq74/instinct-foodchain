@@ -38,19 +38,21 @@ describe("createDesertEnvironment", () => {
 
   it("uses a local visual random stream by default", () => {
     const globalRandom = vi.spyOn(Math, "random");
-    const scene = createDesertEnvironment();
+    try {
+      const scene = createDesertEnvironment();
+      expect(globalRandom).not.toHaveBeenCalled();
 
-    expect(globalRandom).not.toHaveBeenCalled();
-    globalRandom.mockRestore();
-
-    scene.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      object.geometry.dispose();
-      const materials = Array.isArray(object.material)
-        ? object.material
-        : [object.material];
-      for (const material of materials) material.dispose();
-    });
+      scene.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+        for (const material of materials) material.dispose();
+      });
+    } finally {
+      globalRandom.mockRestore();
+    }
   });
 
   it("rejects a scenario from another biome", () => {
