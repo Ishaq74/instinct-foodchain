@@ -1544,9 +1544,20 @@ function updateDeveloperOverlay(timestamp: number): void {
   const averageFrameMilliseconds = diagnosticFrameCount > 0 ? elapsedMilliseconds / diagnosticFrameCount : 0;
   const framesPerSecond = diagnosticFrameCount * 1000 / Math.max(1, elapsedMilliseconds);
   const info = renderer.info;
+  let animalMeshCount = 0;
+  let animalVertexCount = 0;
+  for (const model of [playerModel, aiModel]) {
+    if (model === null) continue;
+    model.group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      animalMeshCount += 1;
+      animalVertexCount += object.geometry.getAttribute("position")?.count ?? 0;
+    });
+  }
   const lines = [
     `${translateText("FPS", language)} ${Math.round(framesPerSecond)} · ${translateText("image", language)} ${averageFrameMilliseconds.toFixed(1)} ms · ${translateText("pire", language)} ${Math.round(diagnosticWorstFrameMilliseconds)} ms`,
     `${translateText("rendus", language)} ${info.render.calls} · ${translateText("triangles", language)} ${info.render.triangles}`,
+    `${translateText("animaux", language)} ${animalMeshCount} meshes · ${animalVertexCount} sommets`,
     `${translateText("géométries", language)} ${info.memory.geometries} · ${translateText("textures", language)} ${info.memory.textures} · ${translateText("shaders", language)} ${info.programs?.length ?? 0}`,
     `${translateText("résolution", language)} x${renderer.getPixelRatio().toFixed(2)}`,
   ];
