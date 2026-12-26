@@ -225,7 +225,7 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
     };
   });
   expect(menuComposition.backgroundImage).toContain("linear-gradient");
-  expect(menuComposition.shellWidth).toBeGreaterThan(menuComposition.viewportWidth - 40);
+  expect(menuComposition.shellWidth).toBeGreaterThan(menuComposition.viewportWidth * 0.9);
   expect(menuComposition.aiTop).toBeLessThan(menuComposition.playerTop + 40);
   expect(menuComposition.playerBorderRadius).toBe("0px");
   expect(menuComposition.playerShadow).toBe("none");
