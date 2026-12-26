@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { createAnimalModel } from "@/client/animals/create-animal-model";
+import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
+function staticParts(model: AnimalModel): string[] {
+ const mesh=model.group.getObjectByName("animal-static-geometry");
+ expect(mesh).toBeInstanceOf(THREE.Mesh);
+ return (mesh as THREE.Mesh).userData.staticPartNames as string[];
+}
 
 describe("createAnimalModel", () => {
   it("builds a detailed, vertex-coloured body for every playable species", () => {
@@ -23,10 +28,10 @@ describe("createAnimalModel", () => {
 
     for (const speciesId of species) {
       const model = createAnimalModel(speciesId);
-      const body = model.group.getObjectByName("animal-body");
-
+      const body=model.group.getObjectByName("animal-static-geometry");
       expect(body).toBeInstanceOf(THREE.Mesh);
-      const geometry = (body as THREE.Mesh).geometry;
+      expect(staticParts(model)).toContain("animal-body");
+      const geometry=(body as THREE.Mesh).geometry;
       const positions = geometry.getAttribute("position");
       const colors = geometry.getAttribute("color");
       expect(positions.count).toBeGreaterThan(100);
@@ -46,12 +51,12 @@ describe("createAnimalModel", () => {
     const eagle = createAnimalModel("golden-eagle");
     const wolf = createAnimalModel("wolf");
 
-    expect(cheetah.group.getObjectByName("animal-spot-1-0")).toBeInstanceOf(THREE.Mesh);
-    expect(cheetah.group.getObjectByName("animal-cheetah-tear-1")).toBeInstanceOf(THREE.Mesh);
-    expect(wolf.group.getObjectByName("animal-cheek-tuft-1-0")).toBeInstanceOf(THREE.Mesh);
-    expect(zebra.group.getObjectByName("animal-stripe-1-0")).toBeInstanceOf(THREE.Mesh);
-    expect(gazelle.group.getObjectByName("animal-horn-1")).toBeInstanceOf(THREE.Mesh);
-    expect(fox.group.getObjectByName("animal-tail")).toBeInstanceOf(THREE.Mesh);
+    expect(staticParts(cheetah)).toContain("animal-spot-1-0");
+    expect(staticParts(cheetah)).toContain("animal-cheetah-tear-1");
+    expect(staticParts(wolf)).toContain("animal-cheek-tuft-1-0");
+    expect(staticParts(zebra)).toContain("animal-stripe-1-0");
+    expect(staticParts(gazelle)).toContain("animal-horn-1");
+    expect(staticParts(fox)).toContain("animal-tail");
     expect(falcon.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(eagle.group.scale.x).toBe(1.4);
 
@@ -67,9 +72,9 @@ describe("createAnimalModel", () => {
       "animal-model-gazelle",
       "animal-model-zebra",
     ]);
-    expect(groups[1].group.getObjectByName("animal-spot-1-0")).toBeInstanceOf(THREE.Mesh);
-    expect(groups[2].group.getObjectByName("animal-horn-1")).toBeInstanceOf(THREE.Mesh);
-    expect(groups[3].group.getObjectByName("animal-stripe-1-0")).toBeInstanceOf(THREE.Mesh);
+    expect(staticParts(groups[1])).toContain("animal-spot-1-0");
+    expect(staticParts(groups[2])).toContain("animal-horn-1");
+    expect(staticParts(groups[3])).toContain("animal-stripe-1-0");
 
     for (const model of groups) model.dispose();
   });
@@ -87,14 +92,13 @@ describe("createAnimalModel", () => {
     model.dispose();
   });
 
-  it("animates head movement independently from the locomotion gait", () => {
-    const model = createAnimalModel("wolf");
-    const head = model.group.getObjectByName("animal-head");
-
-    expect(head).toBeInstanceOf(THREE.Group);
-    model.updateAnimation(0, 0.25, false, 0);
-    expect(Math.abs((head as THREE.Group).rotation.y)).toBeGreaterThan(0);
-
+  it("merges the head into the static geometry", () => {
+    const model=createAnimalModel("wolf");
+    const staticMesh=model.group.getObjectByName("animal-static-geometry");
+    expect(staticParts(model)).toContain("animal-head-shape");
+    expect(model.group.getObjectByName("animal-head")).toBeUndefined();
+    model.updateAnimation(0,0.25,false,0);
+    expect((staticMesh as THREE.Mesh).rotation.y).toBe(0);
     model.dispose();
   });
 
@@ -128,11 +132,11 @@ describe("createAnimalModel", () => {
     const hare = createAnimalModel("hare");
 
     expect(wolf.group.name).toBe("animal-model-wolf");
-    expect(wolf.group.getObjectByName("animal-tail-tip")).toBeInstanceOf(THREE.Mesh);
-    expect(lynx.group.getObjectByName("animal-ear-tuft-1")).toBeInstanceOf(THREE.Mesh);
-    expect(deer.group.getObjectByName("animal-antler-1")).toBeInstanceOf(THREE.Mesh);
-    expect(deer.group.getObjectByName("animal-antler-tine-1")).toBeInstanceOf(THREE.Mesh);
-    expect(hare.group.getObjectByName("animal-ear-1")).toBeInstanceOf(THREE.Mesh);
+    expect(staticParts(wolf)).toContain("animal-tail-tip");
+    expect(staticParts(lynx)).toContain("animal-ear-tuft-1");
+    expect(staticParts(deer)).toContain("animal-antler-1");
+    expect(staticParts(deer)).toContain("animal-antler-tine-1");
+    expect(staticParts(hare)).toContain("animal-ear-1");
 
     hare.updateAnimation(8, 0.2, false, 0.4);
     expect(hare.group.position.y).toBeGreaterThan(0.4);
@@ -145,13 +149,31 @@ describe("createAnimalModel", () => {
     const eagle = createAnimalModel("golden-eagle");
     const jerboa = createAnimalModel("jerboa");
 
-    expect(fennec.group.getObjectByName("animal-ear-1")).toBeInstanceOf(THREE.Mesh);
+    expect(staticParts(fennec)).toContain("animal-ear-1");
     expect(eagle.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(jerboa.group.getObjectByName("animal-leg-1--1")).toBeInstanceOf(THREE.Group);
     jerboa.updateAnimation(8, 0.2, false, 0.25);
     expect(jerboa.group.position.y).toBeGreaterThan(0.25);
 
     for (const model of [fennec, eagle, jerboa]) model.dispose();
+  });
+
+  it("uses one static draw mesh plus only the animated leg or wing meshes", () => {
+    const quadruped=createAnimalModel("gazelle"), bird=createAnimalModel("falcon");
+    const countMeshes=(model:AnimalModel):number=>{
+      let count=0;model.group.traverse(object=>{if(object instanceof THREE.Mesh)count+=1;});return count;
+    };
+    const quadrupedStatic=quadruped.group.getObjectByName("animal-static-geometry") as THREE.Mesh;
+    const birdStatic=bird.group.getObjectByName("animal-static-geometry") as THREE.Mesh;
+    const leg=quadruped.group.getObjectByName("animal-leg-mesh") as THREE.Mesh;
+    const wing=bird.group.getObjectByName("animal-wing-shape") as THREE.Mesh;
+    expect(countMeshes(quadruped)).toBe(5);
+    expect(countMeshes(bird)).toBe(3);
+    expect(quadrupedStatic.material).toBe(birdStatic.material);
+    expect(leg.material).toBe(wing.material);
+    quadruped.dispose();
+    expect(wing.material).toBe(birdStatic.material);
+    bird.dispose();
   });
 
   it("rejects an unknown species without a presentation model", () => {

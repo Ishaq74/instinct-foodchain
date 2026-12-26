@@ -1,0 +1,2 @@
+import type { QuadrupedShape } from "@/client/animals/shared/animal-shape";
+export const jerboaShape = { coat: "#c9975a", belly: "#f1e3c4", height: 0.28, length: 0.14, bodyRadius: 0.095, legRadius: 0.022, neckY: 0.1, neckZ: 0.08, headRadius: 0.085, muzzleZ: 0.05, earHeight: 0.2, earWidth: 0.05, tailLength: 0.55, tailRadius: 0.018, pattern: "tip" } satisfies QuadrupedShape;
