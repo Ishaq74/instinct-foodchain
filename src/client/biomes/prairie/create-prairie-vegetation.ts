@@ -52,7 +52,7 @@ export function createPrairieVegetation(
     const tall = index < grass.tallBladeCount;
     if (tall && concealmentZones.length > 0) {
       const zone = concealmentZones[index % concealmentZones.length];
-      const angle = random() * Math.PI * 2;
+      const angle = random() * 7;
       const radius = Math.sqrt(random()) * zone.radius;
       transform.position.set(
         zone.x + Math.cos(angle) * radius,
