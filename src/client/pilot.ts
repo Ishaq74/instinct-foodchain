@@ -554,18 +554,7 @@ function createBiomeScene(biome: PilotBiome): THREE.Scene {
   }
 
   currentScenario = savannaPilotScenario;
-  const savannaAtmosphere = savannaPresentation.atmosphere;
-  const atmosphereConfig: BiomeAtmosphereConfig = {
-    count: savannaAtmosphere.moteCount,
-    color: savannaAtmosphere.moteColor,
-    size: savannaAtmosphere.moteSize,
-    opacity: savannaAtmosphere.moteOpacity,
-    horizontalRange: savannaAtmosphere.moteHorizontalRange,
-    height: savannaAtmosphere.moteHeight,
-    driftSpeed: savannaAtmosphere.moteDriftSpeed,
-    fallSpeed: savannaAtmosphere.moteFallSpeed,
-    fallVariation: 0.15,
-  };
+  const atmosphereConfig = savannaPresentation.atmosphere;
   biomeAtmosphereConfig = atmosphereConfig;
   atmosphereParticleCount = atmosphereConfig.count;
   const savannaScene = createSavannaEnvironment(
