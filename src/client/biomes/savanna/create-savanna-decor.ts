@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
+import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 export type RandomSource = () => number;
 
@@ -11,7 +12,7 @@ export type RandomSource = () => number;
  */
 export function createSavannaDecor(
   presentation: SavannaPresentation = savannaPresentation,
-  random: RandomSource = Math.random,
+  random: RandomSource = createBiomeVisualRandom(0x5a7a11a),
   windTime: { value: number } = { value: 0 },
 ): THREE.Group {
   const group = new THREE.Group();
