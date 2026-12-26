@@ -289,3 +289,13 @@ Les tests unitaires vérifient que l'amplitude spécifique de l'aperçu ne modif
 ## Altitude initiale des animaux volants
 
 Le prototype initialise à 14 unités tout animal dont la définition porte `fly`, qu'il soit contrôlé par le joueur ou par l'IA ; les animaux terrestres commencent à 0. `createPilotMatch()` applique maintenant cette altitude à partir de `AnimalDefinition.canFly` lors de la construction de chaque état. Le Core conserve ensuite sa règle existante de retour progressif vers 14 lorsqu'aucun dash n'est actif. Les tests unitaires couvrent les deux rôles et les tests navigateur vérifient l'altitude initiale du joueur et de l'IA dans la prairie.
+
+## Correction visuelle du menu et du Clash Intro — 27 décembre 2026
+
+La première reconstruction du menu conservait les interactions, mais son système de panneaux arrondis et sa largeur maximale de 1 440 px s'écartaient de la composition du prototype. La présentation a été réorganisée autour de sa structure visuelle : identité INSTINCT centrée, navigation des quatre biomes, deux colonnes Proies/Prédateurs sans cartes flottantes, fiche de caractéristiques et action COMBATTRE. Les sélecteurs et les réglages existants restent branchés sur les mêmes états et événements.
+
+Le Clash Intro utilise maintenant trois pistes de grille symétriques. La piste centrale a une largeur explicite et les deux pistes latérales partagent l'espace restant : le centre du VS ne dépend donc plus de la longueur des noms. Les rôles sont affichés sous les noms.
+
+Pour la scène 3D de confrontation, chaque modèle reçoit une échelle temporaire calculée à partir de sa boîte englobante afin d'éviter qu'une petite espèce disparaisse face à une grande. La caméra calcule ensuite une distance qui fait tenir la boîte englobante combinée dans le champ vertical et horizontal, en paysage comme en portrait. Les échelles originales sont restaurées avant le début de la simulation : cette normalisation ne change pas la taille des animaux en gameplay.
+
+Les tests vérifient la composition du menu, l'absence de débordement horizontal sur petit écran, le centrage géométrique du VS, l'ajustement de la caméra en deux orientations et la restauration des échelles de gameplay. Ces assertions vérifient la structure et la géométrie CSS/Three.js ; une validation visuelle humaine sur les navigateurs et appareils cibles reste nécessaire.
