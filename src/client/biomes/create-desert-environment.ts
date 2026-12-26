@@ -8,6 +8,20 @@ import {
 
 export type DesertRandomSource = () => number;
 
+/**
+ * A local visual-only random stream. It keeps decoration generation from
+ * consuming Math.random values used by the match simulation.
+ */
+function createDesertVisualRandom(seed = 0xD35E47): DesertRandomSource {
+  let state = seed >>> 0;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4_294_967_296;
+  };
+}
+
 function createInstances(
   scene: THREE.Scene,
   name: string,
@@ -38,7 +52,7 @@ function createInstances(
 export function createDesertEnvironment(
   scenario: PilotScenario = desertPilotScenario,
   presentation: DesertPresentation = desertPresentation,
-  random: DesertRandomSource = Math.random,
+  random: DesertRandomSource = createDesertVisualRandom(),
 ): THREE.Scene {
   if (scenario.biome !== "desert") {
     throw new Error('The desert environment requires a "desert" scenario.');
