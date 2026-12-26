@@ -1032,6 +1032,9 @@ function returnToMenuScreen(): void {
   setRefugeMarkerX(currentScenario.refuge.x);
   updatePanels();
   camera.position.set(0, 4.2, -11);
+  camera.fov = 68;
+  camera.updateProjectionMatrix();
+  renderer.domElement.dataset.cameraFov = camera.fov.toFixed(2);
   camera.lookAt(0, 1, 0);
   updateMenuPreview();
 }
