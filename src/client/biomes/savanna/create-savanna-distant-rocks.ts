@@ -5,6 +5,8 @@ export function createSavannaDistantRocks(presentation: SavannaPresentation, ran
   const config = presentation.decor.distantRocks;
   const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: config.color, side: THREE.DoubleSide }), config.count);
   rocks.name = "savanna-distant-rock-instances";
+  rocks.castShadow = true;
+  rocks.receiveShadow = true;
   rocks.frustumCulled = false;
   const transform = new THREE.Object3D();
   for (let index = 0; index < config.count; index += 1) {
