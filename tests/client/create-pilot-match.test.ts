@@ -9,14 +9,17 @@ import { randomizePilotScenario } from "@/client/biomes/pilot-scenario";
 describe("randomizePilotScenario", () => {
   it("uses independent historical animal and refuge offsets without mutating the scenario", () => {
     const randomValues = [0, 0.75, 0.25];
-    const random = () => randomValues.shift() ?? 0;
+    const random = () => randomValues.shift() ?? 0.5;
     const randomized = randomizePilotScenario(savannaPilotScenario, random);
 
     expect(randomized.playerSpawn).toEqual({ x: -15, z: 0, angle: 0 });
     expect(randomized.aiSpawn).toEqual({ x: 7.5, z: -25, angle: Math.PI });
     expect(randomized.refuge).toEqual({ x: -15, z: 75 });
     expect(randomized.refuge).not.toBe(savannaPilotScenario.refuge);
-    expect(randomized.concealmentZones).toBe(savannaPilotScenario.concealmentZones);
+    expect(randomized.concealmentZones).toHaveLength(30);
+    expect(randomized.concealmentZones[0]).toEqual({ x: 0, z: 0, radius: 8 });
+    expect(randomized.concealmentZones).not.toBe(savannaPilotScenario.concealmentZones);
+    expect(randomized.randomizeConcealmentZones).toBe(false);
     expect(savannaPilotScenario.playerSpawn.x).toBe(0);
     expect(savannaPilotScenario.aiSpawn.x).toBe(0);
     expect(savannaPilotScenario.refuge.x).toBe(0);
