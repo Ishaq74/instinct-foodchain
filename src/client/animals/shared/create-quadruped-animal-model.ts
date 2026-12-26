@@ -90,7 +90,7 @@ export function buildQuadrupedAnimalModel(
       shape.headRadius * 0.52, shape.headRadius * 0.03,
       shape.headRadius * 0.03, shape.headRadius * 0.03);
     const eyeAccent = getAnimalDetailMaterial(new THREE.Color(shape.coat).multiplyScalar(0.7));
-      addSphere(head, `animal-eye-accent-${side}`, eyeAccent,
+    addSphere(head, `animal-eye-accent-${side}`, eyeAccent,
       side * shape.headRadius * 0.72, shape.headRadius * 0.36,
       shape.headRadius * 0.42, shape.headRadius * 0.17,
       shape.headRadius * 0.05, shape.headRadius * 0.19);
@@ -224,5 +224,5 @@ export function buildQuadrupedAnimalModel(
       shape.tailRadius * (shape.tailTipDepthScale ?? 0.4),
     );
   }
-  
+
 }
