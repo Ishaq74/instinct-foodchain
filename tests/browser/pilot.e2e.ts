@@ -200,6 +200,15 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["صقر"]);
 });
 
+test("the HUD reports when the AI detects the player", async ({ page }) => {
+  await page.goto("/pilot.html");
+  await startPilotMatch(page);
+
+  const status = page.getByTestId("pilot-status");
+  await expect(status).toHaveAttribute("data-detected", "true");
+  await expect(status).toContainText("vous êtes repéré");
+});
+
 test("keyboard bindings can be changed, persisted and used in a match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
