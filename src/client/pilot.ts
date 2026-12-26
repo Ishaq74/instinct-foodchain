@@ -1496,6 +1496,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
 
   playerModel.group.position.set(match.player.x, match.player.y, match.player.z);
   renderer.domElement.dataset.playerAltitude = match.player.y.toFixed(2);
+  renderer.domElement.dataset.playerAngle = match.player.angle.toFixed(4);
   playerModel.group.rotation.y = match.player.angle;
   playerModel.group.visible = !firstPersonView;
   renderer.domElement.dataset.cameraView = firstPersonView ? "first-person" : "third-person";
@@ -1513,6 +1514,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   }
   aiModel.group.position.set(match.ai.x, match.ai.y, match.ai.z);
   renderer.domElement.dataset.aiAltitude = match.ai.y.toFixed(2);
+  renderer.domElement.dataset.aiAngle = match.ai.angle.toFixed(4);
   aiModel.group.rotation.y = match.ai.angle;
   if (applicationState.status === "playing") {
     aiModel.updateAnimation(
