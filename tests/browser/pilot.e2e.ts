@@ -299,28 +299,37 @@ test("developer mode can also be enabled from the shared settings and persists",
   await expect(page.getByTestId("developer-overlay")).toBeHidden();
 });
 
-test("the danger vignette follows the prototype distance and player-role thresholds", async ({ page }) => {
+test("the danger vignette alerts prey when a predator is within 30 metres", async ({ page }) => {
   await page.goto("/pilot.html");
   await page.getByTestId("biome").selectOption("forest");
   await page.getByTestId("player-role").selectOption("prey");
   await startPilotMatch(page);
+
   const vignette = page.getByTestId("danger-vignette");
   await expect(vignette).toHaveAttribute("data-vignette-alert", "true");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#a00");
   await expect(vignette).toHaveAttribute("data-vignette-distance", /[0-9]/);
   await expect.poll(async () => Number(await vignette.getAttribute("data-vignette-distance"))).toBeLessThan(30);
+});
 
-  await page.reload();
+test("the danger vignette stays neutral when the player is the predator", async ({ page }) => {
+  await page.goto("/pilot.html");
   await page.getByTestId("biome").selectOption("forest");
   await page.getByTestId("player-role").selectOption("predator");
   await startPilotMatch(page);
+
+  const vignette = page.getByTestId("danger-vignette");
   await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
+});
 
-  await page.reload();
+test("the danger vignette stays neutral for prey when the predator is beyond 30 metres", async ({ page }) => {
+  await page.goto("/pilot.html");
   await page.getByTestId("biome").selectOption("savanna");
   await page.getByTestId("player-role").selectOption("prey");
   await startPilotMatch(page);
+
+  const vignette = page.getByTestId("danger-vignette");
   await expect(vignette).toHaveAttribute("data-vignette-alert", "false");
   await expect(vignette).toHaveAttribute("data-vignette-color", "#000");
   await expect(vignette).toHaveAttribute("data-vignette-distance", /[0-9]/);
