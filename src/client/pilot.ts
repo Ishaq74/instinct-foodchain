@@ -1107,10 +1107,6 @@ function renderMenuAnimalCards(): void {
   );
 }
 
-function renderSelectedAnimalCard(): void {
-  renderMenuAnimalCards();
-}
-
 function updateSelectionLabels(): void {
   const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
   const playerRoleText = playerRole === "prey" ? "proie" : "prédateur";
@@ -1136,7 +1132,7 @@ function updateSelectionLabels(): void {
     `${speciesName(playerSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(playerRoleText, language)}`;
   aiSpeciesLabel.textContent =
     `${speciesName(aiSpeciesSelect.value as AnimalSpeciesId)} — ${translateText(aiRoleText, language)}`;
-  renderSelectedAnimalCard();
+  renderMenuAnimalCards();
   updateMenuPreview();
 }
 
