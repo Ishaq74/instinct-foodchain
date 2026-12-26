@@ -91,7 +91,7 @@ describe("createClashIntro", () => {
     const player = createAnimalModel("rabbit");
     const ai = createAnimalModel("deer");
     const playerScale = player.group.scale.clone();
-    const aiScale = ai.group.scale.clone();
+    
     intro = createClashIntro(0, player, ai, false, false);
     const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 260);
 
