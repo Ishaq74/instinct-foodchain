@@ -160,7 +160,7 @@ Le HUD du pilote appelle `canDetect()` avec la définition et la position de l'I
 
 ### Variation des positions de départ
 
-Le lancement d'un match crée une copie du scénario du biome et tire séparément les coordonnées X de la proie et du prédateur dans [-15, 15], comme le prototype historique. Le générateur est injecté dans la fonction pure pour rendre les tests reproductibles. Le scénario source, les coordonnées Z, le vent, les zones de camouflage et le refuge ne sont pas modifiés. Le refuge reste une différence connue : sa position X historique aléatoire [-30, 30] n'est pas encore migrée, car le repère visuel de refuge doit suivre la position logique.
+Le lancement d'un match crée une copie du scénario du biome et tire trois coordonnées X indépendantes : proie et prédateur dans [-15, 15], refuge dans [-30, 30], comme le prototype historique. Le générateur est injecté dans la fonction pure pour rendre les tests reproductibles. Le scénario source, les coordonnées Z, le vent et les zones de camouflage ne sont pas modifiés. Les marqueurs visuels des quatre biomes suivent l'abscisse du refuge Core et retrouvent leur position de référence au retour au menu.
 
 ### Configuration de sélection persistée
 
