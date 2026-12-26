@@ -16,6 +16,13 @@ describe("pilot localization", () => {
     expect(translateText("Reprendre", "ar")).toBe("استئناف");
   });
 
+  it("translates desert species names in all supported languages", () => {
+    expect(translateText("Fennec", "en")).toBe("Fennec");
+    expect(translateText("Aigle royal", "en")).toBe("Golden eagle");
+    expect(translateText("Gerboise", "es")).toBe("Jerbo");
+    expect(translateText("Aigle royal", "ar")).toBe("العقاب الذهبي");
+  });
+
   it("translates composed match messages without changing species names", () => {
     expect(translateText("Gazelle a rejoint le refuge.", "en")).toBe("Gazelle reached the refuge.");
   });
