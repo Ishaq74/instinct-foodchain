@@ -68,6 +68,7 @@ describe("createAnimalModel", () => {
     expect(staticParts(fox)).toContain("animal-cheek-tuft-1-0");
     expect(staticParts(lynx)).toContain("animal-ear-tuft-1");
     expect(staticParts(deer)).toContain("animal-antler-tine-1");
+    expect(staticParts(deer)).toContain("animal-rump-patch-1");
     expect(staticParts(fennec)).toContain("animal-whisker-1-0");
     expect(staticParts(zebra)).toContain("animal-stripe-1-0");
     expect(staticParts(gazelle)).toContain("animal-horn-1");
