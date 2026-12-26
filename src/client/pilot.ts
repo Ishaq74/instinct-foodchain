@@ -1533,6 +1533,7 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   camera.fov += (targetFieldOfView - camera.fov) * deltaSeconds * 4;
   camera.updateProjectionMatrix();
   renderer.domElement.dataset.cameraFov = camera.fov.toFixed(2);
+  renderer.domElement.dataset.cameraPitch = cameraPitch.toFixed(4);
 
   let cameraShake = 0;
   if (applicationState.status === "playing") {
@@ -1821,6 +1822,7 @@ function animate(timestamp: number): void {
       clashImpactPlayed = false;
       clashIntroElement.hidden = true;
       lastFrameTimestamp = null;
+      cameraPitch = currentMatch()?.playerDefinition.canFly ? -0.45 : 0;
       showMessage(
         currentMatch()?.playerDefinition.role === "predator"
           ? "Traquez la proie et empêchez-la d'atteindre le refuge."
