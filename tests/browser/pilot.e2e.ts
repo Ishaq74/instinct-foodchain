@@ -632,7 +632,10 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
       throw new Error("The HUD did not display the refuge distance.");
     }
 
+    const centerX = bounds.x + bounds.width / 2;
+    const centerY = bounds.y + bounds.height / 2;
     const session = await context.newCDPSession(page);
+    let touchStarted = false;
     try {
       await session.send("Input.dispatchTouchEvent", {
         type: "touchStart",
@@ -645,6 +648,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
           force: 1,
         }],
       });
+      touchStarted = true;
       await session.send("Input.dispatchTouchEvent", {
         type: "touchMove",
         touchPoints: [{
@@ -665,11 +669,16 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
         { timeout: 4_000 },
       ).toBeLessThan(initialDistance);
     } finally {
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
-      await session.detach();
+      try {
+        if (touchStarted) {
+          await session.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+          });
+        }
+      } finally {
+        await session.detach();
+      }
     }
 
     expect(browserErrors).toEqual([]);
