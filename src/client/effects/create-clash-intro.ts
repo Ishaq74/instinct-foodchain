@@ -110,4 +110,10 @@ function updateAnimalPose(
   );
   model.group.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
 
+  const head = model.group.getObjectByName("animal-head");
+  if (head instanceof THREE.Group) {
+    head.rotation.x = impactStarted
+      ? -0.3 + Math.sin(elapsedSeconds * 30) * 0.08
+      : 0.2;
+  }
 }
