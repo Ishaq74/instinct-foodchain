@@ -78,10 +78,11 @@ export function normalizeKeyboardBindings(value: unknown): KeyboardBindings {
       continue;
     }
 
-    const fallback = KEYBOARD_ACTIONS.find(
-      (entry) => !usedCodes.has(entry.defaultBinding.code),
-    );
-    const fallbackBinding = fallback?.defaultBinding ?? action.defaultBinding;
+    const fallbackBinding = usedCodes.has(action.defaultBinding.code)
+      ? KEYBOARD_ACTIONS.find(
+          (entry) => !usedCodes.has(entry.defaultBinding.code),
+        )?.defaultBinding ?? action.defaultBinding
+      : action.defaultBinding;
     normalized[action.id] = { ...fallbackBinding };
     usedCodes.add(fallbackBinding.code);
   }
