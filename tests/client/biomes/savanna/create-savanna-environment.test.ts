@@ -104,8 +104,7 @@ describe("createSavannaEnvironment", () => {
 
     expect(concealment).toBeInstanceOf(THREE.Group);
     expect(concealment?.children).toHaveLength(
-      savannaPilotScenario.concealmentZones.length *
-        (savannaPresentation.concealment.bladesPerZone + 1),
+      savannaPilotScenario.concealmentZones.length,
     );
     expect(concealment?.children.filter((child) =>
       child.name.startsWith("savanna-concealment-patch-"),
