@@ -32,11 +32,7 @@ export function createSharedAnimalModel(
   speciesId: AnimalSpeciesId,
   config: SharedAnimalModelConfig,
 ): AnimalModel {
-  const isBird = speciesId === "falcon" || speciesId === "golden-eagle";
-  if (
-    (isBird && !config.birdPresentation) ||
-    (!isBird && !config.quadrupedShape)
-  ) {
+  if (Boolean(config.birdPresentation) === Boolean(config.quadrupedShape)) {
     throw new Error(`No 3D model is defined for "${speciesId}".`);
   }
 
@@ -124,7 +120,7 @@ export function createSharedAnimalModel(
   const pale = getAnimalDetailMaterial(0xf5efe0);
   const eyeLight = getAnimalDetailMaterial(0xffffff, 0.8);
 
-  if (speciesId === "falcon" || speciesId === "golden-eagle") {
+  if (config.birdPresentation) {
     const birdPresentation = config.birdPresentation!;
     const birdCoat = birdPresentation.coat;
     const birdBelly = birdPresentation.belly;
