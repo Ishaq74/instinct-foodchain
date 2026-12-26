@@ -894,6 +894,18 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   [", tout près",", very close",", muy cerca","، قريب جدًا"],
   [", proche",", nearby",", cerca","، قريب"],
   [", loin",", far away",", lejos","، بعيد"],
+
+  ["Choisissez votre terrain","Choose your arena","Elige tu terreno","اختر ساحة اللعب"],
+  ["JOUEUR","PLAYER","JUGADOR","اللاعب"],
+  ["Choisissez votre camp et votre animal","Choose your side and animal","Elige tu bando y tu animal","اختر طرفك وحيوانك"],
+  ["VOUS","YOU","TÚ","أنت"],
+  ["Votre animal","Your animal","Tu animal","حيوانك"],
+  ["INTELLIGENCE ARTIFICIELLE","ARTIFICIAL INTELLIGENCE","INTELIGENCIA ARTIFICIAL","الذكاء الاصطناعي"],
+  ["Votre adversaire","Your opponent","Tu rival","خصمك"],
+  ["Animal adverse","Opponent animal","Animal rival","حيوان الخصم"],
+  ["DUEL","DUEL","DUELO","مواجهة"],
+  ["Changer de camp","Switch sides","Cambiar de bando","تبديل الطرف"],
+  ["contre","against","contra","ضد"],
 ];
 
 const translationMap = new Map(TRANSLATIONS.map((row) => [row[0], row]));
