@@ -14,7 +14,7 @@ export interface PilotScenario {
   readonly windAngle: number;
   readonly concealmentZones: readonly ConcealmentZone[];
   /** Generate the prototype's 30 random cover patches for this biome on match setup. */
-  readonly randomizeConcealmentZones?: boolean;
+  readonly randomizeHistoricalWorld?: boolean;
 }
 
 function randomScenarioValue(): number {
@@ -24,9 +24,9 @@ function randomScenarioValue(): number {
 }
 
 /**
- * Reproduces the prototype's independent animal spawns, refuge and 30 cover patches.
+ * Reproduces the prototype's independent animal spawns, refuge, wind and 30 cover patches.
  * Web Crypto keeps scenario generation separate from the AI's Math.random stream.
- * The source scenario and all biome-specific Z coordinates remain unchanged.
+ * The source scenario and biome-specific animal Z coordinates remain unchanged.
  */
 export function randomizePilotScenario(
   scenario: PilotScenario,
@@ -45,8 +45,11 @@ export function randomizePilotScenario(
     playerSpawn: { ...scenario.playerSpawn, x: randomBetween(-15, 15) },
     aiSpawn: { ...scenario.aiSpawn, x: randomBetween(-15, 15) },
     refuge: { ...scenario.refuge, x: randomBetween(-30, 30) },
-    randomizeConcealmentZones: false,
-    concealmentZones: scenario.randomizeConcealmentZones
+    windAngle: scenario.randomizeHistoricalWorld
+      ? randomBetween(0, 7)
+      : scenario.windAngle,
+    randomizeHistoricalWorld: false,
+    concealmentZones: scenario.randomizeHistoricalWorld
       ? Array.from({ length: 30 }, () => ({
           x: randomBetween(-80, 80),
           z: randomBetween(-80, 80),
