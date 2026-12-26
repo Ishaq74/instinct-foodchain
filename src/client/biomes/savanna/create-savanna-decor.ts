@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { applyBiomeWind } from "@/client/biomes/apply-biome-wind";
 import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
+import type { ConcealmentZone } from "@/core/perception/is-hidden";
+import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { createSavannaTrees } from "@/client/biomes/savanna/create-savanna-trees";
 
 export type RandomSource = () => number;
 
@@ -14,6 +17,7 @@ export function createSavannaDecor(
   presentation: SavannaPresentation = savannaPresentation,
   random: RandomSource = createBiomeVisualRandom(0x5a7a11a),
   windTime: { value: number } = { value: 0 },
+  concealmentZones: readonly ConcealmentZone[] = savannaPilotScenario.concealmentZones,
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = "savanna-decor";
@@ -80,53 +84,55 @@ export function createSavannaDecor(
   );
 
   const grass = presentation.decor.grassTufts;
-  const bladeGeometry = new THREE.ConeGeometry(0.07, 1, 3, 1, true);
+  const bladeGeometry = new THREE.ConeGeometry(0.09, 1, 4);
   bladeGeometry.translate(0, 0.5, 0);
   const grassMaterial = new THREE.MeshLambertMaterial({
     color: grass.color,
     side: THREE.DoubleSide,
   });
   applyBiomeWind(grassMaterial, windTime, presentation.wind.amplitude);
-  let clumpX = 0;
-  let clumpZ = 0;
-  scatter(
-    "savanna-grass-tuft-instances",
+  const grassInstances = new THREE.InstancedMesh(
     bladeGeometry,
-    grass.color,
-    grass.count,
-    (transform, index) => {
-      if (index % grass.clumpSize === 0) {
-        placeAroundCenter(transform, grass.spreadRadius, 9);
-        clumpX = transform.position.x;
-        clumpZ = transform.position.z;
-      }
-      transform.position.set(clumpX, 0, clumpZ);
-      transform.rotation.set(
-        (random() * 2 - 1) * grass.lean,
-        random() * Math.PI * 2,
-        (random() * 2 - 1) * grass.lean,
-      );
-      const height = grass.height * (0.6 + random() * 0.6);
-      transform.scale.set(grass.width, height, grass.width * 0.3);
-    },
     grassMaterial,
+    grass.count,
   );
+  grassInstances.name = "savanna-grass-tuft-instances";
+  grassInstances.frustumCulled = false;
+  for (let index = 0; index < grass.count; index += 1) {
+    const tall = index < grass.tallBladeCount;
+    if (tall && concealmentZones.length > 0) {
+      const zone = concealmentZones[index % concealmentZones.length];
+      const angle = random() * Math.PI * 2;
+      const radius = Math.sqrt(random()) * zone.radius;
+      transform.position.set(
+        zone.x + Math.cos(angle) * radius,
+        0,
+        zone.z + Math.sin(angle) * radius,
+      );
+    } else {
+      transform.position.set(
+        random() * grass.spreadRadius * 2 - grass.spreadRadius,
+        0,
+        random() * grass.spreadRadius * 2 - grass.spreadRadius,
+      );
+    }
+    transform.rotation.set(
+      (random() * 2 - 1) * grass.lean,
+      0,
+      (random() * 2 - 1) * grass.lean,
+    );
+    const height = tall
+      ? grass.tallScale * (0.7 + random() * 0.6)
+      : grass.shortScale;
+    transform.scale.set(grass.width, height, grass.width);
+    transform.updateMatrix();
+    grassInstances.setMatrixAt(index, transform.matrix);
+  }
+  grassInstances.instanceMatrix.needsUpdate = true;
+  group.add(grassInstances);
 
-  const acacias = presentation.decor.acacias;
-  scatter(
-    "savanna-acacia-instances",
-    new THREE.ConeGeometry(1, 2.6, 7),
-    acacias.color,
-    acacias.count,
-    (transform) => {
-      placeAroundCenter(transform, acacias.spreadRadius, 9);
-      transform.position.y = 1;
-      const scale =
-        acacias.minimumScale +
-        random() * (acacias.maximumScale - acacias.minimumScale);
-      transform.scale.setScalar(scale);
-    },
-  );
+  group.add(createSavannaTrees(presentation, random));
+
 
   const distant = presentation.decor.distantRocks;
   scatter(
