@@ -141,7 +141,46 @@ const RENDER_QUALITY_STORAGE_KEY = "instinct.client.graphics.quality";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
 type PilotBiome = "savanna" | "prairie" | "forest" | "desert";
-let playerRole: AnimalRole = "prey";
+const PILOT_SELECTION_STORAGE_KEY = "instinct.client.selection";
+
+interface StoredPilotSelection {
+  readonly playerRole: AnimalRole;
+  readonly playerSpecies?: AnimalSpeciesId;
+  readonly aiSpecies?: AnimalSpeciesId;
+}
+
+function readStoredPilotSelection(): StoredPilotSelection {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(PILOT_SELECTION_STORAGE_KEY) ?? "null");
+    if (raw === null || typeof raw !== "object") return { playerRole: "prey" };
+    const value = raw as Record<string, unknown>;
+    const isSpecies = (candidate: unknown): candidate is AnimalSpeciesId =>
+      typeof candidate === "string" &&
+      Object.prototype.hasOwnProperty.call(animalCatalog, candidate);
+    return {
+      playerRole: value.playerRole === "predator" ? "predator" : "prey",
+      ...(isSpecies(value.playerSpecies) ? { playerSpecies: value.playerSpecies } : {}),
+      ...(isSpecies(value.aiSpecies) ? { aiSpecies: value.aiSpecies } : {}),
+    };
+  } catch {
+    return { playerRole: "prey" };
+  }
+}
+
+const storedPilotSelection = readStoredPilotSelection();
+let playerRole: AnimalRole = storedPilotSelection.playerRole;
+
+function savePilotSelection(): void {
+  try {
+    localStorage.setItem(PILOT_SELECTION_STORAGE_KEY, JSON.stringify({
+      playerRole,
+      playerSpecies: playerSpeciesSelect.value,
+      aiSpecies: aiSpeciesSelect.value,
+    }));
+  } catch {
+    // The selection remains active for this session when storage is unavailable.
+  }
+}
 
 function readStoredBiome(): PilotBiome {
   try {
@@ -679,6 +718,7 @@ function selectBiome(biome: PilotBiome): void {
 
   updateSpeciesOptionsForBiome();
   updateSelectionLabels();
+  savePilotSelection();
   applyRenderQualityMode(renderQualityMode);
   if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
 
@@ -822,7 +862,10 @@ function updateSelectionLabels(): void {
 
 biomeSelect.value = currentBiome;
 playerRoleSelect.value = playerRole;
-updateSpeciesOptionsForBiome();
+updateSpeciesOptionsForBiome(
+  storedPilotSelection.playerSpecies,
+  storedPilotSelection.aiSpecies,
+);
 updateSelectionLabels();
 
 let currentMessageText = "";
@@ -1290,9 +1333,16 @@ playerRoleSelect.addEventListener("change", () => {
   playerRole = nextRole;
   updateSpeciesOptionsForBiome(previousAiSpecies, previousPlayerSpecies);
   updateSelectionLabels();
+  savePilotSelection();
 });
-playerSpeciesSelect.addEventListener("change", updateSelectionLabels);
-aiSpeciesSelect.addEventListener("change", updateSelectionLabels);
+playerSpeciesSelect.addEventListener("change", () => {
+  updateSelectionLabels();
+  savePilotSelection();
+});
+aiSpeciesSelect.addEventListener("change", () => {
+  updateSelectionLabels();
+  savePilotSelection();
+});
 audioVolumeInput.addEventListener("input", () => {
   applyAudioVolume(Number(audioVolumeInput.value) / 100);
 });
