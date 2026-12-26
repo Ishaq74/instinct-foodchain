@@ -243,7 +243,7 @@ describe("createAnimalModel", () => {
     expect(staticParts(hare)).toContain("animal-ear-1");
 
     hare.updateAnimation(8, 0.2, false, 0.4);
-    expect(hare.group.position.y).toBeGreaterThan(0.4);
+    expect(hare.group.position.y).toBe(0.4);
 
     for (const model of [wolf, lynx, deer, hare]) model.dispose();
   });
@@ -257,7 +257,7 @@ describe("createAnimalModel", () => {
     expect(eagle.group.getObjectByName("animal-wing-1")).toBeInstanceOf(THREE.Group);
     expect(jerboa.group.getObjectByName("animal-leg-1--1")).toBeInstanceOf(THREE.Group);
     jerboa.updateAnimation(8, 0.2, false, 0.25);
-    expect(jerboa.group.position.y).toBeGreaterThan(0.25);
+    expect(jerboa.group.position.y).toBe(0.25);
 
     for (const model of [fennec, eagle, jerboa]) model.dispose();
   });
@@ -313,25 +313,23 @@ describe("createAnimalModel", () => {
     material.dispose();
   });
 
-  it("uses each small mammal's declared bound locomotion and hop height", () => {
-    const expected = [
-      ["rabbit", 0.35],
-      ["hare", 0.3],
-      ["jerboa", 0.42],
-    ] as const;
+  it("preserves the prototype's rabbit-only hop and locomotion cadence", () => {
+    const rabbit = createAnimalModel("rabbit");
+    const rabbitLeg = rabbit.group.getObjectByName("animal-leg-1--1") as THREE.Group;
+    rabbit.updateAnimation(4, 0.25, false, 0.2);
+    expect(rabbit.group.position.y).toBeGreaterThan(0.2);
+    expect(rabbit.group.position.y).toBeLessThanOrEqual(0.55);
+    expect(rabbitLeg.rotation.x).toBeCloseTo(-Math.sin(5) * 0.4);
+    rabbit.dispose();
 
-    for (const [species, hopHeight] of expected) {
+    for (const species of ["hare", "jerboa"] as const) {
       const model = createAnimalModel(species);
+      const leg = model.group.getObjectByName("animal-leg-1--1") as THREE.Group;
       model.updateAnimation(4, 0.25, false, 0.2);
-      expect(model.group.position.y).toBeGreaterThan(0.2);
-      expect(model.group.position.y).toBeLessThanOrEqual(0.2 + hopHeight);
+      expect(model.group.position.y).toBe(0.2);
+      expect(leg.rotation.x).toBeCloseTo(-Math.sin(2.8) * 0.4);
       model.dispose();
     }
-
-    const fox = createAnimalModel("fox");
-    fox.updateAnimation(4, 0.25, false, 0.2);
-    expect(fox.group.position.y).toBe(0.2);
-    fox.dispose();
   });
 
   it("preserves species-specific tail details after moving them into presentation data", () => {
