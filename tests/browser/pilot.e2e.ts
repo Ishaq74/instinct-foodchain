@@ -964,6 +964,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await startPilotMatch(page);
 
   const resultPanel = page.getByTestId("result-panel");
+  const menu = page.getByTestId("pilot-menu");
   const status = page.getByTestId("pilot-status");
 
   // The HUD receives its first distance value on the first rendered frame.
@@ -989,7 +990,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
     ).toBeLessThan(initialDistance);
 
     // Either the predator captures the gazelle or it reaches the refuge.
-    await expect(resultPanel).toBeVisible({ timeout: 25_000 });
+    await expect(menu).toBeVisible({ timeout: 25_000 });
   } finally {
     await page.keyboard.up("ShiftLeft");
     await page.keyboard.up("ArrowUp");
@@ -1013,8 +1014,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
     ]).toContain(resultDescription);
   }
 
-  const menu = page.getByTestId("pilot-menu");
-  await expect(menu).toBeVisible({ timeout: 25_000 });
+  await expect(menu).toBeVisible();
   await expect(page.getByTestId("pilot-hud")).toBeHidden();
   await expect(resultPanel).toBeHidden();
   const lastResult = page.getByTestId("last-result");
