@@ -221,7 +221,7 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
         [0.28, 0.05, 0.17, 0.18], [0.44, 0.1, 0.11], [0.55, 0.11, 0.11],
         [0.66, 0.09, 0.05], [0.7, 0.08, 0.01],
       ],
-      (x, y, z) => shade(z < 0.4 && y < -0.2 ? birdBelly : isEagle && z > 0.35 ? "#c99b45" : birdCoat, x, y, z),
+      (x, y, z, normalY) => shade(normalY < -0.2 && z < 0.4 ? birdBelly : isEagle && z > 0.35 ? "#c99b45" : birdCoat, x, y, z),
     );
     addMesh(group, "animal-body", body, coat);
 
@@ -443,12 +443,12 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
     if (speciesId === "zebra") {
       const stripe = addSphere(group, "animal-stripe-1-0", dark,
         shape.bodyRadius * 0.9, shape.height, 0, 0.025, shape.bodyRadius * 0.75, 0.05);
-      stripe.visible = false;
+      stripe.visible = true;
     }
     if (speciesId === "cheetah" || speciesId === "lynx") {
       const spot = addSphere(group, "animal-spot-1-0", dark,
         shape.bodyRadius * 0.93, shape.height + 0.02, 0.12, 0.02, 0.045, 0.045);
-      spot.visible = false;
+      spot.visible = true;
     }
 
     if (speciesId === "deer") {
@@ -509,6 +509,11 @@ export function createAnimalModel(speciesId: AnimalSpeciesId): AnimalModel {
         ((speciesId === "rabbit" || speciesId === "hare" || speciesId === "jerboa") && speed > 1
           ? Math.abs(Math.sin(animationPhase)) * hopHeight
           : 0);
+      const head = group.userData.head;
+      if (head instanceof THREE.Group) {
+        head.rotation.y = Math.sin(animationTime * (1000 / 900) + group.position.x) *
+          (speed > 0.1 ? 0.12 : 0.3);
+      }
     },
     dispose() {
       for (const geometry of geometries) geometry.dispose();
