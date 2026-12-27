@@ -1,4 +1,4 @@
-export type PilotLanguage = "fr" | "en" | "es" | "ar";
+export type ApplicationLanguage = "fr" | "en" | "es" | "ar";
 
 const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   [
@@ -644,9 +644,9 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "مفترس يتحكم به الذكاء الاصطناعي"
   ],
   [
-    "Lancer le pilote",
-    "Start pilot",
-    "Iniciar piloto",
+    "Lancer une partiee",
+    "Start match",
+    "Iniciar matcho",
     "ابدأ التجربة"
   ],
   [
@@ -851,7 +851,7 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["Activées","Enabled","Activadas","مفعّلة"],
   ["Désactivées","Disabled","Desactivadas","معطّلة"],
   ["Échap pause","Escape: pause","Escape: pausa","Escape: إيقاف مؤقت"],
-  ["Instinct — Pilote navigateur","Instinct — Browser pilot","Instinct — Piloto de navegador","Instinct — تجربة المتصفح"],
+  ["Instinct — Matche navigateur","Instinct — Browser match","Instinct — Matcho de navegador","Instinct — تجربة المتصفح"],
   ["Choisissez un biome et ses espèces avant de lancer une partie.","Choose a biome and its species before starting a match.","Elige un bioma y sus especies antes de empezar una partida.","اختر منطقة حيوية وأنواعها قبل بدء المباراة."],
   ["Biome","Biome","Bioma","المنطقة الحيوية"],
   ["Savane","Savanna","Sabana","السافانا"],
@@ -922,7 +922,7 @@ const translationPattern = new RegExp(escapedKeys.join("|"),"g");
 const originalText = new WeakMap<Text,string>();
 const originalAttributes = new WeakMap<Element, Map<string,string>>();
 
-export function translateText(value: string, language: PilotLanguage): string {
+export function translateText(value: string, language: ApplicationLanguage): string {
   if (language === "fr") return value;
   return value.replace(translationPattern,(key)=>{
     const row=translationMap.get(key);
@@ -931,7 +931,7 @@ export function translateText(value: string, language: PilotLanguage): string {
   });
 }
 
-export function applyDocumentLanguage(root: HTMLElement, language: PilotLanguage): void {
+export function applyDocumentLanguage(root: HTMLElement, language: ApplicationLanguage): void {
   const documentElement=root.ownerDocument.documentElement;
   documentElement.lang=language;
   documentElement.dir=language==="ar"?"rtl":"ltr";
