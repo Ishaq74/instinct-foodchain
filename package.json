@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test:watch": "vitest --isolate=false",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test --grep \"loads the pilot menu and its WebGL canvas without browser errors|the player can choose the predator role and control the selected predator\"",
     "test:changed": "vitest run --isolate=false --changed",
     "test:related": "vitest related --run --isolate=false"
   },
