@@ -37,6 +37,12 @@ async function closeMenuOptions(page: Page): Promise<void> {
   await expect(panel).toBeHidden();
 }
 
+async function openPilot(page: Page): Promise<void> {
+  // Module scripts are ready at DOMContentLoaded; later assertions wait for
+  // the specific UI or WebGL state they need instead of blocking on "load".
+  await page.goto("/pilot.html", { waitUntil: "domcontentloaded" });
+}
+
 async function centerPilotSpawnRandomness(page: Page): Promise<void> {
   await page.evaluate(() => {
     const cryptoObject = window.crypto as unknown as {
@@ -79,7 +85,7 @@ async function startPilotMatch(page: Page): Promise<void> {
 }
 
 test("clash intro presents both selected animals with the prototype visual treatment and a centred VS", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
 
@@ -126,7 +132,7 @@ test("clash intro presents both selected animals with the prototype visual treat
 
 test("menu stacks cleanly on a narrow viewport without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   const layout = await page.getByTestId("pilot-menu").evaluate((element) => {
     const player = element.querySelector(".player-panel")!.getBoundingClientRect();
@@ -151,7 +157,7 @@ test("menu stacks cleanly on a narrow viewport without horizontal overflow", asy
 
 test("clash intro keeps the VS centred with long species names on a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome-choice-desert").click();
   await page.getByTestId("role-choice-predator").click();
   await page.getByTestId("player-animal-choice-golden-eagle").click();
@@ -172,7 +178,7 @@ test("clash intro keeps the VS centred with long species names on a narrow viewp
 });
 
 test("messages expire after three seconds of active play and remain visible while paused", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const message = page.getByTestId("pilot-message");
@@ -190,7 +196,7 @@ test("messages expire after three seconds of active play and remain visible whil
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   await expect(page).toHaveTitle(/Instinct/);
   await expect(page.getByTestId("pilot-menu")).toBeVisible();
@@ -216,7 +222,7 @@ test("loads the pilot menu and its WebGL canvas without browser errors", async (
 });
 
 test("menu compares both animals and lets the player switch sides", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-preview-active", "true");
 
   const menuComposition = await page.getByTestId("pilot-menu").evaluate((element) => {
@@ -292,7 +298,7 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
 
 test("menu previews the selected animals and refreshes them with biome and role changes", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("data-preview-active", "true");
@@ -331,7 +337,7 @@ test("menu previews the selected animals and refreshes them with biome and role 
 });
 
 test("prairie restores the fox for both roles and uses its historical eye height", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("prairie");
 
   await page.getByTestId("player-role").selectOption("prey");
@@ -356,7 +362,7 @@ test("prairie restores the fox for both roles and uses its historical eye height
 });
 
 test("selected role and species persist across reloads and biome changes", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   await page.getByTestId("player-role").selectOption("predator");
   await page.getByTestId("player-species").selectOption("cheetah");
@@ -368,7 +374,7 @@ test("selected role and species persist across reloads and biome changes", async
     aiSpecies: "gazelle",
   }));
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("player-role")).toHaveValue("predator");
   await expect(page.getByTestId("player-species")).toHaveValue("cheetah");
   await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
@@ -376,7 +382,7 @@ test("selected role and species persist across reloads and biome changes", async
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species")).toHaveValue("falcon");
   await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
   await expect(page.getByTestId("player-role")).toHaveValue("predator");
   await expect(page.getByTestId("player-species")).toHaveValue("falcon");
@@ -392,14 +398,14 @@ test("invalid saved species fall back to valid choices for the restored role and
     }));
   });
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await expect(page.getByTestId("player-role")).toHaveValue("predator");
   await expect(page.getByTestId("player-species")).toHaveValue("lioness");
   await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
 });
 
 test("the selected animal card follows species, biome, role and language changes", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   const card = page.getByTestId("selected-animal-card");
   await expect(card).toHaveAttribute("data-species", "gazelle");
@@ -436,7 +442,7 @@ test("the selected animal card follows species, biome, role and language changes
 });
 
 test("pause options reuse live settings, keep the match paused and return safely", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
   await page.keyboard.press("Escape");
   const pausePanel = page.getByTestId("pause-panel");
@@ -471,7 +477,7 @@ test("pause options reuse live settings, keep the match paused and return safely
 });
 
 test("developer diagnostics toggle with F2 and F3 and keep the last nine journal entries", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const overlay = page.getByTestId("developer-overlay");
@@ -501,12 +507,12 @@ test("developer diagnostics toggle with F2 and F3 and keep the last nine journal
 });
 
 test("developer mode can also be enabled from the shared settings and persists", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("on");
   await expect(page.getByTestId("developer-overlay")).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("instinct.client.developer-mode"))).toBe("true");
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("developer-overlay")).toBeVisible();
   await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("off");
@@ -514,7 +520,7 @@ test("developer mode can also be enabled from the shared settings and persists",
 });
 
 test("developer diagnostics report the live animal mesh and vertex budget", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("developer-mode").selectOption("on");
 
@@ -525,7 +531,7 @@ test("developer diagnostics report the live animal mesh and vertex budget", asyn
 });
 
 test("the danger vignette alerts prey when a predator is within 30 metres", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("forest");
   await page.getByTestId("player-role").selectOption("prey");
   await startPilotMatch(page);
@@ -538,7 +544,7 @@ test("the danger vignette alerts prey when a predator is within 30 metres", asyn
 });
 
 test("the danger vignette stays neutral when the player is the predator", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("forest");
   await page.getByTestId("player-role").selectOption("predator");
   await startPilotMatch(page);
@@ -549,7 +555,7 @@ test("the danger vignette stays neutral when the player is the predator", async 
 });
 
 test("the danger vignette stays neutral for prey when the predator is beyond 30 metres", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("savanna");
   await page.getByTestId("player-role").selectOption("prey");
   await startPilotMatch(page);
@@ -563,7 +569,7 @@ test("the danger vignette stays neutral for prey when the predator is beyond 30 
 });
 
 test("pilot language switches between French, English, Spanish and Arabic", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
 
   await page.getByTestId("language").selectOption("en");
@@ -572,7 +578,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.locator('label[for="player-species"]')).toHaveText("Your prey");
   await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("language")).toHaveValue("en");
   await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
   await openMenuOptions(page);
@@ -580,7 +586,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon", "Fox"]);
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
   await openMenuOptions(page);
@@ -605,7 +611,7 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
 });
 
 test("the HUD reports when the AI detects the player", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const status = page.getByTestId("pilot-status");
@@ -614,7 +620,7 @@ test("the HUD reports when the AI detects the player", async ({ page }) => {
 });
 
 test("the HUD points toward a nearby predator and reports immediate danger", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   // The forest scenario starts the predator 25 m from the prey, inside the
   // HUD's danger radius. The savanna's 45 m spawn is intentionally outside it.
@@ -633,7 +639,7 @@ test("the HUD points toward a nearby predator and reports immediate danger", asy
 });
 
 test("the HUD shows a directional scent cue after the player uses flair", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("player-role").selectOption("predator");
   await startPilotMatch(page);
   await page.keyboard.press("f");
@@ -648,7 +654,7 @@ test("the HUD shows a directional scent cue after the player uses flair", async 
 test("keyboard bindings can be changed, persisted and used in a match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("key-binding-forward").click();
   await page.keyboard.press("i");
@@ -658,7 +664,7 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
     return stored === null ? null : JSON.parse(stored).forward;
   })).toEqual({ code: "KeyI", label: "I" });
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await openMenuOptions(page);
   await expect(page.getByTestId("key-binding-forward")).toHaveText("I");
   await closeMenuOptions(page);
@@ -688,7 +694,7 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
 test("preference reset restores the prototype defaults without changing unrelated options", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("language").selectOption("es");
   await page.getByTestId("ambience").selectOption("night");
@@ -749,7 +755,7 @@ test("render quality imports the prototype's saved quality mode", async ({ page 
   await page.addInitScript(() => {
     localStorage.setItem("instinct", JSON.stringify({ q: "high" }));
   });
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   await expect(page.getByTestId("render-quality-mode")).toHaveValue("high");
   await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "high");
@@ -759,7 +765,7 @@ test("render quality imports the prototype's saved quality mode", async ({ page 
 });
 
 test("render quality can be set manually and persists after reload", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
 
   const quality = page.getByTestId("render-quality-mode");
@@ -774,7 +780,7 @@ test("render quality can be set manually and persists after reload", async ({ pa
     localStorage.getItem("instinct.client.graphics.quality"),
   )).toBe("low");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await openMenuOptions(page);
   await expect(quality).toHaveValue("low");
   await expect(page.getByTestId("render-quality")).toHaveAttribute("data-render-mode", "low");
@@ -787,7 +793,7 @@ test("render quality can be set manually and persists after reload", async ({ pa
 test("audio volume changes immediately and persists after reload", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   const volume = page.getByTestId("audio-volume");
   await volume.evaluate((element: HTMLInputElement) => {
     element.value = "42";
@@ -798,14 +804,14 @@ test("audio volume changes immediately and persists after reload", async ({ page
     localStorage.getItem("instinct.client.audio.volume"),
   )).toBe("0.42");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("audio-volume")).toHaveValue("42");
   await expect(page.locator("#audio-volume-value")).toHaveText("42 %");
   expect(browserErrors).toEqual([]);
 });
 
 test("audio volume retains the prototype's 150 percent upper range", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("audio-volume").evaluate((element: HTMLInputElement) => {
     element.value = "150";
     element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -815,7 +821,7 @@ test("audio volume retains the prototype's 150 percent upper range", async ({ pa
     localStorage.getItem("instinct.client.audio.volume"),
   )).toBe("1.5");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("audio-volume")).toHaveValue("150");
   await expect(page.locator("#audio-volume-value")).toHaveText("150 %");
 });
@@ -823,7 +829,7 @@ test("audio volume retains the prototype's 150 percent upper range", async ({ pa
 test("camera sensitivity and AI difficulty persist after reload", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("camera-sensitivity").evaluate((element: HTMLInputElement) => {
     element.value = "1.5";
@@ -836,7 +842,7 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
     difficulty: localStorage.getItem("instinct.client.ai.difficulty"),
   }))).toEqual({ sensitivity: "1.5", difficulty: "hard" });
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await openMenuOptions(page);
   await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1.5");
   await expect(page.getByTestId("difficulty")).toHaveValue("hard");
@@ -845,7 +851,7 @@ test("camera sensitivity and AI difficulty persist after reload", async ({ page 
 });
 
 test("graphics settings persist and restore after reload", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await openMenuOptions(page);
   await page.getByTestId("ambience").selectOption("night");
   await page.getByTestId("exposure").evaluate((element: HTMLInputElement) => {
@@ -858,7 +864,7 @@ test("graphics settings persist and restore after reload", async ({ page }) => {
     exposure: localStorage.getItem("instinct.client.graphics.exposure"),
     shadows: localStorage.getItem("instinct.client.graphics.shadows"),
   }))).toEqual({ ambience: "night", exposure: "1.5", shadows: "off" });
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await openMenuOptions(page);
   await expect(page.getByTestId("ambience")).toHaveValue("night");
   await expect(page.getByTestId("exposure")).toHaveValue("1.5");
@@ -873,7 +879,7 @@ test("legacy prototype preferences are imported into the pilot settings", async 
     }));
   });
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await expect(page.getByTestId("audio-volume")).toHaveValue("60");
   await expect(page.getByTestId("camera-sensitivity")).toHaveValue("1.75");
   await expect(page.getByTestId("difficulty")).toHaveValue("hard");
@@ -895,7 +901,7 @@ test("legacy prototype preferences are imported into the pilot settings", async 
 test("the prairie biome selects its species, builds its scene and persists", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
   await expect(page.getByTestId("ai-species")).toHaveValue("falcon");
@@ -904,7 +910,7 @@ test("the prairie biome selects its species, builds its scene and persists", asy
   await expect(page.getByTestId("ambience")).toBeDisabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-biome", "prairie");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
   await expect(page.getByTestId("player-species")).toHaveValue("rabbit");
   await expect(page.getByTestId("ai-species")).toHaveValue("falcon");
@@ -926,7 +932,7 @@ test("the prairie biome selects its species, builds its scene and persists", asy
 test("the forest biome selects valid species, builds its scene and persists", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("forest");
   await expect(page.getByTestId("player-species")).toHaveValue("deer");
   await expect(page.getByTestId("ai-species")).toHaveValue("wolf");
@@ -935,7 +941,7 @@ test("the forest biome selects valid species, builds its scene and persists", as
   await expect(page.getByTestId("ambience")).toBeDisabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-biome", "forest");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("biome")).toHaveValue("forest");
   await expect(page.getByTestId("player-species")).toHaveValue("deer");
   await expect(page.getByTestId("ai-species")).toHaveValue("wolf");
@@ -953,7 +959,7 @@ test("the forest biome selects valid species, builds its scene and persists", as
 test("the desert biome selects valid species, builds its scene and persists", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("biome").selectOption("desert");
   await expect(page.getByTestId("player-species")).toHaveValue("jerboa");
   await expect(page.getByTestId("ai-species")).toHaveValue("fennec");
@@ -962,7 +968,7 @@ test("the desert biome selects valid species, builds its scene and persists", as
   await expect(page.getByTestId("ambience")).toBeDisabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-biome", "desert");
 
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("biome")).toHaveValue("desert");
   await expect(page.getByTestId("player-species")).toHaveValue("jerboa");
   await expect(page.getByTestId("ai-species")).toHaveValue("fennec");
@@ -978,7 +984,7 @@ test("the desert biome selects valid species, builds its scene and persists", as
 
 test("all four biomes render their own ambient atmosphere and vegetation shaders", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
-  await page.goto("/pilot.html");
+  await openPilot(page);
   const canvas = page.locator("canvas");
 
   await expect(canvas).toHaveAttribute("data-biome", "savanna");
@@ -998,7 +1004,7 @@ test("all four biomes render their own ambient atmosphere and vegetation shaders
 });
 
 test("the player can choose the predator role and control the selected predator", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("player-role").selectOption("predator");
   await expect(page.getByTestId("player-species")).toHaveValue("lioness");
   await expect(page.getByTestId("ai-species")).toHaveValue("gazelle");
@@ -1011,7 +1017,7 @@ test("the player can choose the predator role and control the selected predator"
 test("the selected savanna species are used by the active match", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await page.getByTestId("player-species").selectOption("zebra");
   await page.getByTestId("ai-species").selectOption("cheetah");
   await startPilotMatch(page);
@@ -1024,7 +1030,7 @@ test("the selected savanna species are used by the active match", async ({ page 
 test("the pause button suspends the pilot UI and resume restores it", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   // Zebra's higher endurance gives this UI-focused test a wider pause window.
   await page.getByTestId("player-species").selectOption("zebra");
   await startPilotMatch(page);
@@ -1051,7 +1057,7 @@ test("the pause button suspends the pilot UI and resume restores it", async ({ p
 test("Escape pauses and resumes the active pilot", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   await page.keyboard.press("Escape");
@@ -1067,7 +1073,7 @@ test("Escape pauses and resumes the active pilot", async ({ page }) => {
 test("keyboard movement brings the gazelle closer to the refuge", async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const status = page.getByTestId("pilot-status");
@@ -1110,7 +1116,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
   const browserErrors = collectBrowserErrors(page);
 
   try {
-    await page.goto("/pilot.html");
+    await openPilot(page);
     await openMenuOptions(page);
     await page.getByTestId("difficulty").selectOption("easy");
     await closeMenuOptions(page);
@@ -1163,7 +1169,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
 });
 
 test("camera widens, bobs and shakes while sprinting, then settles when slowing down", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
 
   // Keep the AI from ending the test by selecting a player-controlled predator.
   // The prey AI cannot capture the player, so this test isolates camera behavior.
@@ -1218,37 +1224,37 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
 });
 
 test("camera starts at the historical pitch for ground and flying animals", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
+  await page.getByTestId("biome").selectOption("prairie");
+  await page.getByTestId("player-role").selectOption("prey");
+  await page.getByTestId("player-species").selectOption("rabbit");
+  await page.getByTestId("ai-species").selectOption("falcon");
   await startPilotMatch(page);
 
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("data-camera-pitch", "0.0000");
+  await expect(canvas).toHaveAttribute("data-player-altitude", "0.00");
+  await expect(canvas).toHaveAttribute("data-ai-altitude", "14.00");
   await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
   await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
 
-  await page.reload();
-  await page.getByTestId("biome").selectOption("prairie");
+  // Switching sides carries the flying falcon into the player slot and the
+  // ground rabbit into the AI slot, so both altitude assignments are covered
+  // with one additional match rather than starting a third match.
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByTestId("player-role").selectOption("predator");
   await expect(page.getByTestId("player-species")).toHaveValue("falcon");
+  await expect(page.getByTestId("ai-species")).toHaveValue("rabbit");
   await startPilotMatch(page);
   await expect(canvas).toHaveAttribute("data-camera-pitch", "-0.4500");
   await expect(canvas).toHaveAttribute("data-player-altitude", "14.00");
   await expect(canvas).toHaveAttribute("data-ai-altitude", "0.00");
   await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
   await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
-
-  await page.reload();
-  await page.getByTestId("biome").selectOption("prairie");
-  await page.getByTestId("ai-species").selectOption("falcon");
-  await startPilotMatch(page);
-  await expect(canvas).toHaveAttribute("data-player-altitude", "0.00");
-  await expect(canvas).toHaveAttribute("data-ai-altitude", "14.00");
-  await expect(canvas).toHaveAttribute("data-player-angle", "0.0000");
-  await expect(canvas).toHaveAttribute("data-ai-angle", "0.0000");
 });
 
 test("V toggles first-person and third-person camera views", async ({ page }) => {
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const canvas = page.locator("canvas");
@@ -1268,7 +1274,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   test.setTimeout(45_000);
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto("/pilot.html");
+  await openPilot(page);
   await startPilotMatch(page);
 
   const resultPanel = page.getByTestId("result-panel");
