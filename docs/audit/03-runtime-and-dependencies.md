@@ -1,4 +1,4 @@
-> **Portée historique :** le corps de cet audit décrit le prototype monolithique au moment de sa rédaction. Il ne décrit pas le runtime actuel du pilote. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [la carte du pilote](05-client-pilot-map.md). Les mécanismes de pas fixe, de hasard injectable et de cycle de vie explicite sont désormais implémentés dans le pilote.
+> **Portée historique :** le corps de cet audit décrit le prototype monolithique au moment de sa rédaction. Il ne décrit pas le runtime actuel du applicatione. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [la carte du applicatione](05-client-application-map.md). Les mécanismes de pas fixe, de hasard injectable et de cycle de vie explicite sont désormais implémentés dans le applicatione.
 
 > Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
 
@@ -76,7 +76,7 @@ Conséquences :
 - rendu continue quand G.over est vrai tant que G existe ;
 - over sert à arrêter la simulation, à la pause ou à la fin selon le chemin.
 
-**Proposition :** simulation à pas fixe pilotée par Application, rendu indépendant. Le stack propose 60 ticks/seconde. Ce choix doit être validé par tests et profilage, pas imposé sans mesure.
+**Proposition :** simulation à pas fixe applicationée par Application, rendu indépendant. Le stack propose 60 ticks/seconde. Ce choix doit être validé par tests et profilage, pas imposé sans mesure.
 
 ## 4. Pause, reprise et fin
 
@@ -123,7 +123,7 @@ cfg regroupe plusieurs domaines :
 | dev | Affichage développeur | Client |
 | bind, lab | Raccourcis et libellés | Client input |
 
-Le prototype historique enregistrait toute sa configuration dans localStorage sous la clé `instinct`. Le pilote migre progressivement les préférences vers des clés Client dédiées : audio, sensibilité et difficulté.
+Le prototype historique enregistrait toute sa configuration dans localStorage sous la clé `instinct`. Le applicatione migre progressivement les préférences vers des clés Client dédiées : audio, sensibilité et difficulté.
 
 Chargement rapporté :
 - parse JSON avec gestion d'erreur ;
@@ -132,7 +132,7 @@ Chargement rapporté :
 
 Risques : valeur syntaxiquement valide mais invalide pour le domaine, ancien format, type inattendu, valeurs hors limites, paramètres inconnus, reset qui ne restaure pas nécessairement toutes les options.
 
-**Implémentation actuelle :** volume et sensibilité sont bornés à leur plage valide ; difficulté est ramenée à `easy`, `normal` ou `hard`. La difficulté est transmise à `createPilotMatch()` et ne modifie que les vitesses normales et de sprint de l'IA, conformément au wrapper historique. Les réglages graphiques, l'ambiance, les raccourcis et la langue restent à migrer. Aucune bibliothèque supplémentaire n'est nécessaire.
+**Implémentation actuelle :** volume et sensibilité sont bornés à leur plage valide ; difficulté est ramenée à `easy`, `normal` ou `hard`. La difficulté est transmise à `createMatch()` et ne modifie que les vitesses normales et de sprint de l'IA, conformément au wrapper historique. Les réglages graphiques, l'ambiance, les raccourcis et la langue restent à migrer. Aucune bibliothèque supplémentaire n'est nécessaire.
 
 ## 6. Hasard et reproductibilité
 
@@ -247,9 +247,9 @@ Les appels directs vers son, message et mesh sont des effets de bord à supprime
 
 ## 12. Optimisation du cycle menu / partie — première étape implémentée
 
-Le pilote réutilise maintenant les deux modèles animaux entre les phases menu et partie :
+Le applicatione réutilise maintenant les deux modèles animaux entre les phases menu et partie :
 
-- au démarrage, `createPilotMatch()` valide et construit l'état Core avant la reconstruction du décor ;
+- au démarrage, `createMatch()` valide et construit l'état Core avant la reconstruction du décor ;
 - les modèles de prévisualisation sont détachés de l'ancienne scène, conservés, puis ajoutés à la scène de partie ;
 - au retour au menu, les modèles de partie sont conservés et rattachés à la nouvelle scène ;
 - si une espèce change, `updateMenuPreview()` détruit uniquement le modèle devenu obsolète et construit celui de la nouvelle espèce ;
