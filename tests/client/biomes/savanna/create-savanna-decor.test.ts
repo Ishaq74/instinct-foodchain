@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 
 describe("createSavannaDecor", () => {
   it("creates the historical savanna grass, tree and rock batches", () => {
