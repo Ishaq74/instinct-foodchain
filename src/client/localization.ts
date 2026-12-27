@@ -908,6 +908,8 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
   ["contre","against","contra","ضد"],
   ["Proie","Prey","Presa","فريسة"],
   ["Choisir votre camp","Choose your side","Elige tu bando","اختر طرفك"],
+  ["Votre sélection","Your selection","Tu selección","اختيارك"],
+  ["Votre adversaire contrôlé par l'IA","Your AI-controlled opponent","Tu rival controlado por IA","خصمك الذي يتحكم به الذكاء الاصطناعي"],
 
   ["ZQSD bouger · Souris regarder · Maj sprint · Espace attaquer / esquiver · F flair · E cri · V vue","WASD move · Mouse look · Shift sprint · Space attack / dodge · F scent · E call · V view","WASD mover · Ratón mirar · Mayús correr · Espacio atacar / esquivar · F olfato · E grito · V vista","WASD للحركة · الفأرة للنظر · Shift للركض · المسافة للهجوم أو المراوغة · F للشم · E للصيحة · V للمنظور"],
 
