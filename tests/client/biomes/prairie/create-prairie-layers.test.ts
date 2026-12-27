@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
 import { createPrairieGrass } from "@/client/biomes/prairie/create-prairie-grass";
 import { createPrairieRocks } from "@/client/biomes/prairie/create-prairie-rocks";
 import { createPrairieHedgerows } from "@/client/biomes/prairie/create-prairie-hedgerows";
@@ -11,7 +11,7 @@ import { createPrairieLandmarks } from "@/client/biomes/prairie/create-prairie-l
 describe("prairie presentation layers", () => {
   it("creates the configured grass, rocks, hedgerows, flowers and landmarks", () => {
     const random = () => 0.5;
-    const grass = createPrairieGrass(prairiePresentation, random, { value: 0 }, prairiePilotScenario.concealmentZones);
+    const grass = createPrairieGrass(prairiePresentation, random, { value: 0 }, prairieScenario.concealmentZones);
     const rocks = createPrairieRocks(prairiePresentation, random);
     const hedges = createPrairieHedgerows(prairiePresentation, random);
     const flowers = createPrairieFlowers(prairiePresentation, random);
