@@ -281,25 +281,8 @@ test("menu compares both animals and lets the player switch sides", async ({ pag
   await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "zebra");
   await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "cheetah");
 
-  await page.getByTestId("biome-choice-forest").click();
-  await expect(page.getByTestId("biome")).toHaveValue("forest");
-  await expect(page.getByTestId("selected-animal-card")).toHaveAttribute("data-species", "deer");
-  await expect(page.getByTestId("ai-animal-card")).toHaveAttribute("data-species", "wolf");
-
-  for (const biome of ["desert", "prairie", "savanna"]) {
-    await page.getByTestId(`biome-choice-${biome}`).click();
-    await expect(page.getByTestId("biome")).toHaveValue(biome);
-    await expect(page.getByTestId(`biome-choice-${biome}`)).toHaveAttribute("aria-pressed", "true");
-  }
-
-  await page.getByTestId("menu-options-button").click();
-  await expect(page.getByTestId("menu-options-panel")).toBeVisible();
-  await expect(page.getByTestId("settings-controls")).toBeVisible();
-  await page.getByTestId("language").selectOption("en");
-  await expect(page.getByTestId("role-choice-prey")).toHaveText("🐾 Prey");
-  await expect(page.getByTestId("switch-camp-button")).toHaveText("⇄ Switch sides");
-  await page.getByTestId("menu-options-done").click();
-  await expect(page.getByTestId("menu-options-panel")).toBeHidden();
+  // Biome reconstruction and language switching have dedicated tests. Keep
+  // this test focused on comparing the selected animals and switching sides.
 });
 
 test("menu previews the selected animals and refreshes them with biome and role changes", async ({ page }) => {
@@ -1225,10 +1208,12 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
     async () => Number(await canvas.getAttribute("data-camera-bob")),
     { timeout: 5_000 },
   ).toBe(0);
+  // The diagnostic is serialized to four decimals, so 0.0100 is the
+  // observable boundary value for a settled shake.
   await expect.poll(
     async () => Number(await canvas.getAttribute("data-camera-shake-intensity")),
     { timeout: 5_000 },
-  ).toBeLessThan(0.01);
+  ).toBeLessThanOrEqual(0.01);
 });
 
 test("camera starts at the historical pitch for ground and flying animals", async ({ page }) => {
