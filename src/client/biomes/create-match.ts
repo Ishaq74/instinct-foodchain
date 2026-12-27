@@ -46,7 +46,7 @@ export function createMatch(
   };
 
   if (playerDefinition.role === aiDefinition.role) {
-    throw new Error("The match match requires one predator and one prey.");
+    throw new Error("A match requires one predator and one prey.");
   }
   if (playerDefinition.biome !== scenario.biome || aiDefinition.biome !== scenario.biome) {
     throw new Error(`The selected species must belong to the "${scenario.biome}" match scenario.`);
