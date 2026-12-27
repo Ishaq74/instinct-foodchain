@@ -23,6 +23,7 @@ import {
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
+import { readLegacyPreferences } from "@/client/read-legacy-preferences";
 import { combineMatchInputSnapshots } from "@/client/combine-match-input-snapshots";
 import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
@@ -180,6 +181,7 @@ const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
 type MatchBiome = "savanna" | "prairie" | "forest" | "desert";
 const MATCH_SELECTION_STORAGE_KEY = "instinct.client.selection";
+const legacyPreferences = readLegacyPreferences(() => localStorage.getItem("instinct"));
 
 function readStoredDeveloperMode(): boolean {
   try {
@@ -461,21 +463,13 @@ function applyDifficulty(value: string): void {
 }
 
 function readLegacyNumber(key: "vol" | "sens" | "diff" | "expo" | "shadow", fallback: number): number {
-  try {
-    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
-    const value = legacy[key];
-    return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
+  const value = legacyPreferences[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function readLegacyAmbience(): SavannaAmbience {
-  try {
-    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
-    const value = legacy.amb;
-    return value === "dusk" || value === "night" ? value : "day";
-  } catch { return "day"; }
+  const value = legacyPreferences.amb;
+  return value === "dusk" || value === "night" ? value : "day";
 }
 
 function readStoredAmbience(): SavannaAmbience {
@@ -522,8 +516,7 @@ function readStoredRenderQuality(): RenderQualityMode {
     const stored = localStorage.getItem(RENDER_QUALITY_STORAGE_KEY);
     if (stored === "auto" || stored === "low" || stored === "high") return stored;
 
-    const legacy = JSON.parse(localStorage.getItem("instinct") ?? "{}") as Record<string, unknown>;
-    const legacyQuality = legacy.q;
+    const legacyQuality = legacyPreferences.q;
     if (legacyQuality === "auto" || legacyQuality === "low" || legacyQuality === "high") {
       return legacyQuality;
     }
@@ -652,17 +645,6 @@ let clashIntro: ClashIntro | null = null;
 let clashImpactPlayed = false;
 let pendingMatch: ReturnType<typeof createMatch> | null = null;
 
-function readLegacyPreferences(): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem("instinct") ?? "{}");
-    return value !== null && typeof value === "object"
-      ? value as Record<string, unknown>
-      : {};
-  } catch {
-    return {};
-  }
-}
-
 function readStoredLanguage(): ApplicationLanguage {
   try {
     const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
@@ -670,7 +652,7 @@ function readStoredLanguage(): ApplicationLanguage {
   } catch {
     return "fr";
   }
-  const legacyLanguage = readLegacyPreferences().lang;
+  const legacyLanguage = legacyPreferences.lang;
   return legacyLanguage === "en" || legacyLanguage === "es" || legacyLanguage === "ar"
     ? legacyLanguage
     : "fr";
@@ -683,7 +665,7 @@ function readStoredKeyboardBindings(): KeyboardBindings {
   } catch {
     // Fall through to the prototype preference object.
   }
-  return readLegacyKeyboardBindings(readLegacyPreferences());
+  return readLegacyKeyboardBindings(legacyPreferences);
 }
 
 let keyboardBindings = readStoredKeyboardBindings();
