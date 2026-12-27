@@ -192,7 +192,7 @@ const DEVELOPER_MODE_STORAGE_KEY = "instinct.client.developer-mode";
 const LANGUAGE_STORAGE_KEY = "instinct.client.language";
 const BIOME_STORAGE_KEY = "instinct.client.biome";
 type MatchBiome = "savanna" | "prairie" | "forest" | "desert";
-const PILOT_SELECTION_STORAGE_KEY = "instinct.client.selection";
+const MATCH_SELECTION_STORAGE_KEY = "instinct.client.selection";
 
 function readStoredDeveloperMode(): boolean {
   try {
@@ -258,7 +258,7 @@ interface StoredMatchSelection {
 
 function readStoredMatchSelection(): StoredMatchSelection {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(PILOT_SELECTION_STORAGE_KEY) ?? "null");
+    const raw: unknown = JSON.parse(localStorage.getItem(MATCH_SELECTION_STORAGE_KEY) ?? "null");
     if (raw === null || typeof raw !== "object") return { playerRole: "prey" };
     const value = raw as Record<string, unknown>;
     const isSpecies = (candidate: unknown): candidate is AnimalSpeciesId =>
@@ -282,7 +282,7 @@ let menuOptionsOpen = false;
 
 function saveMatchSelection(): void {
   try {
-    localStorage.setItem(PILOT_SELECTION_STORAGE_KEY, JSON.stringify({
+    localStorage.setItem(MATCH_SELECTION_STORAGE_KEY, JSON.stringify({
       playerRole,
       playerSpecies: playerSpeciesSelect.value,
       aiSpecies: aiSpeciesSelect.value,
