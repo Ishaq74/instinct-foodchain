@@ -19,8 +19,14 @@ export interface BiomeScene {
   readonly scenario: MatchScenario;
   readonly atmosphere: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   readonly atmosphereConfig: BiomeAtmosphereConfig;
-  readonly atmosphereParticleCount: number;
 }
+
+const DEFAULT_SCENARIOS = {
+  savanna: savannaScenario,
+  prairie: prairieScenario,
+  forest: forestScenario,
+  desert: desertScenario,
+} satisfies Record<MatchScenario["biome"], MatchScenario>;
 
 /**
  * Builds the environment, gameplay scenario and ambient particles as one unit.
@@ -32,13 +38,7 @@ export function createBiomeScene(
   windTime: { readonly value: number },
   scenarioOverride?: MatchScenario,
 ): BiomeScene {
-  const defaultScenarios = {
-    savanna: savannaScenario,
-    prairie: prairieScenario,
-    forest: forestScenario,
-    desert: desertScenario,
-  } satisfies Record<MatchScenario["biome"], MatchScenario>;
-  const scenario = scenarioOverride ?? defaultScenarios[biome];
+  const scenario = scenarioOverride ?? DEFAULT_SCENARIOS[biome];
 
   let scene: THREE.Scene;
   let atmosphereConfig: BiomeAtmosphereConfig;
@@ -75,6 +75,10 @@ export function createBiomeScene(
       );
       atmosphereConfig = desertPresentation.atmosphere;
       break;
+    default: {
+      const exhaustiveBiome: never = biome;
+      throw new Error(`Unsupported biome: ${exhaustiveBiome}`);
+    }
   }
 
   const atmosphere = createBiomeAtmosphere(biome, atmosphereConfig);
@@ -85,6 +89,5 @@ export function createBiomeScene(
     scenario,
     atmosphere,
     atmosphereConfig,
-    atmosphereParticleCount: atmosphereConfig.count,
   };
 }
