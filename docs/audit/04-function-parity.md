@@ -1,5 +1,8 @@
 > **Portée et statut (27 décembre 2026) :** ce document est une matrice de comparaison prototype / pilote. Les constats « absent » ou « à migrer » décrivent l'état au moment de leur rédaction et ne doivent pas être lus comme l'état actuel sans revalidation. Le pilote dispose maintenant de quatre biomes, de quatorze modèles d'espèces, du cycle Application, des contrôles, de l'interface et des effets décrits dans [l'état courant](../project-status.md). Les validations visuelles comparatives restent à faire ; ne pas assimiler présence du code et parité visuelle confirmée.
 
+> Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
+
+
 # Audit 04 — Parité fonctionnelle prototype / application migrée
 
 ## 0. Périmètre et niveau de preuve
@@ -7,8 +10,8 @@
 - Dépôt : `ishaq74/instinct-foodchain`
 - Branche examinée : `main`
 - Commit de référence du code : `f33676299e38e8c7c430b86058663d0ce04ab8fc`
-- Prototype : `index.html`, blob SHA `08bebf2faf2556c2c24867fced77dbd74273d8ff`
-- Nouveau point d'entrée : `pilot.html` → `src/client/pilot.ts`
+- Prototype : `prototype.html`, blob SHA `08bebf2faf2556c2c24867fced77dbd74273d8ff`
+- Nouveau point d'entrée : `prototype.html` → `src/client/pilot.ts`
 - Nature : audit statique des sources et tests présents à ce commit. Avant le lot « renard / hauteur des yeux / discrétion », le développeur avait rapporté TypeScript, tests unitaires, E2E et build verts sur `ae32fb7fcd2313fe78177ede23897bea32c00c00`. Les commits `b8f459b` à `211f76c` ajoutent le lot décrit en section 0.2 ; **ce lot n'a pas encore été exécuté localement**. Ne pas confondre la validation du parent avec la validation de ce nouveau code.
 
 Ce document distingue :
@@ -21,21 +24,21 @@ Ce document complète les audits 01 à 03. Il ne remplace pas leurs descriptions
 
 ## 0.1 État de référence vérifié dans les sources au commit `1d6b9ba648d5cd5f4c9ae88e2a8a8e6169cb7e1c`
 
-Cette section fait foi lorsqu'une ancienne phrase de ce document ou d'un autre document du dépôt contredit l'état décrit ici. Les constats ci-dessous proviennent d'une lecture directe de `index.html`, `pilot.html`, `src/client/pilot.ts`, des données Core, des modèles et de `vite.config.mts`. Ils ne sont pas déduits du README ni des anciens audits.
+Cette section fait foi lorsqu'une ancienne phrase de ce document ou d'un autre document du dépôt contredit l'état décrit ici. Les constats ci-dessous proviennent d'une lecture directe de `prototype.html`, `prototype.html`, `src/client/pilot.ts`, des données Core, des modèles et de `vite.config.mts`. Ils ne sont pas déduits du README ni des anciens audits.
 
-| Sujet historique vérifié dans `index.html` | État du pilote au commit audité | Preuve / travail restant | Statut |
+| Sujet historique vérifié dans `prototype.html` | État du pilote au commit audité | Preuve / travail restant | Statut |
 |---|---|---|---|
 | Roster de prairie : le prototype propose le renard comme prédateur jouable. | L’exclusion du renard a été retirée ; le catalogue Core, le modèle Client et les listes de sélection le rendent disponibles en joueur comme en IA. | E2E vérifié localement pour les deux rôles et le démarrage d’un match avec le renard joueur. | **Implémenté — tests verts localement** |
 | Hauteur de caméra propre à l'espèce : le prototype stocke `eye` dans chaque définition et l'utilise comme hauteur des yeux. | `src/client/animals/animal-presentation.ts` définit `eyeHeight` pour les 14 espèces ; `renderMatch()` l'utilise pour la caméra subjective et la cible de troisième personne. | Valeurs historiques conservées pour les sept espèces du prototype ; les espèces ajoutées reçoivent des valeurs de présentation Client adaptées à leurs modèles. L'E2E du renard à 0,8 m est vert localement. | **Implémenté — tests verts localement** |
 | Caractéristique « Discrétion » : le prototype calcule `2.6 / s.eye` et l'affiche avec vitesse, endurance et perception. | La fiche affiche désormais la quatrième note via `getAnimalStealthRating()`, alimentée par la même donnée `eyeHeight` que la caméra. La formule historique, l'arrondi et le bornage 1–5 sont conservés. | Test unitaire sur les 14 espèces et E2E du renard (3/5) verts localement. | **Implémenté — tests verts localement** |
 | Aperçu 3D du menu (scène uniquement) : le prototype place deux modèles dans le décor du biome, avec caméra orbitale et battement d'ailes. | Le pilote reprend les positions, rotations, hauteur de vol, caméra orbitale et amplitude d'ailes historiques. | Les E2E vérifient ces paramètres de scène. Cela ne valide ni la composition graphique ni les contrôles du menu. | **Scène d'aperçu migrée — comparaison visuelle restante** |
-| Interface du menu principal : écran plein format, titre, choix des quatre biomes, deux camps, sélections animales, fiche de caractéristiques, bouton de lancement et rappel des commandes. | `pilot.html` reprend cette composition en deux panneaux Joueur / IA, avec icônes distinctives, boutons d’espèces, comparaison des statistiques des deux animaux (vitesse, endurance, perception, discrétion), changement de camp, résumé du duel et panneau Options séparé. Les contrôles natifs de sélection restent la source d’état existante pour conserver persistance, compatibilité et démarrage. | Les tests E2E couvrent la sélection des deux animaux, les quatre statistiques IA, le changement de camp, le changement de biome, les options et les sélections persistées. La validation visuelle réelle et le confort sur appareils représentatifs restent à confirmer localement. | **Migré — validation locale requise** |
+| Interface du menu principal : écran plein format, titre, choix des quatre biomes, deux camps, sélections animales, fiche de caractéristiques, bouton de lancement et rappel des commandes. | `prototype.html` reprend cette composition en deux panneaux Joueur / IA, avec icônes distinctives, boutons d’espèces, comparaison des statistiques des deux animaux (vitesse, endurance, perception, discrétion), changement de camp, résumé du duel et panneau Options séparé. Les contrôles natifs de sélection restent la source d’état existante pour conserver persistance, compatibilité et démarrage. | Les tests E2E couvrent la sélection des deux animaux, les quatre statistiques IA, le changement de camp, le changement de biome, les options et les sélections persistées. La validation visuelle réelle et le confort sur appareils représentatifs restent à confirmer localement. | **Migré — validation locale requise** |
 | Options pendant une partie : le bouton Options du prototype ouvre le panneau complet et met le match en pause. Il contient langue, volume, exposition, ambiance, ombres, qualité, sensibilité, difficulté, mode développeur et remappage clavier. | Le pilote déplace le conteneur DOM unique des réglages vers la vue Options de la pause ; les gestionnaires et clés de persistance restent partagés. | Le mode développeur est maintenant intégré au même conteneur et peut être activé depuis les options de pause. Le test E2E couvre la suspension, les réglages, le remappage, le retour à la pause et la reprise. | **Migré — options et mode développeur** |
 | Mode développeur : le prototype permet de l'activer par F2/F3 ou dans les options et expose FPS, temps d'image, pire frame, draw calls, triangles, géométries, textures, shaders, résolution, mémoire JS si disponible, distance, état IA/endurance et logs. | Le pilote expose les métriques Three.js et navigateur disponibles, l'état IA via `knownTarget`, la distance/endurance, et un journal borné à neuf entrées. F2/F3 et le réglage partagé activent le panneau ; le mode est persisté. La mémoire JS reste facultative. | Vérifier les mesures en navigateur et les cas d'erreur ; les données non standard ne sont pas requises. | **Implémenté — tests ajoutés** |
 | Journal : le prototype conserve les neuf derniers messages et erreurs, et alimente ce journal lors des messages, combats et fins de match. | `recordJournalEntry()` conserve les neuf dernières entrées, avec messages visibles, erreurs `error`/`unhandledrejection`, création de décor, début et fin de match. | Test E2E de la borne, des erreurs et du début de combat. | **Implémenté — tests ajoutés** |
 | Vignette de danger : le prototype module l'ombre intérieure de `#vig` selon la distance et le rôle du joueur. | `#danger-vignette` reprend le rayon rouge de 30 m réservé aux proies et le calcul historique du flou ; hors danger, l'ombre est noire et neutre. Le calcul reste entièrement côté Client. | E2E sur la proie en forêt et le prédateur à la même distance ; la savane au-delà de 30 m reste le contrôle du seuil neutre. | **Implémenté — tests ajoutés** |
 | Modèles et animations : le prototype utilise `loft()` pour construire des silhouettes organiques interpolées, des couleurs de sommets et des motifs propres aux espèces ; les oiseaux ont des ailes en forme de plumes, les quadrupèdes des membres articulés et des détails faciaux. | Les 14 espèces disposent de constructeurs dédiés ; le contexte partagé gère matériaux et géométries, les builders oiseaux/quadrupèdes construisent leur anatomie, et l'orchestrateur fusionne le statique tout en préservant les pivots de tête et de locomotion. Les modèles comptent 6 meshes par quadrupède et 4 par oiseau. | Tests unitaires sur les 14 espèces, détails distinctifs, couleurs de sommets, pivots, animations, bornes géométriques et budget inférieur à 20 000 sommets par modèle. Le mode développeur expose désormais meshes/sommets animaux en plus des appels de rendu, triangles, FPS et mémoire JS si disponible. La comparaison visuelle navigateur avec le prototype reste à réaliser. | **Optimisation structurelle intégrée — validation visuelle et mesure terrain restantes** |
-| Point d'entrée de production : `index.html` est toujours le prototype historique ; `pilot.html` charge `src/client/pilot.ts`. Vite construit actuellement les deux entrées (`main: index.html`, `pilot: pilot.html`). | Le nouveau Client n'est donc pas encore l'application servie par `index.html`. | Après fermeture et validation des écarts fonctionnels/visuels, préserver le prototype sous `prototype.html`, faire du Client le nouvel `index.html`, retirer `pilot.html` seulement s'il est devenu redondant et adapter Vite/E2E dans un lot dédié. | **Non basculé — volontaire** |
+| Point d'entrée de production : `prototype.html` est toujours le prototype historique ; `prototype.html` charge `src/client/pilot.ts`. Vite construit actuellement les deux entrées (`main: prototype.html`, `pilot: prototype.html`). | Le nouveau Client n'est donc pas encore l'application servie par `prototype.html`. | Après fermeture et validation des écarts fonctionnels/visuels, préserver le prototype sous `prototype.html`, faire du Client le nouvel `prototype.html`, retirer `prototype.html` seulement s'il est devenu redondant et adapter Vite/E2E dans un lot dédié. | **Non basculé — volontaire** |
 
 ### Portée des tests et limites de preuve
 
@@ -85,7 +88,7 @@ Les tests E2E couvrent F2/F3, la persistance du réglage, la limite de neuf entr
 Le nouveau pilote n'est pas une simple scène Three.js isolée. Sa chaîne de simulation utilise déjà les modules Core :
 
 ```text
-pilot.html
+prototype.html
   └─ src/client/pilot.ts
        ├─ KeyboardMatchInput / TouchMatchInput
        └─ advanceClientMatchFrame
@@ -103,7 +106,7 @@ pilot.html
 
 **Conclusion :** le Core est branché au pilote navigateur. Les mentions des audits ou de `docs/project-status.md` qui décrivent encore toutes ces extractions comme « non intégrées » sont devenues obsolètes. Elles doivent être corrigées dans une mise à jour documentaire distincte.
 
-Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le remplace pas encore. Le Client possède maintenant un service audio isolé, sans dépendance ajoutée et sans appel depuis le Core.
+Le prototype `prototype.html` reste indépendant et inchangé. Le pilote ne le remplace pas encore. Le Client possède maintenant un service audio isolé, sans dépendance ajoutée et sans appel depuis le Core.
 
 ## 2. Matrice fonctionnelle
 
@@ -125,7 +128,7 @@ Le prototype `index.html` reste indépendant et inchangé. Le pilote ne le rempl
 | `decor()`, `instance()`, `scatter()` | Modules propres à chaque dossier de biome | Migré — comparaison visuelle à valider | Savane, prairie, forêt et désert séparent leurs couches de végétation et de décor en modules dédiés, avec un assembleur propre au biome. Prairie : herbes, rochers, arbres, haies, fleurs et points de paysage ; forêt : arbres/canopées, sous-bois/fougères et détails du sol ; désert : rochers, broussailles et cactus ; savane : herbes, rochers, arbres et rochers lointains. Les quatre biomes ont leurs paramètres propres et ne partagent à la racine que les mécanismes réellement communs : vent, atmosphère, hasard visuel, construction générique des lots instanciés, contrat de scénario et construction du match. Les herbes historiques sont animées par le shader de vent ; les quatre atmosphères utilisent une seule implémentation commune. |
 | `model()`, `bird()`, `loft()` | `client/animals/shared/create-animal-model.ts` | Partiel | Les 14 espèces ont leur dossier de présentation. Le statique est fusionné par couleurs de sommets en un mesh ; les pattes et ailes restent des pivots animés. La palette de matériaux est partagée et la géométrie moins dense. La comparaison de captures reste nécessaire pour confirmer le rendu à l'écran. |
 | `preview()` | `updateMenuPreview()` et fiche Client de l’espèce sélectionnée dans `src/client/pilot.ts` | Partiel | Le menu affiche les deux modèles 3D sélectionnés et une fiche de l’animal joueur avec description historique et notes vitesse/endurance/perception calculées selon les formules du prototype à partir du catalogue Core. Les changements de rôle, d’espèce, de biome et de langue actualisent la fiche et les modèles. Le cadrage reste à comparer au prototype historique. |
-| sélection `arena/pick/foe` | Sélection du biome, du camp et des espèces dans `pilot.html` / `pilot.ts` | Partiel | Le menu propose les quatre biomes et permet de contrôler soit la proie, soit le prédateur ; l'IA contrôle le rôle opposé. La prévisualisation 3D des deux espèces sélectionnées est maintenant présente dans le menu, sur la scène du biome actif. |
+| sélection `arena/pick/foe` | Sélection du biome, du camp et des espèces dans `prototype.html` / `pilot.ts` | Partiel | Le menu propose les quatre biomes et permet de contrôler soit la proie, soit le prédateur ; l'IA contrôle le rôle opposé. La prévisualisation 3D des deux espèces sélectionnées est maintenant présente dans le menu, sur la scène du biome actif. |
 | `panel()`, `apply()`, `save()`, `trans()`, `setLang()` | Options Client partielles | Partiel | Volume, sensibilité caméra, difficulté IA, ambiance jour/crépuscule/nuit, exposition, ombres et qualité graphique sont réglables et persistés. La qualité propose `auto`, `low` et `high` ; le mode automatique utilise le contrôleur adaptatif existant, le mode bas réduit la résolution et la densité des instances décoratives, et le mode haut restaure le décor complet avec un plafond de résolution de 2×. Le réglage historique `q` est importé. Les neuf commandes clavier sont reconfigurables avec échange automatique en cas de conflit, persistance et import des anciens réglages `bind/lab`. Les traductions sont portées en français, anglais, espagnol et arabe (direction RTL). Ces lots ont été confirmés verts localement.
 | `sound()` | `client/audio/create-match-audio.ts` | Partiel | Les sons synthétiques d'attaque/esquive, cri, flair, impact de confrontation, battement de proximité, course, ambiance discrète et résultat sont reconstruits avec Web Audio API. Le contexte est initialisé depuis le geste de démarrage, suspendu à la pause et utilise son propre générateur aléatoire de présentation. Un gain maître expose un volume global ; le curseur du menu persiste le réglage dans `localStorage`. Les autres préférences audio et l'écoute sur appareils réels restent à valider. |
 | `say()` | `showMessage()` | Équivalent | Les messages sont localisés, affichés pendant 3 secondes de jeu actif, puis effacés. Le compte à rebours est suspendu en pause ou lorsque l'onglet est masqué ; un changement de langue ne réinitialise pas sa durée. |
@@ -179,7 +182,7 @@ La savane conserve ses 300 poussières flottantes historiques ; la prairie, la f
 
 ### 3.6 Retour directionnel de l'instinct
 
-Le Client reprend la présentation historique de `index.html` sans ajouter de perception au Core :
+Le Client reprend la présentation historique de `prototype.html` sans ajouter de perception au Core :
 - une proie reçoit une alerte rouge lorsque le prédateur est à moins de 40 unités, ou lorsqu'il effectue un dash à moins de 60 ;
 - lorsque le flair est actif, la flèche pointe vers l'adversaire et le vent fournit le même seuil de confiance directionnelle (> 0,3) que le prototype ;
 - une direction incertaine est visuellement atténuée et légèrement brouillée ;
@@ -199,7 +202,7 @@ La distance, le rôle, le dash et le vent proviennent de l'état du match. Cette
 
 ### Introduction cinématique de confrontation
 
-La séquence Client reprend les paramètres de `index.html` : durée totale de 3,8 s ; animaux initialement à X = -9,3 et +9,3 ; approche déclenchée à 0,7 s et étalée sur 1,1 s avec progression cubique ; rebond terrestre, maintien en altitude des espèces volantes, animation des pattes et des ailes, mouvement de tête et pose d'impact après 1,8 s. La caméra conserve le FOV de 55°, l'orbite et le rayon dépendant du format d'écran du prototype, ainsi que sa secousse aléatoire amortie. Le son d'impact est joué une seule fois par le Client.
+La séquence Client reprend les paramètres de `prototype.html` : durée totale de 3,8 s ; animaux initialement à X = -9,3 et +9,3 ; approche déclenchée à 0,7 s et étalée sur 1,1 s avec progression cubique ; rebond terrestre, maintien en altitude des espèces volantes, animation des pattes et des ailes, mouvement de tête et pose d'impact après 1,8 s. La caméra conserve le FOV de 55°, l'orbite et le rayon dépendant du format d'écran du prototype, ainsi que sa secousse aléatoire amortie. Le son d'impact est joué une seule fois par le Client.
 
 L'habillage HTML reprend le placement inférieur des noms, la typographie condensée italique, les entrées latérales, le VS qui surgit à l'impact et le bandeau supérieur suivi du dégradé sombre inférieur ; les tailles et marges s'adaptent aux écrans étroits. Les tests unitaires vérifient les rotations de pattes/ailes, la secousse caméra et les poses ; le test navigateur vérifie les noms sélectionnés, le style de présentation et la transition vers le HUD.
 7. **Audio :** les sons synthétiques connus du prototype sont reconstruits dans `create-match-audio.ts` avec Web Audio API. Le volume global et sa persistance sont migrés ; l'écoute sur appareils réels reste à valider.
@@ -219,7 +222,7 @@ Les tests sont organisés par module Core, Application et Client. La couverture 
 - ambiance jour/crépuscule/nuit, teintes du ciel et du brouillard, intensités lumineuses et retour sans cumul ;
 - tests navigateur du pilote, dont la persistance des réglages graphiques et de biome, les quatre biomes, le changement de listes d'espèces et le démarrage des matchs correspondants.
 
-Ces tests prouvent les contrats des modules testés, pas la parité visuelle et fonctionnelle complète avec `index.html`. Il manque encore des parcours comparatifs portant sur le catalogue, les menus/options, les animations et les effets historiques ; l'audio doit aussi être écouté sur des appareils réels.
+Ces tests prouvent les contrats des modules testés, pas la parité visuelle et fonctionnelle complète avec `prototype.html`. Il manque encore des parcours comparatifs portant sur le catalogue, les menus/options, les animations et les effets historiques ; l'audio doit aussi être écouté sur des appareils réels.
 
 ## 6. Priorités de continuation
 
@@ -229,13 +232,13 @@ Ordre proposé, sans changement prématuré de point d'entrée :
 2. **Comparer les quatre biomes au prototype** : vérifier les parcours complets, les règles, les capacités, les conditions de victoire et les limites de présentation restantes.
 3. **Compléter la savane** : vérifier les couches de décor historiques restantes et comparer visuellement les environnements avec le prototype.
 4. **Valider l'audio sur appareils réels** et comparer des parcours complets prototype/pilote.
-5. **Transition du point d'entrée** : seulement après la parité, décider du devenir de `index.html` et de `pilot.html`.
+5. **Transition du point d'entrée** : seulement après la parité, décider du devenir de `prototype.html` et de `prototype.html`.
 
 ## 7. Décision
 
 Le Core de simulation de base est suffisamment structuré et déjà utilisé par le pilote. Le prochain chantier principal n'est donc pas une nouvelle extraction massive de `move()` ou `update()`. Les quatre biomes sont maintenant raccordés au Client ; le travail restant porte sur la comparaison complète avec le prototype et la migration des écarts de présentation et d'interaction.
 
-`index.html` reste la référence historique. `pilot.html` reste le point d'entrée expérimental. Aucun des deux ne doit être renommé ou supprimé à ce stade.
+`prototype.html` reste la référence historique. `prototype.html` reste le point d'entrée expérimental. Aucun des deux ne doit être renommé ou supprimé à ce stade.
 
 
 ### Retour de détection dans le HUD
@@ -281,7 +284,7 @@ Un test E2E dédié couvre les deux fiches, les quatre statistiques IA, le chang
 
 ## 0.5 Lot D — cadrage et animation de l'aperçu du menu
 
-L'audit direct de `index.html` a confirmé que le prototype place le modèle joueur à l'origine et le modèle adverse à `(2.6, hauteur de vol, -2.5)`. Les rotations sont respectivement `0.5` et `-0.6`. La caméra suit `angle = sin(timestamp / 4000) * 0.5 + 0.25`, conserve un champ de vision de `50°`, se place à un rayon de `6.5` et regarde le point `(0.6, hauteur de cadrage, -0.5)`. Les oiseaux battent des ailes avec une amplitude de `0.4` et une phase `sin(timestamp / 200)` dans cet aperçu.
+L'audit direct de `prototype.html` a confirmé que le prototype place le modèle joueur à l'origine et le modèle adverse à `(2.6, hauteur de vol, -2.5)`. Les rotations sont respectivement `0.5` et `-0.6`. La caméra suit `angle = sin(timestamp / 4000) * 0.5 + 0.25`, conserve un champ de vision de `50°`, se place à un rayon de `6.5` et regarde le point `(0.6, hauteur de cadrage, -0.5)`. Les oiseaux battent des ailes avec une amplitude de `0.4` et une phase `sin(timestamp / 200)` dans cet aperçu.
 
 Le pilote reprend ces paramètres sans toucher au cadrage des matchs. Les modèles ne reçoivent plus d'échelle artificielle ; leur échelle anatomique reste celle de leur définition. L'animation de match conserve son amplitude d'ailes par défaut (`0.45`) ; l'API du modèle accepte une amplitude optionnelle afin que le menu utilise `0.4` et son rythme propre.
 
