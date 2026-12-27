@@ -1,4 +1,4 @@
-# Audit 05 — Carte des responsabilités du applicatione Client
+# Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 27 décembre 2026.
 Fichier étudié : `src/client/application.ts` (environ 2 316 lignes avant la première extraction).
@@ -25,7 +25,7 @@ Les imports de `application.ts` se répartissent en domaines déjà spécialisé
 | Présentation | `localization`, DOM, HUD, menu et diagnostic |
 | Graphismes | `adaptive-render-quality`, renderer Three.js |
 
-Le applicatione orchestre ces modules ; il ne faut pas réimplémenter leurs responsabilités à l'intérieur de nouveaux modules.
+L'application orchestre ces modules ; il ne faut pas réimplémenter leurs responsabilités à l'intérieur de nouveaux modules.
 
 ## 3. Carte interne
 
@@ -52,7 +52,7 @@ La sélection des espèces compatibles était une règle de présentation pure c
 - donner à l'IA le rôle opposé ;
 - préserver l'ordre du catalogue.
 
-Cette logique est maintenant portée par `src/client/biomes/get-match-species-options.ts`. Le applicatione ne fait plus que transmettre le biome et le rôle puis appliquer le résultat aux éléments HTML.
+Cette logique est maintenant portée par `src/client/biomes/get-match-species-options.ts`. L'application ne fait plus que transmettre le biome et le rôle puis appliquer le résultat aux éléments HTML.
 
 Le test `tests/client/biomes/get-match-species-options.test.ts` couvre les quatre biomes et les deux rôles, y compris l'ordre des espèces. Cette extraction ne change ni le catalogue Core, ni la persistance, ni le gameplay.
 
