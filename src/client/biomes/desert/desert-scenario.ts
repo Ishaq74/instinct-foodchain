@@ -4,7 +4,7 @@ import type { MatchScenario } from "@/client/biomes/match-scenario";
  * Fixed gameplay layout for the desert. Sparse cover is placed away from the
  * direct route to the refuge so the open terrain remains readable.
  */
-export const desertMatchScenario = {
+export const desertScenario = {
   id: "desert-match",
   biome: "desert",
   playerSpawn: { x: 0, z: 0, angle: 0 },
