@@ -5,16 +5,16 @@ Référence de départ de cet audit : commit `73474028b8fe7868fa75e6e2628ac5770e
 
 ## 1. Entrées et statut de migration
 
-- `index.html` reste le prototype historique et la référence de comparaison.
-- `pilot.html` démarre le pilote TypeScript/Vite.
-- Le pilote n'a pas encore remplacé le prototype. Aucun basculement d'entrée ni suppression du prototype n'est inclus dans cette étape.
+- `index.html` est l'entrée principale de l'application TypeScript/Vite migrée.
+- `prototype.html` conserve le prototype historique, accessible pour les comparaisons fonctionnelles et visuelles.
+- Le basculement est réalisé : l'application migrée est servie à la racine (`/`) et le prototype à `/prototype.html`.
 
 ## 2. Architecture réellement en place
 
 - **Core — `src/core/`** : définitions d'espèces, état du match, règles de déplacement, endurance, actions, perception, camouflage, IA, timers et victoire. Pas de dépendance au DOM ou à Three.js.
 - **Application — `src/application/`** : cycle de vie explicite du match, commandes et horloge à pas fixe.
 - **Client — `src/client/`** : adaptateurs d'entrée, rendu Three.js, modèles animaux, biomes, caméra, audio, effets, localisation et interface.
-- **Prototype** : reste autonome dans `index.html`.
+- **Prototype historique** : reste autonome dans `prototype.html`.
 
 Le flux du pilote passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps()`, `advanceMatchState()` et `advanceMatchFrame()`. Les états de partie sont explicites : menu, playing, paused et finished. Le hasard de simulation est injectable ; le hasard visuel des biomes est séparé.
 
@@ -39,7 +39,7 @@ La présence d'une définition dans le catalogue Core ne signifie pas automatiqu
 ## 4. Points de parité à vérifier
 
 - Comparaison visuelle des modèles, proportions, animations, éclairage, végétation, caméra et interface avec le prototype.
-- Visibilité des deux animaux sélectionnés dans le menu : priorité d'immersion. Les overlays du menu ont été rendus moins opaques dans `pilot.html`; validation visuelle réelle encore nécessaire.
+- Visibilité des deux animaux sélectionnés dans le menu : priorité d'immersion. Les overlays du menu ont été rendus moins opaques dans `index.html`; validation visuelle réelle encore nécessaire.
 - Contrôle tactile sur appareil physique, au-delà de l'émulation Playwright.
 - Écoute audio sur appareils réels.
 - Comparaison complète des parcours prototype / pilote et des quatre biomes.
@@ -69,8 +69,8 @@ Le développeur a confirmé que la suite existante était verte sur `main` au co
 
 ## 8. Prochain ordre de travail
 
-1. Valider localement documentation, typecheck, Vitest et build de la branche.
-2. Découper `pilot.ts` par responsabilités cohérentes, une extraction à la fois, avec tests de caractérisation.
-3. Comparer les quatre biomes et les 14 espèces au prototype, en donnant priorité à la visibilité du menu et au Clash Intro.
+1. Valider localement typecheck, Vitest, build et les parcours Playwright après le basculement des entrées.
+2. Comparer les quatre biomes et les 14 espèces de `index.html` à `prototype.html`, en donnant priorité à la visibilité des animaux dans le menu et au Clash Intro.
+3. Corriger les écarts de parité fonctionnelle ou visuelle démontrés par ces comparaisons.
 4. Mesurer CPU/GPU, temps de construction des scènes, transitions et allocations avant toute optimisation.
-5. N'envisager le basculement de `index.html` qu'après validation de parité.
+5. Commencer le découpage du nouvel `index.html` seulement après validation complète de la migration et de ses régressions.
