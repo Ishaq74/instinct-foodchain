@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 import type { ConcealmentZone } from "@/core/perception/is-hidden";
-import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
 import { createSavannaTrees } from "@/client/biomes/savanna/create-savanna-trees";
 import { createSavannaRocks } from "@/client/biomes/savanna/create-savanna-rocks";
 import { createSavannaGrass } from "@/client/biomes/savanna/create-savanna-grass";
@@ -15,7 +15,7 @@ export function createSavannaDecor(
   presentation: SavannaPresentation = savannaPresentation,
   random: RandomSource = createBiomeVisualRandom(0x5a7a11a),
   windTime: { value: number } = { value: 0 },
-  concealmentZones: readonly ConcealmentZone[] = savannaPilotScenario.concealmentZones,
+  concealmentZones: readonly ConcealmentZone[] = savannaScenario.concealmentZones,
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = "savanna-decor";
