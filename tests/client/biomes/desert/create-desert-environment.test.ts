@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
 import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
-import { desertPilotScenario } from "@/client/biomes/desert/desert-pilot";
+import { desertScenario } from "@/client/biomes/desert/desert-match";
 
 describe("createDesertEnvironment", () => {
   it("builds the dunes, rocks, scrub, cactus, concealment and refuge", () => {
     const scene = createDesertEnvironment(
-      desertPilotScenario,
+      desertScenario,
       desertPresentation,
       () => 0.5,
     );
@@ -69,7 +69,7 @@ describe("createDesertEnvironment", () => {
     expect(() => createDesertEnvironment()).not.toThrow();
     expect(() =>
       createDesertEnvironment({
-        ...desertPilotScenario,
+        ...desertScenario,
         biome: "forest",
       }),
     ).toThrow('The desert environment requires a "desert" scenario.');
