@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { translateText } from "@/client/localization";
 
-describe("pilot localization", () => {
+describe("match localization", () => {
   it("keeps French as the source language", () => {
     expect(translateText("Votre proie", "fr")).toBe("Votre proie");
   });
 
-  it("translates pilot controls into English and Spanish", () => {
+  it("translates match controls into English and Spanish", () => {
     expect(translateText("Votre proie", "en")).toBe("Your prey");
-    expect(translateText("Lancer le pilote", "es")).toBe("Iniciar piloto");
+    expect(translateText("Lancer une partiee", "es")).toBe("Iniciar matcho");
   });
 
   it("translates the interface into Arabic", () => {
