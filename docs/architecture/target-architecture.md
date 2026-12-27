@@ -504,30 +504,28 @@ Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `Mat
 `createPlayerAction()` reproduit le contrat observé : le prédateur attaque dans la direction de visée fournie par la caméra ; la proie choisit un côté d'esquive avec une source aléatoire injectée. Le module ne lit pas lui-même les événements DOM, ne joue aucun son et ne modifie pas le Core. Les tests couvrent les axes, les touches maintenues, les commandes ponctuelles, leur persistance, la libération des touches et les deux rôles d'action.
 
 
-## Pilote navigateur isolé
+## Application navigateur principale
 
-La page `index.html` est une entrée Vite distincte de l'ancien `prototype.html`. Elle sert à valider l'intégration Client sans remplacer le prototype historique.
+L'application migrée est maintenant l'entrée principale du dépôt :
 
-- `src/client/create-pilot-match.ts` compose un scénario déterministe gazelle (joueur) contre lionne (IA), à partir du catalogue Core et de `createMatchState()`. Les positions, le refuge et les zones de camouflage sont définis une seule fois dans ce module ; la scène réutilise les mêmes constantes pour aligner les repères visuels sur les règles de perception. Le vent est fourni explicitement.
-- `src/client/pilot.ts` crée la scène Three.js, collecte les événements clavier/souris, appelle `advanceClientMatchFrame()` depuis la boucle de rendu et affiche l'état renvoyé. Il n'implémente aucune règle de déplacement, de perception ou de victoire.
-- Le pas fixe reste à 60 Hz et le plafonnement de 50 ms est conservé. Les commandes ponctuelles ne sont acquittées que si l'adaptateur confirme qu'un tick les a consommées.
-- Échap ou le bouton Pause utilisent `pauseMatch()` / `resumeMatch()`. Quand l'onglet est masqué ou la fenêtre perd le focus, les touches maintenues sont libérées et l'horodatage est réinitialisé ; le temps passé hors écran n'est pas injecté dans la simulation.
-- V bascule entre deux distances de caméra. Le clic dans la scène demande le verrouillage du pointeur pour orienter la caméra à la souris.
-- La scène est volontairement une représentation de validation : terrain simple, silhouettes géométriques et zones d'herbe visibles. Les modèles animaux finaux, les biomes détaillés, les sons, les contrôles tactiles et l'interpolation ne font pas partie de ce pilote.
+- `index.html` charge `src/client/pilot.ts` et est servi directement à la racine (`/`) par Vite.
+- `prototype.html` conserve le prototype historique, sans modification de son contenu, pour les comparaisons fonctionnelles et visuelles.
+- `vite.config.mts` construit explicitement les deux entrées : `main` pour l'application et `prototype` pour la référence historique.
+- `playwright.config.ts` démarre le serveur sur `/`. Le helper des tests navigateur ouvre cette entrée ; un test dédié vérifie que `/prototype.html` reste accessible.
 
-### Vérification manuelle du pilote
+Le point d'entrée TypeScript compose désormais le Core, Application et Client pour les quatre biomes et les quatorze espèces sélectionnables. Il gère aussi les modèles de prévisualisation, l'interface, les options, l'audio, les contrôles clavier/tactiles, les transitions et le rendu Three.js.
 
-Lancer `pnpm dev`, ouvrir `/index.html`, puis vérifier :
-1. le bouton démarre un match et le HUD affiche endurance, faim et temps ;
-2. ZQSD / flèches déplacent la gazelle relativement à la caméra, Maj active le sprint ;
-3. Espace déclenche l'esquive, E le cri, F le flair et V change la distance de caméra ;
-4. Échap et le bouton Pause arrêtent le temps ; Reprendre ne provoque aucun saut de position ;
-5. masquer puis réafficher l'onglet ne provoque aucun rattrapage temporel ;
-6. la lionne poursuit la gazelle et la victoire affiche un résultat ;
-7. `prototype.html` continue de servir l'ancien prototype inchangé.
+La présence de l'application à la racine ne constitue pas, à elle seule, une preuve de parité visuelle complète. Les comparaisons des quatre biomes, des modèles, du menu, du Clash Intro, de l'audio et des contrôles réels restent à valider. Le découpage de `src/client/pilot.ts` est volontairement différé jusqu'à la clôture de cette validation.
 
-La page pilote est également incluse dans le build multi-page Vite. Elle ne doit pas devenir l'entrée principale tant que ces vérifications manuelles n'ont pas été effectuées.
+### Vérification manuelle des deux entrées
 
+Lancer `pnpm dev), puis vérifier :
+
+1. `/` ouvre l'application migrée et affiche son menu ainsi que le canvas WebGL ;
+2. les quatre biomes et les sélections d'espèces restent accessibles ;
+3. le démarrage, la pause, la reprise, les contrôles et les résultats fonctionnent ;
+4. `/prototype.html` ouvre toujours le prototype historique ;
+5. le build de production contient les deux pages.
 
 ## 7. Modèles 3D des animaux — implémentation actuelle
 
