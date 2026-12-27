@@ -1,7 +1,7 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 27 décembre 2026.
-Fichier étudié : `src/client/application.ts` (2 182 lignes au commit `30ea39fe3e80b970746fa8cd488345899cd7e5f4`).
+Fichier étudié : `src/client/application.ts` (2 164 lignes au commit `cbdd18f1ffac1ebc696fe2516ef33719dd755e26`).
 Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent le commit indiqué ; elles doivent être recalées après chaque extraction.
 
 ## 1. Diagnostic
@@ -22,7 +22,7 @@ Les imports de `application.ts` se répartissent en domaines déjà spécialisé
 | Effets | `create-flair-trail`, `create-clash-intro`, caméra shake |
 | Audio | `create-match-audio` |
 | Entrées | `keyboard-match-input`, `touch-match-input`, `keyboard-bindings` |
-| Présentation | `localization`, DOM, HUD, menu et diagnostic |
+| Présentation | `localization`, `read-legacy-preferences`, DOM, HUD, menu et diagnostic |
 | Graphismes | `adaptive-render-quality`, renderer Three.js |
 
 L'application orchestre ces modules ; il ne faut pas réimplémenter leurs responsabilités à l'intérieur de nouveaux modules.
@@ -31,16 +31,16 @@ L'application orchestre ces modules ; il ne faut pas réimplémenter leurs respo
 
 | Zone actuelle | Responsabilités | Couplages principaux |
 |---|---|---|
-| Imports et éléments DOM (1–183) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
-| Journal, préférences, langue et raccourcis (184–550, 655–707) | diagnostic, localStorage, migration, réglages audio/vidéo, traduction, raccourcis | DOM, renderer, navigateur, audio |
-| Renderer et composition du biome (551–654) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
-| État de match, sélection et prévisualisation (708–1067) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
-| Messages, panneaux et transitions (1068–1319) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
-| HUD et rendu des modèles (1320–1551) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
-| Adaptation des entrées et diagnostics (1552–1617) | fusion des snapshots clavier/tactile, overlay développeur et métriques | adaptateurs clavier/tactile, renderer, état de match |
-| Boucle de rendu (1618–1823) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
-| Réglages et événements de menu (1824–2017) | resize, options, sélection, paramètres et actions tactiles | DOM, préférences, Application |
-| Listeners clavier/tactile et cycle de vie (2018–2182) | pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
+| Imports et éléments DOM (1–185) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
+| Journal et préférences persistées (186–544, 648–672) | diagnostic, lecture des préférences, migration historique, réglages audio/vidéo, langue et raccourcis | DOM, renderer, navigateur, audio, module de lecture historique |
+| Renderer et composition du biome (545–647) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
+| État de match, sélection et prévisualisation (690–1053) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
+| Messages, panneaux et transitions (1054–1301) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
+| HUD et rendu des modèles (1302–1533) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
+| Adaptation des entrées et diagnostics (1534–1599) | fusion des snapshots clavier/tactile, overlay développeur et métriques | adaptateurs clavier/tactile, renderer, état de match |
+| Boucle de rendu (1600–1805) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
+| Réglages et événements de menu (1806–1958) | resize, options, sélection et application des paramètres | DOM, préférences, Application |
+| Listeners clavier/tactile et cycle de vie (1959–2164) | pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
 
 ## 4. Première extraction réalisée
 
@@ -90,11 +90,22 @@ L'application reste propriétaire de la caméra et demande toujours un snapshot 
 
 Le test `tests/client/combine-match-input-snapshots.test.ts` couvre la somme et la normalisation des mouvements, la course, la priorité des actions, le transfert d'une action tactile et l'absence de mutation des snapshots d'origine. Aucun seuil, mapping clavier, paramètre de joystick ou comportement de simulation n'a été changé.
 
+
+## 4 quater. Quatrième extraction réalisée — lecture des préférences historiques
+
+Le prototype conserve ses préférences dans la clé `instinct`. Avant cette extraction, plusieurs lecteurs de `application.ts` reparsaient indépendamment ce même JSON pour récupérer la langue, les raccourcis, le volume, la sensibilité, la difficulté et les réglages graphiques.
+
+La lecture est maintenant centralisée dans `src/client/read-legacy-preferences.ts`. L'application lui fournit une fonction de lecture afin que le module reste indépendant de `localStorage` et puisse aussi traiter une exception d'accès au stockage. Le résultat est chargé une fois au démarrage puis réutilisé par les lecteurs existants.
+
+Le test `tests/client/read-legacy-preferences.test.ts` couvre l'objet historique valide, l'absence de valeur, le JSON invalide, les valeurs JSON qui ne sont pas des objets et l'échec de lecture du stockage.
+
+Cette extraction ne déplace pas l'application des préférences : le renderer, l'audio, les éléments DOM et les écritures des nouvelles clés restent sous la responsabilité de `application.ts`. Elle ne change pas non plus le périmètre du bouton de réinitialisation. Les tests navigateur existants continuent de couvrir l'import des anciennes valeurs et la réinitialisation sélective.
+
 ## 5. Ordre recommandé pour les extractions suivantes
 
 ### A. Préférences Client
 
-Candidat : regrouper lecture/validation/persistance des préférences en gardant les adaptateurs DOM et renderer à la frontière. Ne pas déplacer directement toutes les fonctions `apply...` : certaines modifient le renderer, l'audio ou les contrôles. Première étape : séparer les fonctions pures de normalisation/lecture et tester les valeurs limites.
+La lecture de l'objet historique est isolée. La suite éventuelle devra examiner séparément la normalisation des valeurs et les effets d'application, sans déplacer directement les fonctions `apply...` qui modifient le renderer, l'audio ou les contrôles. Une nouvelle extraction n'est justifiée que si elle isole une règle testable ou réduit réellement les dépendances.
 
 ### B. Menu et sélection
 
