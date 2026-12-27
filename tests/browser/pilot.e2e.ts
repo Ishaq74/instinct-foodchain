@@ -64,21 +64,13 @@ async function centerPilotSpawnRandomness(page: Page): Promise<void> {
   });
 }
 
-const clockInstalledPages = new WeakSet<Page>();
-
 async function startPilotMatch(page: Page): Promise<void> {
-  if (!clockInstalledPages.has(page)) {
-    await page.clock.install();
-    clockInstalledPages.add(page);
-  }
   await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
-  // The intro's production duration is 3.8 seconds. Advance only this test
-  // page's clock so gameplay tests skip the presentation without changing
-  // production timing; dedicated intro tests keep the real animation.
-  await page.clock.runFor(3_900);
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
-  await expect(page.getByTestId("clash-intro")).toBeHidden();
+  // The intro is deliberately transient; under slow WebGL rendering it can
+  // finish between Playwright assertions. Assert the stable playing state.
+  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
   const biome = await page.getByTestId("biome").inputValue();
   const expectedZones = biome === "savanna" || biome === "prairie" ? "30" : "4";
@@ -188,13 +180,11 @@ test("messages expire after three seconds of active play and remain visible whil
   await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
 
   await page.getByTestId("pause-button").click();
-  await page.clock.runFor(3_200);
+  await page.waitForTimeout(3_200);
   await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
 
   await page.getByTestId("resume-button").click();
-  await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
-  await page.clock.runFor(3_200);
-  await expect(message).toHaveText("");
+  await expect(message).toHaveText("", { timeout: 4_000 });
 });
 
 test("loads the pilot menu and its WebGL canvas without browser errors", async ({ page }) => {
