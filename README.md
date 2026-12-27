@@ -2,8 +2,8 @@
 
 Instinct est un jeu 3D de survie animale asymétrique. Le dépôt contient aujourd'hui deux versions distinctes :
 
-- **Prototype de référence** : `index.html`, conservé pour comparer le comportement et le rendu historiques.
-- **Pilote structuré** : `pilot.html`, application TypeScript/Vite utilisant Three.js et l'architecture Core / Application / Client.
+- **Prototype historique** : `prototype.html`, conservé pour comparer le comportement et le rendu historiques.
+- **Application principale** : `index.html`, application TypeScript/Vite utilisant Three.js et l'architecture Core / Application / Client.
 
 Le pilote est jouable localement. Il ne faut toutefois pas confondre les fonctionnalités déjà présentes avec toutes les ambitions produit ci-dessous : le multijoueur, le matchmaking, la progression et les salons en ligne ne sont pas implémentés.
 
@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Ouvrir ensuite [http://localhost:5173/pilot.html](http://localhost:5173/pilot.html).
+Ouvrir ensuite [http://localhost:5173/](http://localhost:5173/). Le prototype historique reste accessible sur [http://localhost:5173/prototype.html](http://localhost:5173/prototype.html).
 
 Vérifications disponibles :
 
