@@ -1,10 +1,13 @@
-> **Portée historique :** cet audit décrit les règles observées dans le prototype monolithique au moment de son inventaire. Il sert de référence de caractérisation et de comparaison. Il ne signifie pas que ces règles sont absentes du pilote : une grande partie est maintenant implémentée dans `src/core/` et utilisée par `pilot.html`. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [l'audit de parité](04-function-parity.md).
+> **Portée historique :** cet audit décrit les règles observées dans le prototype monolithique au moment de son inventaire. Il sert de référence de caractérisation et de comparaison. Il ne signifie pas que ces règles sont absentes du pilote : une grande partie est maintenant implémentée dans `src/core/` et utilisée par `prototype.html`. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [l'audit de parité](04-function-parity.md).
+
+> Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
+
 
 # Audit 02 — Règles de gameplay observées
 
 ## 0. Statut
 
-Ce document décrit les règles rapportées par l'analyse statique de index.html au SHA 08bebf2faf2556c2c24867fced77dbd74273d8ff.
+Ce document décrit les règles rapportées par l'analyse statique de prototype.html au SHA 08bebf2faf2556c2c24867fced77dbd74273d8ff.
 
 - **OBSERVÉ / rapporté par lecture statique** : formule, seuil ou comportement identifié.
 - **À VÉRIFIER** : comportement à confirmer par tests exécutables.
@@ -578,7 +581,7 @@ Chaque test doit être associé à un comportement du prototype, pas à une conc
 
 ## 1.4 Statistiques d'espèces relevées dans le code
 
-Valeurs relues dans le catalogue du fichier index.html identifié dans cet audit. Les champs non redéfinis dans un objet d'espèce sont hérités de la définition de base de son biome. eye est conservé ici pour tracer la valeur historique, mais il est classé côté présentation/caméra et ne doit pas migrer automatiquement dans le Core.
+Valeurs relues dans le catalogue du fichier prototype.html identifié dans cet audit. Les champs non redéfinis dans un objet d'espèce sont hérités de la définition de base de son biome. eye est conservé ici pour tracer la valeur historique, mais il est classé côté présentation/caméra et ne doit pas migrer automatiquement dans le Core.
 
 | Biome | Camp | Espèce | v marche | s sprint | dr drain | see vue | eye caméra | Vol |
 |---|---|---|---:|---:|---:|---:|---:|---|
