@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
 import type { MatchScenario } from "@/client/biomes/match-scenario";
 import { prairiePresentation, type PrairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
 import { createPrairieSky } from "@/client/biomes/prairie/create-prairie-sky";
