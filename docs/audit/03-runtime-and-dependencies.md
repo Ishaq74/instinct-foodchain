@@ -1,4 +1,4 @@
-> **Portée historique :** le corps de cet audit décrit le prototype monolithique au moment de sa rédaction. Il ne décrit pas le runtime actuel du applicatione. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [la carte du applicatione](05-client-application-map.md). Les mécanismes de pas fixe, de hasard injectable et de cycle de vie explicite sont désormais implémentés dans le applicatione.
+> **Portée historique :** le corps de cet audit décrit le prototype monolithique au moment de sa rédaction. Il ne décrit pas le runtime actuel de l'application. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [la carte de l'application](05-client-application-map.md). Les mécanismes de pas fixe, de hasard injectable et de cycle de vie explicite sont désormais implémentés dans l'application.
 
 > Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
 
@@ -123,7 +123,7 @@ cfg regroupe plusieurs domaines :
 | dev | Affichage développeur | Client |
 | bind, lab | Raccourcis et libellés | Client input |
 
-Le prototype historique enregistrait toute sa configuration dans localStorage sous la clé `instinct`. Le applicatione migre progressivement les préférences vers des clés Client dédiées : audio, sensibilité et difficulté.
+Le prototype historique enregistrait toute sa configuration dans localStorage sous la clé `instinct`. L'application migre progressivement les préférences vers des clés Client dédiées : audio, sensibilité et difficulté.
 
 Chargement rapporté :
 - parse JSON avec gestion d'erreur ;
@@ -247,7 +247,7 @@ Les appels directs vers son, message et mesh sont des effets de bord à supprime
 
 ## 12. Optimisation du cycle menu / partie — première étape implémentée
 
-Le applicatione réutilise maintenant les deux modèles animaux entre les phases menu et partie :
+L'application réutilise maintenant les deux modèles animaux entre les phases menu et partie :
 
 - au démarrage, `createMatch()` valide et construit l'état Core avant la reconstruction du décor ;
 - les modèles de prévisualisation sont détachés de l'ancienne scène, conservés, puis ajoutés à la scène de partie ;
