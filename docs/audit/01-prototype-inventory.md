@@ -1,11 +1,14 @@
 # Audit 01 — Inventaire technique du prototype
 
+> Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
+
+
 ## 0. Périmètre et niveau de preuve
 
 **Statut : observations d'audit statique.**
 
 - Dépôt : Ishaq74/instinct-foodchain
-- Fichier : index.html
+- Fichier : prototype.html
 - SHA du blob examiné : 08bebf2faf2556c2c24867fced77dbd74273d8ff
 - Taille : 73 239 caractères.
 - Organisation rapportée : 668 lignes et trois blocs JavaScript classiques.
