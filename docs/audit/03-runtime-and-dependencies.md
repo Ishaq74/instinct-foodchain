@@ -1,5 +1,8 @@
 > **Portée historique :** le corps de cet audit décrit le prototype monolithique au moment de sa rédaction. Il ne décrit pas le runtime actuel du pilote. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [la carte du pilote](05-client-pilot-map.md). Les mécanismes de pas fixe, de hasard injectable et de cycle de vie explicite sont désormais implémentés dans le pilote.
 
+> Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
+
+
 # Audit 03 — Cycle de partie, dépendances et risques d'exécution
 
 ## 1. Cycle de vie observé
