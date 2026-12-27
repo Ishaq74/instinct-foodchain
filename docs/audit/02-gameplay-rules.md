@@ -1,3 +1,5 @@
+> **Portée historique :** cet audit décrit les règles observées dans le prototype monolithique au moment de son inventaire. Il sert de référence de caractérisation et de comparaison. Il ne signifie pas que ces règles sont absentes du pilote : une grande partie est maintenant implémentée dans `src/core/` et utilisée par `pilot.html`. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [l'audit de parité](04-function-parity.md).
+
 # Audit 02 — Règles de gameplay observées
 
 ## 0. Statut
