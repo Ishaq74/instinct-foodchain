@@ -43,19 +43,19 @@ import { createBiomeAtmosphere, updateBiomeAtmosphere, type BiomeAtmosphereConfi
 import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
 import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
 import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
-import { forestScenario } from "@/client/biomes/forest/forest-match";
+import { forestScenario } from "@/client/biomes/forest/forest-scenario";
 import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
 import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
-import { desertScenario } from "@/client/biomes/desert/desert-match";
+import { desertScenario } from "@/client/biomes/desert/desert-scenario";
 import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
 import {
   randomizeMatchScenario,
   type MatchScenario,
 } from "@/client/biomes/match-scenario";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/savanna/apply-savanna-ambience";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
 import {
   createDefaultKeyboardBindings,
