@@ -602,12 +602,15 @@ document.body.prepend(renderer.domElement);
 const biomeWindTime = { value: 0 };
 let currentBiome: MatchBiome = readStoredBiome();
 
-function buildBiomeScene(biome: MatchBiome, scenarioOverride?: BiomeScene["scenario"]): BiomeScene {
+function buildBiomeScene(
+  biome: MatchBiome,
+  scenarioOverride?: BiomeScene["scenario"],
+): BiomeScene {
   const startedAtMilliseconds = performance.now();
   const result = createBiomeScene(biome, biomeWindTime, scenarioOverride);
   renderer.domElement.dataset.biome = biome;
   renderer.domElement.dataset.concealmentZones = String(result.scenario.concealmentZones.length);
-  renderer.domElement.dataset.atmosphereParticles = String(result.atmosphereParticleCount);
+  renderer.domElement.dataset.atmosphereParticles = String(result.atmosphereConfig.count);
   renderer.domElement.dataset.refugeX = String(result.scenario.refuge.x);
   recordJournalEntry(`Décor ${Math.round(performance.now() - startedAtMilliseconds)} ms`);
   return result;
@@ -616,7 +619,10 @@ function buildBiomeScene(biome: MatchBiome, scenarioOverride?: BiomeScene["scena
 let currentBiomeScene = buildBiomeScene(currentBiome);
 let scene = currentBiomeScene.scene;
 
-function setBiomeScene(biome: MatchBiome, scenarioOverride?: BiomeScene["scenario"]): void {
+function setBiomeScene(
+  biome: MatchBiome,
+  scenarioOverride?: BiomeScene["scenario"],
+): void {
   currentBiomeScene = buildBiomeScene(biome, scenarioOverride);
   scene = currentBiomeScene.scene;
 }
@@ -1675,15 +1681,13 @@ function animate(timestamp: number): void {
       : Math.min(0.05, Math.max(0, (timestamp - lastAtmosphereTimestamp) / 1000));
   lastAtmosphereTimestamp = timestamp;
   const match = currentMatch();
-  if (currentBiomeScene.atmosphere !== null && currentBiomeScene.atmosphereConfig !== null) {
-    updateBiomeAtmosphere(
+  updateBiomeAtmosphere(
       currentBiomeScene.atmosphere,
       currentBiomeScene.atmosphereConfig,
       atmosphereDelta,
       timestamp,
-      { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
-    );
-  }
+    { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
+  );
 
   if (
     applicationState.status === "menu" &&
@@ -2196,10 +2200,8 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
-  if (currentBiomeScene.atmosphere !== null) {
-    currentBiomeScene.atmosphere.geometry.dispose();
-    currentBiomeScene.atmosphere.material.dispose();
-  }
+  currentBiomeScene.atmosphere.geometry.dispose();
+  currentBiomeScene.atmosphere.material.dispose();
   if (flairTrail !== null) disposeFlairTrail(flairTrail);
   matchAudio.dispose();
   playerModel?.dispose();
