@@ -16,13 +16,13 @@ Référence de départ de cet audit : commit `73474028b8fe7868fa75e6e2628ac5770e
 - **Client — `src/client/`** : adaptateurs d'entrée, rendu Three.js, modèles animaux, biomes, caméra, audio, effets, localisation et interface.
 - **Prototype historique** : reste autonome dans `prototype.html`.
 
-Le flux du pilote passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps()`, `advanceMatchState()` et `advanceMatchFrame()`. Les états de partie sont explicites : menu, playing, paused et finished. Le hasard de simulation est injectable ; le hasard visuel des biomes est séparé.
+Le flux du applicatione passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps()`, `advanceMatchState()` et `advanceMatchFrame()`. Les états de partie sont explicites : menu, playing, paused et finished. Le hasard de simulation est injectable ; le hasard visuel des biomes est séparé.
 
-## 3. Fonctionnalités présentes dans le pilote
+## 3. Fonctionnalités présentes dans le applicatione
 
 | Domaine | État observé |
 |---|---|
-| Simulation | Core branché au pilote : locomotion, actions, IA, timers, perception et victoire. |
+| Simulation | Core branché au applicatione : locomotion, actions, IA, timers, perception et victoire. |
 | Horloge | Pas fixe indépendant du rendu. |
 | Cycle de vie | Menu, partie, pause, fin et retour menu. |
 | Contrôles | Clavier, joystick tactile, boutons tactiles et contrôle caméra tactile. |
@@ -34,7 +34,7 @@ Le flux du pilote passe par `advanceClientMatchFrame()`, `advanceMatchFixedSteps
 | Options | Sensibilité, difficulté, ambiance savane, exposition, ombres, qualité de rendu, langue, raccourcis et mode développeur. |
 | Localisation | Français, anglais, espagnol et arabe (RTL). |
 
-La présence d'une définition dans le catalogue Core ne signifie pas automatiquement que l'espèce est sélectionnable dans le pilote. La table de sélection est décrite dans le README.
+La présence d'une définition dans le catalogue Core ne signifie pas automatiquement que l'espèce est sélectionnable dans le applicatione. La table de sélection est décrite dans le README.
 
 ## 4. Points de parité à vérifier
 
@@ -42,7 +42,7 @@ La présence d'une définition dans le catalogue Core ne signifie pas automatiqu
 - Visibilité des deux animaux sélectionnés dans le menu : priorité d'immersion. Les overlays du menu ont été rendus moins opaques dans `index.html`; validation visuelle réelle encore nécessaire.
 - Contrôle tactile sur appareil physique, au-delà de l'émulation Playwright.
 - Écoute audio sur appareils réels.
-- Comparaison complète des parcours prototype / pilote et des quatre biomes.
+- Comparaison complète des parcours prototype / applicatione et des quatre biomes.
 
 Le choix produit actuel est de ne montrer que les espèces sélectionnées dans le menu ; ne pas réintroduire d'autres espèces ou des halos sans demande explicite.
 
@@ -54,7 +54,7 @@ La réutilisation des modèles animaux entre menu et match est déjà en place. 
 
 ## 6. Dette structurelle et qualité
 
-- `src/client/pilot.ts` reste le principal point de concentration Client : il orchestre renderer, scènes, préférences, localisation, menu, modèles, HUD, transitions, caméra, entrées et diagnostics. Une première extraction pure de sélection d'espèces est maintenant dans `src/client/biomes/get-pilot-species-options.ts`, avec couverture des quatre biomes et des deux rôles. La carte et l'ordre des extractions suivantes sont dans `docs/audit/05-client-pilot-map.md`.
+- `src/client/application.ts` reste le principal point de concentration Client : il orchestre renderer, scènes, préférences, localisation, menu, modèles, HUD, transitions, caméra, entrées et diagnostics. Une première extraction pure de sélection d'espèces est maintenant dans `src/client/biomes/get-match-species-options.ts`, avec couverture des quatre biomes et des deux rôles. La carte et l'ordre des extractions suivantes sont dans `docs/audit/05-client-application-map.md`.
 - `src/client/biomes/` est déjà organisé ; aucune réorganisation globale n'est justifiée.
 - La suite comprend des tests Vitest répartis entre `tests/core`, `tests/application` et `tests/client`, ainsi que `tests/browser/application.e2e.ts`.
 - La configuration Playwright stable reste séquentielle (`fullyParallel: false`, `workers: 1`) et utilise le reporter `list`. Ne pas modifier ces paramètres dans une tâche de nettoyage.
