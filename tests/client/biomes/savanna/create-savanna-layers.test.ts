@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 import { createSavannaRocks } from "@/client/biomes/savanna/create-savanna-rocks";
 import { createSavannaGrass } from "@/client/biomes/savanna/create-savanna-grass";
 import { createSavannaTrees } from "@/client/biomes/savanna/create-savanna-trees";
