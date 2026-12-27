@@ -1,3 +1,5 @@
+> **Mise à jour du statut (27 décembre 2026) :** ce document conserve la proposition d'architecture et ses justifications historiques. L'architecture Core / Application / Client est maintenant effectivement présente dans `src/`. Le Core est branché au pilote, Application possède l'horloge fixe et les états explicites, et Client contient les modèles, biomes, contrôles, audio et rendu. Les parties qui décrivent une « cible » restent des principes ou des extensions futures, pas une liste de fichiers à créer. Le point de concentration restant est `src/client/pilot.ts` ; voir [la carte du pilote](../audit/05-client-pilot-map.md).
+
 # Architecture cible — Instinct FoodChain
 
 ## 0. Statut
