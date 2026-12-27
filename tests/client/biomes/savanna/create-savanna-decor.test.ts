@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
 
 describe("createSavannaDecor", () => {
   it("creates the historical savanna grass, tree and rock batches", () => {
@@ -94,7 +94,7 @@ describe("createSavannaDecor", () => {
     tallMatrix.decompose(tallPosition, rotation, tallScale);
     shortMatrix.decompose(shortPosition, rotation, shortScale);
 
-    const firstZone = savannaPilotScenario.concealmentZones[0];
+    const firstZone = savannaScenario.concealmentZones[0];
     expect(Math.hypot(tallPosition.x - firstZone.x, tallPosition.z - firstZone.z))
       .toBeLessThan(firstZone.radius);
     expect(Math.hypot(shortPosition.x - firstZone.x, shortPosition.z - firstZone.z))
