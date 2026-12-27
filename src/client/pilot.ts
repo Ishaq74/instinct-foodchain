@@ -967,6 +967,8 @@ function updateMenuPreview(): void {
   renderer.domElement.dataset.previewActive = "true";
   renderer.domElement.dataset.previewPlayer = playerSpeciesId;
   renderer.domElement.dataset.previewAi = aiSpeciesId;
+  renderer.domElement.dataset.previewPlayerModelId = playerModel.group.uuid;
+  renderer.domElement.dataset.previewAiModelId = aiModel.group.uuid;
   renderer.domElement.dataset.previewPlayerPosition =
     playerModel.group.position.toArray().map((value) => value.toFixed(2)).join(",");
   renderer.domElement.dataset.previewAiPosition =
@@ -1276,15 +1278,17 @@ function startPilot(): void {
 
   flairTrail = createFlairTrail(match.playerDefinition.role);
   scene.add(flairTrail);
-  if (playerModel?.group.name !== `animal-model-${match.playerDefinition.id}`) {
+  if (playerModel === null || playerModel.group.name !== `animal-model-${match.playerDefinition.id}`) {
     playerModel?.dispose();
     playerModel = createAnimalModel(match.playerDefinition.id);
   }
-  if (aiModel?.group.name !== `animal-model-${match.aiDefinition.id}`) {
+  if (aiModel === null || aiModel.group.name !== `animal-model-${match.aiDefinition.id}`) {
     aiModel?.dispose();
     aiModel = createAnimalModel(match.aiDefinition.id);
   }
   scene.add(playerModel.group, aiModel.group);
+  renderer.domElement.dataset.matchPlayerModelId = playerModel.group.uuid;
+  renderer.domElement.dataset.matchAiModelId = aiModel.group.uuid;
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
   clashAiName.textContent = speciesName(match.aiDefinition.id);
