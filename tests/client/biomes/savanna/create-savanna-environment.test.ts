@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna-environment";
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
 
 function getSoilTexture(
