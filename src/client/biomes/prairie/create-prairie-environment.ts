@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
-import type { PilotScenario } from "@/client/biomes/pilot-scenario";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import type { MatchScenario } from "@/client/biomes/match-scenario";
 import { prairiePresentation, type PrairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
 import { createPrairieSky } from "@/client/biomes/prairie/create-prairie-sky";
 import { createPrairieGround } from "@/client/biomes/prairie/create-prairie-ground";
@@ -14,7 +14,7 @@ export type PrairieRandomSource = () => number;
  * The injected random source affects decoration only, never Core simulation.
  */
 export function createPrairieEnvironment(
-  scenario: PilotScenario = prairiePilotScenario,
+  scenario: MatchScenario = prairieScenario,
   presentation: PrairiePresentation = prairiePresentation,
   random: PrairieRandomSource = createBiomeVisualRandom(0x9a411e),
   windTime: { readonly value: number } = { value: 0 },
