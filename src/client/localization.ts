@@ -644,10 +644,10 @@ const TRANSLATIONS: readonly (readonly [string, string, string, string])[] = [
     "مفترس يتحكم به الذكاء الاصطناعي"
   ],
   [
-    "Lancer une partiee",
+    "Lancer une partie",
     "Start match",
-    "Iniciar matcho",
-    "ابدأ التجربة"
+    "Iniciar partida",
+    "ابدأ المباراة"
   ],
   [
     "Pause",
