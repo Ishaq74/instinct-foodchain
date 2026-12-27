@@ -1,33 +1,67 @@
 # Instinct: Food Chain Arena
 
-> **Documentation technique et mémoire du projet : [consulter le dossier docs/](docs/README.md).**
->
-> Les audits, les règles de gameplay observées, l'architecture cible, le registre des décisions et le plan de validation y sont conservés. Le README ci-dessous décrit la vision produit ; il ne constitue pas une preuve que chaque fonctionnalité est déjà implémentée.
+Instinct est un jeu 3D de survie animale asymétrique. Le dépôt contient aujourd'hui deux versions distinctes :
 
-## Le cœur du jeu
+- **Prototype de référence** : `index.html`, conservé pour comparer le comportement et le rendu historiques.
+- **Pilote structuré** : `pilot.html`, application TypeScript/Vite utilisant Three.js et l'architecture Core / Application / Client.
 
-- Matchs en ligne asymétriques : un joueur prédateur contre un ou plusieurs joueurs proies.
-- Duos de départ : lionne contre gazelle (savane), faucon contre lapin (prairie). Ensuite loup contre cerf, renard contre poule…
+Le pilote est jouable localement. Il ne faut toutefois pas confondre les fonctionnalités déjà présentes avec toutes les ambitions produit ci-dessous : le multijoueur, le matchmaking, la progression et les salons en ligne ne sont pas implémentés.
 
-- Victoire du prédateur s'il attrape la proie avant la fin du chrono, victoire de la proie si elle survit ou rejoint son terrier ou son troupeau.
+## Lancer le projet
 
-Le réalisme
+Prérequis : Node.js 26 LTS (version de référence du stack) et pnpm 10.
 
-- Chaque animal a ses vraies forces : la lionne a une pointe de vitesse courte et l'embuscade, la gazelle a l'endurance et les zigzags, le faucon le piqué et la vue perçante, le lapin la vitesse et les terriers.
-- Une jauge d'endurance et de faim : le prédateur s'épuise s'il rate trop d'attaques.
-- Les sens : odorat, ouïe et vue, avec le vent et les hautes herbes qui jouent sur la détection.
-- La communication animale : cris d'alerte entre proies, rugissements, marquage du territoire.
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## Le multijoueur
+Ouvrir ensuite [http://localhost:5173/pilot.html](http://localhost:5173/pilot.html).
 
-- Matchmaking en ligne avec le choix du camp, des salons privés entre potes, plus tard une IA pour jouer seul.
-- Progression : niveaux, compétences à débloquer par animal, skins naturels.
+Vérifications disponibles :
 
-| Environnement | Prédateurs | Proies |
-| --- | --- | --- |
-| Savane | Lionne, guépard, hyène | Gazelle de Thomson, zèbre, gnou, phacochère |
-| Prairie | Faucon, renard roux | Lapin de garenne, campagnol, perdrix |
-| Forêt | Loup gris, lynx | Cerf, lièvre variable, élan |
-| Désert | Fennec, aigle royal | Gerboise, lézard, sauterelle |
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e
+```
 
-- Quatre biomes : savane (herbes hautes, acacias), prairie (herbe, haies), forêt (conifères, sous-bois), désert (dunes, rochers).
+La suite Playwright complète est plus longue que les tests unitaires. Pour le détail des commandes et de la stratégie de validation, lire [la documentation](docs/README.md).
+
+## Gameplay actuellement couvert par le pilote
+
+- Match local asymétrique : le joueur incarne une proie ou un prédateur et l'IA contrôle le rôle opposé.
+- Sélection de biome et d'espèces compatibles.
+- Quatre environnements : savane, prairie, forêt et désert.
+- Quatorze espèces modélisées et sélectionnables selon le biome.
+- Déplacements, endurance, faim, perception, camouflage, actions, IA et conditions de victoire dans le Core.
+- Contrôles clavier et tactiles, caméra subjective / troisième personne, HUD, pause et résultat.
+- Audio synthétique, options graphiques, localisation française, anglaise, espagnole et arabe.
+
+La parité visuelle et fonctionnelle complète avec le prototype reste un travail de validation. Les animaux sélectionnés dans le menu doivent rester clairement visibles : c'est un critère d'immersion prioritaire. Les choix actuels ne prévoient ni espèces décoratives supplémentaires ni halos.
+
+## Vision produit
+
+Les orientations à long terme comprennent des matchs en ligne asymétriques, des salons privés, du matchmaking et une progression. Elles ne doivent pas être présentées comme des fonctions disponibles tant qu'elles ne sont pas développées et validées.
+
+| Biome | Prédateurs disponibles dans le pilote | Proies disponibles dans le pilote |
+|---|---|---|
+| Savane | Lionne, guépard | Gazelle, zèbre |
+| Prairie | Faucon, renard | Lapin |
+| Forêt | Loup, lynx | Cerf, lièvre |
+| Désert | Fennec, aigle royal | Gerboise |
+
+Le catalogue Core peut contenir des définitions supplémentaires ou des espèces évoquées dans la vision produit ; leur présence dans le catalogue ne garantit pas qu'elles soient jouables dans le pilote.
+
+## Architecture et décisions
+
+La structure réelle est organisée autour de :
+
+- `src/core/` : règles et état du jeu, indépendants du navigateur et de Three.js ;
+- `src/application/` : cycle de vie, commandes et horloge de simulation ;
+- `src/client/` : rendu, modèles, biomes, contrôles, audio et interface.
+
+Le point d'entrée Client `src/client/pilot.ts` reste un orchestrateur volumineux en cours de découpage raisonné. Les quatre dossiers `src/client/biomes/` sont déjà structurés par environnement et ne doivent pas être réorganisés sans défaut démontré.
+
+La documentation technique de référence commence dans [docs/README.md](docs/README.md).
