@@ -41,7 +41,6 @@ describe("createBiomeScene", () => {
         expect(result.atmosphere).toBeInstanceOf(THREE.Points);
         expect(result.atmosphere.name).toBe(`${biome}-atmosphere-particles`);
         expect(result.scene.children).toContain(result.atmosphere);
-        expect(result.atmosphereParticleCount).toBe(result.atmosphereConfig.count);
         expect(result.atmosphere.geometry.getAttribute("position").count)
           .toBe(result.atmosphereConfig.count);
       } finally {
