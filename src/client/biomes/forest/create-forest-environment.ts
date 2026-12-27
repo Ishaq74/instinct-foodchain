@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { forestScenario } from "@/client/biomes/forest/forest-match";
+import { forestScenario } from "@/client/biomes/forest/forest-scenario";
 import type { MatchScenario } from "@/client/biomes/match-scenario";
 import {
   forestPresentation,
