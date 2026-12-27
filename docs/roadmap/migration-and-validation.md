@@ -14,7 +14,7 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 | Tests unitaires et navigateur | Réalisé | Vitest, Playwright |
 | Core et données gameplay | Réalisé pour le périmètre actuel | src/core/ |
 | Cycle Application et horloge fixe | Réalisé | src/application/ |
-| Adaptateur Client et quatre biomes | Réalisé pour l'application actuel | src/client/ |
+| Adaptateur Client et quatre biomes | Réalisé pour l'application actuelle | src/client/ |
 | CI et typecheck automatisé | Réalisé sur `main` | .github/workflows/ci.yml, script typecheck |
 | Découpage de l'orchestrateur Client | À poursuivre | src/client/application.ts |
 | Parité visuelle et fonctionnelle complète | À valider | `index.html` vs `prototype.html` |
@@ -100,4 +100,4 @@ Aucun outil de lint ou formatage supplémentaire ne doit être ajouté sans beso
 
 ## 9. Multijoueur
 
-Le serveur autoritaire, matchmaking, synchronisation, sessions et persistance sont des chantiers futurs. Colyseus pourra être évalué à ce moment-là. Aucun package réseau n'est requis pour l'application local actuel.
+Le serveur autoritaire, matchmaking, synchronisation, sessions et persistance sont des chantiers futurs. Colyseus pourra être évalué à ce moment-là. Aucun package réseau n'est requis pour l'application locale actuelle.
