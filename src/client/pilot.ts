@@ -1584,6 +1584,8 @@ function renderMatch(deltaSeconds: number, timestampMilliseconds: number): void 
   const cameraVerticalOffset = cameraBob + cameraShake;
   renderer.domElement.dataset.cameraBob = cameraBob.toFixed(4);
   renderer.domElement.dataset.cameraShake = cameraShake.toFixed(4);
+  renderer.domElement.dataset.cameraShakeIntensity =
+    cameraShakeIntensity.toFixed(4);
 
   const forwardX = Math.sin(cameraYaw);
   const forwardZ = Math.cos(cameraYaw);
