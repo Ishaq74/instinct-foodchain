@@ -5,7 +5,7 @@ Instinct est un jeu 3D de survie animale asymétrique. Le dépôt contient aujou
 - **Prototype historique** : `prototype.html`, conservé pour comparer le comportement et le rendu historiques.
 - **Application principale** : `index.html`, application TypeScript/Vite utilisant Three.js et l'architecture Core / Application / Client.
 
-Le applicatione est jouable localement. Il ne faut toutefois pas confondre les fonctionnalités déjà présentes avec toutes les ambitions produit ci-dessous : le multijoueur, le matchmaking, la progression et les salons en ligne ne sont pas implémentés.
+L'application est jouable localement. Il ne faut toutefois pas confondre les fonctionnalités déjà présentes avec toutes les ambitions produit ci-dessous : le multijoueur, le matchmaking, la progression et les salons en ligne ne sont pas implémentés.
 
 ## Lancer le projet
 
@@ -29,7 +29,7 @@ pnpm test:e2e
 
 La suite Playwright complète est plus longue que les tests unitaires. Pour le détail des commandes et de la stratégie de validation, lire [la documentation](docs/README.md).
 
-## Gameplay actuellement couvert par le applicatione
+## Gameplay actuellement couvert par l'application
 
 - Match local asymétrique : le joueur incarne une proie ou un prédateur et l'IA contrôle le rôle opposé.
 - Sélection de biome et d'espèces compatibles.
@@ -45,14 +45,14 @@ La parité visuelle et fonctionnelle complète avec le prototype reste un travai
 
 Les orientations à long terme comprennent des matchs en ligne asymétriques, des salons privés, du matchmaking et une progression. Elles ne doivent pas être présentées comme des fonctions disponibles tant qu'elles ne sont pas développées et validées.
 
-| Biome | Prédateurs disponibles dans le applicatione | Proies disponibles dans le applicatione |
+| Biome | Prédateurs disponibles dans l'application | Proies disponibles dans l'application |
 |---|---|---|
 | Savane | Lionne, guépard | Gazelle, zèbre |
 | Prairie | Faucon, renard | Lapin |
 | Forêt | Loup, lynx | Cerf, lièvre |
 | Désert | Fennec, aigle royal | Gerboise |
 
-Le catalogue Core peut contenir des définitions supplémentaires ou des espèces évoquées dans la vision produit ; leur présence dans le catalogue ne garantit pas qu'elles soient jouables dans le applicatione.
+Le catalogue Core peut contenir des définitions supplémentaires ou des espèces évoquées dans la vision produit ; leur présence dans le catalogue ne garantit pas qu'elles soient jouables dans l'application.
 
 ## Architecture et décisions
 
