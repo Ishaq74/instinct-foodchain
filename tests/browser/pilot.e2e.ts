@@ -331,7 +331,9 @@ test("menu previews the selected animals and refreshes them with biome and role 
   await centerPilotSpawnRandomness(page);
   await page.getByTestId("start-button").click();
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
-  await expect(page.getByTestId("clash-intro")).toBeHidden({ timeout: 10_000 });
+  // Preview mode ends as soon as the match transition begins; waiting for the
+  // full 3.8-second intro would not add coverage to this menu-preview test.
+  await expect(page.getByTestId("clash-intro")).toBeVisible();
   await expect(canvas).toHaveAttribute("data-preview-active", "false");
   expect(browserErrors).toEqual([]);
 });
