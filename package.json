@@ -4,14 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --isolate=false",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:watch": "vitest",
+    "test:watch": "vitest --isolate=false",
     "test:e2e": "playwright test",
-    "test:changed": "vitest run --changed",
-    "test:related": "vitest related --run"
+    "test:changed": "vitest run --isolate=false --changed",
+    "test:related": "vitest related --run --isolate=false"
   },
   "keywords": [],
   "author": "",
