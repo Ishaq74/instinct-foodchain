@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
 import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairiePilotScenario } from "@/client/biomes/prairie/prairie-pilot";
-import { randomizePilotScenario } from "@/client/biomes/pilot-scenario";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
 
 describe("createPrairieEnvironment", () => {
   it("builds the meadow ground, sky, plant layers, water and refuge", () => {
     const scene = createPrairieEnvironment(
-      prairiePilotScenario,
+      prairieScenario,
       prairiePresentation,
       () => 0.5,
     );
@@ -59,7 +59,7 @@ describe("createPrairieEnvironment", () => {
   });
 
   it("uses the same 30 historical cover patches for prairie grass and Core zones", () => {
-    const scenario = randomizePilotScenario(prairiePilotScenario, () => 0.5);
+    const scenario = randomizeMatchScenario(prairieScenario, () => 0.5);
     const scene = createPrairieEnvironment(
       scenario,
       prairiePresentation,
@@ -92,7 +92,7 @@ describe("createPrairieEnvironment", () => {
     expect(() => createPrairieEnvironment()).not.toThrow();
     expect(() =>
       createPrairieEnvironment({
-        ...prairiePilotScenario,
+        ...prairieScenario,
         biome: "savanna",
       }),
     ).toThrow('The prairie environment requires a "prairie" scenario.');
