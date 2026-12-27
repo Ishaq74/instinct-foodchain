@@ -23,6 +23,7 @@ import {
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
+import { combineMatchInputSnapshots } from "@/client/combine-match-input-snapshots";
 import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
@@ -1549,44 +1550,10 @@ function handleFrameEvents(
 }
 
 function createInputSnapshot() {
-  const keyboardSnapshot = keyboard.createSnapshot(cameraYaw);
-  const touchSnapshot = touch.createSnapshot(cameraYaw);
-  let moveX =
-    keyboardSnapshot.held.playerMovement.moveX +
-    touchSnapshot.held.playerMovement.moveX;
-  let moveZ =
-    keyboardSnapshot.held.playerMovement.moveZ +
-    touchSnapshot.held.playerMovement.moveZ;
-  const magnitude = Math.hypot(moveX, moveZ);
-  if (magnitude > 1) {
-    moveX /= magnitude;
-    moveZ /= magnitude;
-  }
-
-  return {
-    held: {
-      playerMovement: {
-        moveX,
-        moveZ,
-        runRequested:
-          keyboardSnapshot.held.playerMovement.runRequested ||
-          touchSnapshot.held.playerMovement.runRequested,
-      },
-    },
-    oneShot: {
-      ...(keyboardSnapshot.oneShot.playerAction === undefined
-        ? touchSnapshot.oneShot.playerAction === undefined
-          ? {}
-          : { playerAction: touchSnapshot.oneShot.playerAction }
-        : { playerAction: keyboardSnapshot.oneShot.playerAction }),
-      cryRequested:
-        keyboardSnapshot.oneShot.cryRequested ||
-        touchSnapshot.oneShot.cryRequested,
-      manualFlairRequested:
-        keyboardSnapshot.oneShot.manualFlairRequested ||
-        touchSnapshot.oneShot.manualFlairRequested,
-    },
-  };
+  return combineMatchInputSnapshots(
+    keyboard.createSnapshot(cameraYaw),
+    touch.createSnapshot(cameraYaw),
+  );
 }
 
 let diagnosticWindowStartedAt: number | null = null;
