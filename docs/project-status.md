@@ -54,7 +54,7 @@ La réutilisation des modèles animaux entre menu et match est déjà en place. 
 
 ## 6. Dette structurelle et qualité
 
-- `src/client/pilot.ts` compte environ 2 316 lignes. Il orchestre encore renderer, scènes, préférences, localisation, menu, modèles, HUD, transitions, caméra, entrées et diagnostics. C'est le principal point de concentration Client.
+- `src/client/pilot.ts` reste le principal point de concentration Client : il orchestre renderer, scènes, préférences, localisation, menu, modèles, HUD, transitions, caméra, entrées et diagnostics. Une première extraction pure de sélection d'espèces est maintenant dans `src/client/biomes/get-pilot-species-options.ts`, avec couverture des quatre biomes et des deux rôles. La carte et l'ordre des extractions suivantes sont dans `docs/audit/05-client-pilot-map.md`.
 - `src/client/biomes/` est déjà organisé ; aucune réorganisation globale n'est justifiée.
 - La suite comprend des tests Vitest répartis entre `tests/core`, `tests/application` et `tests/client`, ainsi que `tests/browser/pilot.e2e.ts`.
 - La configuration Playwright stable reste séquentielle (`fullyParallel: false`, `workers: 1`) et utilise le reporter `list`. Ne pas modifier ces paramètres dans une tâche de nettoyage.
