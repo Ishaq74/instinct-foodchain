@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { forestPilotScenario } from "@/client/biomes/forest/forest-pilot";
-import type { PilotScenario } from "@/client/biomes/pilot-scenario";
+import { forestScenario } from "@/client/biomes/forest/forest-match";
+import type { MatchScenario } from "@/client/biomes/match-scenario";
 import {
   forestPresentation,
   type ForestPresentation,
@@ -16,7 +16,7 @@ export type ForestRandomSource = () => number;
  * Assembles the forest scene from its sky, ground, vegetation and gameplay zones.
  */
 export function createForestEnvironment(
-  scenario: PilotScenario = forestPilotScenario,
+  scenario: MatchScenario = forestScenario,
   presentation: ForestPresentation = forestPresentation,
   random: ForestRandomSource = createBiomeVisualRandom(0xf04e57),
   windTime: { readonly value: number } = { value: 0 },
