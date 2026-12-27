@@ -1,3 +1,5 @@
+> **Portée et statut (27 décembre 2026) :** ce document est une matrice de comparaison prototype / pilote. Les constats « absent » ou « à migrer » décrivent l'état au moment de leur rédaction et ne doivent pas être lus comme l'état actuel sans revalidation. Le pilote dispose maintenant de quatre biomes, de quatorze modèles d'espèces, du cycle Application, des contrôles, de l'interface et des effets décrits dans [l'état courant](../project-status.md). Les validations visuelles comparatives restent à faire ; ne pas assimiler présence du code et parité visuelle confirmée.
+
 # Audit 04 — Parité fonctionnelle prototype / application migrée
 
 ## 0. Périmètre et niveau de preuve
