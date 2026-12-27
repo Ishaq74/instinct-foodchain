@@ -1277,7 +1277,18 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   const browserErrors = collectBrowserErrors(page);
 
   await openPilot(page);
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-preview-player-model-id", /.+/);
+  await expect(canvas).toHaveAttribute("data-preview-ai-model-id", /.+/);
+  const previewPlayerModelId = await canvas.getAttribute("data-preview-player-model-id");
+  const previewAiModelId = await canvas.getAttribute("data-preview-ai-model-id");
+  if (previewPlayerModelId === null || previewAiModelId === null) {
+    throw new Error("The menu preview did not expose its animal model identities.");
+  }
+
   await startPilotMatch(page);
+  await expect(canvas).toHaveAttribute("data-match-player-model-id", previewPlayerModelId);
+  await expect(canvas).toHaveAttribute("data-match-ai-model-id", previewAiModelId);
 
   const resultPanel = page.getByTestId("result-panel");
   const menu = page.getByTestId("pilot-menu");
@@ -1337,8 +1348,12 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await expect(lastResult).toContainText(resultTitle);
   await expect(lastResult).toContainText(resultDescription);
   await expect(lastResult).toContainText(resultStats);
+  await expect(canvas).toHaveAttribute("data-preview-player-model-id", previewPlayerModelId);
+  await expect(canvas).toHaveAttribute("data-preview-ai-model-id", previewAiModelId);
 
   await startPilotMatch(page);
+  await expect(canvas).toHaveAttribute("data-match-player-model-id", previewPlayerModelId);
+  await expect(canvas).toHaveAttribute("data-match-ai-model-id", previewAiModelId);
   await expect(page.getByTestId("pilot-menu")).toBeHidden();
   await expect(page.getByTestId("pilot-hud")).toBeVisible();
   await expect(page.getByTestId("pause-button")).toBeVisible();
