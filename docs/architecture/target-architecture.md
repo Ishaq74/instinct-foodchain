@@ -1,4 +1,4 @@
-> **Mise à jour du statut (27 décembre 2026) :** ce document conserve la proposition d'architecture et ses justifications historiques. L'architecture Core / Application / Client est maintenant effectivement présente dans `src/`. Le Core est branché au pilote, Application possède l'horloge fixe et les états explicites, et Client contient les modèles, biomes, contrôles, audio et rendu. Les parties qui décrivent une « cible » restent des principes ou des extensions futures, pas une liste de fichiers à créer. Le point de concentration restant est `src/client/pilot.ts` ; voir [la carte du pilote](../audit/05-client-pilot-map.md).
+> **Mise à jour du statut (27 décembre 2026) :** ce document conserve la proposition d'architecture et ses justifications historiques. L'architecture Core / Application / Client est maintenant effectivement présente dans `src/`. Le Core est branché au applicatione, Application possède l'horloge fixe et les états explicites, et Client contient les modèles, biomes, contrôles, audio et rendu. Les parties qui décrivent une « cible » restent des principes ou des extensions futures, pas une liste de fichiers à créer. Le point de concentration restant est `src/client/application.ts` ; voir [la carte du applicatione](../audit/05-client-application-map.md).
 
 # Architecture cible — Instinct FoodChain
 
@@ -402,7 +402,7 @@ Aucune dépendance par habitude ou pour suivre une mode.
 
 ### Horloge de simulation fixe — premier contrat Application
 
-Le module `src/application/fixed-step-clock.ts` convertit un temps écoulé variable en un nombre borné de pas de simulation fixes. Il ne planifie pas les frames et n'appelle pas le Core : le pilote Client fournit le temps écoulé, puis exécute `steps` appels avec `FIXED_STEP_SECONDS`.
+Le module `src/application/fixed-step-clock.ts` convertit un temps écoulé variable en un nombre borné de pas de simulation fixes. Il ne planifie pas les frames et n'appelle pas le Core : le applicatione Client fournit le temps écoulé, puis exécute `steps` appels avec `FIXED_STEP_SECONDS`.
 
 Règles implémentées :
 - fréquence cible : 60 pas par seconde (`1 / 60` seconde par pas) ;
@@ -412,26 +412,26 @@ Règles implémentées :
 - `interpolationAlpha` expose la fraction du pas restant pour une interpolation de rendu ultérieure ;
 - entrées invalides (temps négatif, non fini ou accumulateur hors intervalle) rejetées.
 
-Quand la partie est en pause ou terminée, le pilote ne doit pas appeler le Core. Il doit également ne pas accumuler le temps mural écoulé pendant cette période ; au retour en jeu, il repart avec le reliquat valide, sans rattrapage de la pause. La gestion de visibilité de l'onglet et le branchement à la boucle du navigateur restent à traiter dans le Client.
+Quand la partie est en pause ou terminée, le applicatione ne doit pas appeler le Core. Il doit également ne pas accumuler le temps mural écoulé pendant cette période ; au retour en jeu, il repart avec le reliquat valide, sans rattrapage de la pause. La gestion de visibilité de l'onglet et le branchement à la boucle du navigateur restent à traiter dans le Client.
 
 Le plafonnement de 50 ms reprend la borne haute du `dt` historique du prototype. Le passage à 60 Hz rend les mises à jour régulières, mais le nombre de tirages aléatoires par seconde peut différer du prototype : ce comportement devra être vérifié lors de l'intégration et des tests de caractérisation.
 
 
 ### Préparation du branchement de la boucle fixe
 
-La relecture du prototype précise les contraintes appliquées par le pilote Client :
+La relecture du prototype précise les contraintes appliquées par le applicatione Client :
 
 - La boucle active historique est `rend.setAnimationLoop` ; elle calcule `dt = clamp((t - last) / 1000, 0.001, 0.05)`, appelle `update(dt)` si une partie existe et n'est pas en pause, puis rend la scène.
 - Une seconde boucle `requestAnimationFrame` gère des éléments de présentation et des statistiques. Elle ne doit pas être confondue avec la simulation.
 - `update(dt)` échantillonne des commandes maintenues (déplacement, sprint) et consomme aussi des commandes ponctuelles (attaque/esquive, cri, signal F, changement de vue) en les remettant à zéro. Avec plusieurs ticks dans une même image, les commandes maintenues doivent être appliquées à chaque tick, tandis qu'une commande ponctuelle ne doit être consommée qu'une fois.
 - La pause historique est déclenchée par le panneau d'options. Le cycle de vie Application représente désormais explicitement cette pause.
-- La boucle de simulation historique ne teste pas `document.hidden` avant son avancement. Le navigateur peut ralentir les callbacks en arrière-plan ; le nouveau pilote ne devra pas transformer ce temps d'absence en rattrapage massif.
+- La boucle de simulation historique ne teste pas `document.hidden` avant son avancement. Le navigateur peut ralentir les callbacks en arrière-plan ; le nouveau applicatione ne devra pas transformer ce temps d'absence en rattrapage massif.
 
-Politique appliquée par le pilote Client : à l'entrée en pause ou lorsque le document devient caché, ne plus fournir de temps écoulé à l'horloge ; à la reprise ou au retour au premier plan, réinitialiser la référence temporelle du pilote pour ignorer le temps passé hors simulation. Le reliquat inférieur à un tick est conservé. Cela ne force pas une pause de partie lors du changement d'onglet : cela suspend simplement l'avancement local jusqu'au retour.
+Politique appliquée par le applicatione Client : à l'entrée en pause ou lorsque le document devient caché, ne plus fournir de temps écoulé à l'horloge ; à la reprise ou au retour au premier plan, réinitialiser la référence temporelle du applicatione pour ignorer le temps passé hors simulation. Le reliquat inférieur à un tick est conservé. Cela ne force pas une pause de partie lors du changement d'onglet : cela suspend simplement l'avancement local jusqu'au retour.
 
 L'interpolation n'est pas encore implémentée. Si elle est ajoutée, le Client devra conserver les deux derniers états de présentation et utiliser `interpolationAlpha`, sans modifier l'état autoritaire Core.
 
-Le contrat d'entrée est maintenant implémenté dans `src/application/match-input.ts`. Le pilote Application peut donc préparer un snapshot distinct de commandes maintenues et ponctuelles avant de distribuer les ticks.
+Le contrat d'entrée est maintenant implémenté dans `src/application/match-input.ts`. Le applicatione Application peut donc préparer un snapshot distinct de commandes maintenues et ponctuelles avant de distribuer les ticks.
 
 
 ### Contrat des entrées pour les ticks fixes
@@ -462,7 +462,7 @@ Le module `src/application/advance-match-fixed-steps.ts` relie maintenant le con
 
 Le résultat expose `executedSteps` et `oneShotConsumed`. Le Client garde donc son snapshot ponctuel tant qu'aucun tick ne l'a consommé, puis vide son tampon après le premier tick exécuté. Si la partie est déjà terminée, aucun tick ni aucune commande ne sont traités.
 
-Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le pilote Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
+Ce module n'accède ni à l'horloge murale, ni au navigateur, ni aux périphériques. Il ne planifie pas les frames et ne remplace pas le applicatione Client : il exécute seulement un nombre de ticks déjà calculé. La borne de trois ticks par frame reste garantie par l'utilisation de `advanceFixedStepClock()`, qui plafonne le temps accepté à 50 ms.
 
 
 ### Validation du scénario de victoire multi-ticks
@@ -475,18 +475,18 @@ Le fixture a été rendu déterministe en plaçant initialement les deux animaux
 
 Le module `src/client/advance-client-match-frame.ts` constitue le premier adaptateur de frame Client, volontairement sans DOM ni Three.js. Il compose les contrats existants sans déplacer de règle gameplay :
 
-1. il reçoit le temps mural écoulé fourni par le pilote navigateur ;
+1. il reçoit le temps mural écoulé fourni par le applicatione navigateur ;
 2. il ne convertit ce temps en ticks que si l'état Application est `playing` ;
 3. il appelle `advanceFixedStepClock()`, puis `advanceMatchFixedSteps()` ;
 4. il conserve le reliquat inférieur à un tick pour la prochaine image ;
 5. il promeut un état dont Core a enregistré la victoire vers `finished` ;
 6. il retourne les frames exécutées afin que le rendu puisse traiter les événements dans leur ordre.
 
-En menu, pause ou fin, il ne consomme aucun temps et ne déclenche aucun tick. Le reliquat déjà accumulé est conservé. Le pilote navigateur réinitialise son horodatage de référence à la reprise ou au retour d'un onglet masqué : conserver le reliquat ne signifie pas ajouter le temps passé en arrière-plan.
+En menu, pause ou fin, il ne consomme aucun temps et ne déclenche aucun tick. Le reliquat déjà accumulé est conservé. Le applicatione navigateur réinitialise son horodatage de référence à la reprise ou au retour d'un onglet masqué : conserver le reliquat ne signifie pas ajouter le temps passé en arrière-plan.
 
 Le module ne lit pas lui-même `performance.now()`, ne programme pas de `requestAnimationFrame` et ne manipule pas le clavier. Il reste donc déterministe et testable dans Vitest. Le Client conserve ses commandes ponctuelles tant que `oneShotConsumed` vaut `false`, puis les retire après consommation. Les commandes maintenues sont échantillonnées à chaque image.
 
-Le pilote `index.html` relie maintenant cet adaptateur à une scène Three.js minimale, aux commandes clavier/souris, à une caméra, à un HUD, à la pause et à la visibilité de l'onglet. Il valide une première tranche jouable gazelle contre lionne, sans prétendre remplacer les modèles, les biomes, les sons ou l'interface du jeu final. Le prototype historique `prototype.html` demeure inchangé.
+Le applicatione `index.html` relie maintenant cet adaptateur à une scène Three.js minimale, aux commandes clavier/souris, à une caméra, à un HUD, à la pause et à la visibilité de l'onglet. Il valide une première tranche jouable gazelle contre lionne, sans prétendre remplacer les modèles, les biomes, les sons ou l'interface du jeu final. Le prototype historique `prototype.html` demeure inchangé.
 
 Le raccordement Client retourne également la même référence d'état Application lorsqu'une frame ne produit aucun tick. Seul le reliquat de l'horloge évolue alors. Cela évite une nouvelle enveloppe d'état et des mises à jour de présentation inutiles ; aucune commande ponctuelle n'est consommée.
 
@@ -508,14 +508,14 @@ Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `Mat
 
 L'application migrée est maintenant l'entrée principale du dépôt :
 
-- `index.html` charge `src/client/pilot.ts` et est servi directement à la racine (`/`) par Vite.
+- `index.html` charge `src/client/application.ts` et est servi directement à la racine (`/`) par Vite.
 - `prototype.html` conserve le prototype historique, sans modification de son contenu, pour les comparaisons fonctionnelles et visuelles.
 - `vite.config.mts` construit explicitement les deux entrées : `main` pour l'application et `prototype` pour la référence historique.
 - `playwright.config.ts` démarre le serveur sur `/`. Le helper des tests navigateur ouvre cette entrée ; un test dédié vérifie que `/prototype.html` reste accessible.
 
 Le point d'entrée TypeScript compose désormais le Core, Application et Client pour les quatre biomes et les quatorze espèces sélectionnables. Il gère aussi les modèles de prévisualisation, l'interface, les options, l'audio, les contrôles clavier/tactiles, les transitions et le rendu Three.js.
 
-La présence de l'application à la racine ne constitue pas, à elle seule, une preuve de parité visuelle complète. Les comparaisons des quatre biomes, des modèles, du menu, du Clash Intro, de l'audio et des contrôles réels restent à valider. Le découpage de `src/client/pilot.ts` est volontairement différé jusqu'à la clôture de cette validation.
+La présence de l'application à la racine ne constitue pas, à elle seule, une preuve de parité visuelle complète. Les comparaisons des quatre biomes, des modèles, du menu, du Clash Intro, de l'audio et des contrôles réels restent à valider. Le découpage de `src/client/application.ts` est volontairement différé jusqu'à la clôture de cette validation.
 
 ### Vérification manuelle des deux entrées
 
