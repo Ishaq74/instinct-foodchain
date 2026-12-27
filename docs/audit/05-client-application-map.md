@@ -1,8 +1,8 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 27 décembre 2026.
-Fichier étudié : `src/client/application.ts` (environ 2 316 lignes avant la première extraction).
-Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime.
+Fichier étudié : `src/client/application.ts` (2 215 lignes au commit `27820ea760922fcc5f6c0aaff19a2954e6606a19`).
+Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent ce commit et devront être recalées après les extractions suivantes.
 
 ## 1. Diagnostic
 
@@ -29,19 +29,18 @@ L'application orchestre ces modules ; il ne faut pas réimplémenter leurs respo
 
 ## 3. Carte interne
 
-| Zone approximative avant extraction | Responsabilités | Couplages principaux |
+| Zone actuelle | Responsabilités | Couplages principaux |
 |---|---|---|
-| Imports et éléments DOM (1–180) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
-| Préférences et diagnostics (180–622) | localStorage, langue, raccourcis, réglages audio/vidéo, journal, vignette | DOM, renderer, navigateur, audio |
-| Construction de scène (623–732) | sélection scénario, constructeur biome, atmosphère, métriques de création | renderer, temps, journal, présentations et scénarios |
-| Sélection et prévisualisation (786–1157) | espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
-| Interface et transitions (1158–1415) | messages, panneaux, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
-| HUD et rendu (1416–1647) | caméra, modèles, flair, HUD, événements de frame | état Core, Three.js, audio, effets |
-| Entrées et diagnostics (1648–1747) | snapshot d'entrée, overlay développeur et métriques | clavier/tactile, renderer, état de match |
-| Boucle de rendu (1748–1955) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
-| Événements et cycle de vie navigateur (1956–fin) | listeners DOM/window, clavier, pointeurs, resize, pagehide, démarrage | DOM, entrées, renderer, Application, audio |
-
-Les numéros de ligne sont indicatifs et correspondent à la lecture initiale ; ils changent à chaque extraction.
+| Imports et éléments DOM (1–182) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
+| Préférences, langue et raccourcis (183–550, 654–695) | localStorage, migration des préférences, réglages audio/vidéo, traduction, raccourcis | DOM, renderer, navigateur, audio |
+| Renderer et composition du biome (551–653) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
+| État de match, sélection et prévisualisation (696–1066) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
+| Messages, panneaux et transitions (1067–1318) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
+| HUD et rendu des modèles (1319–1550) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
+| Entrées et diagnostics (1551–1650) | snapshot d'entrée, overlay développeur et métriques | clavier/tactile, renderer, état de match |
+| Boucle de rendu (1651–1856) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
+| Réglages et événements de menu (1857–2009) | resize, options, sélection, paramètres et actions de match | DOM, préférences, Application |
+| Entrées tactiles/clavier et cycle de vie (2010–2215) | joystick, pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
 
 ## 4. Première extraction réalisée
 
@@ -55,6 +54,25 @@ La sélection des espèces compatibles était une règle de présentation pure c
 Cette logique est maintenant portée par `src/client/biomes/get-match-species-options.ts`. L'application ne fait plus que transmettre le biome et le rôle puis appliquer le résultat aux éléments HTML.
 
 Le test `tests/client/biomes/get-match-species-options.test.ts` couvre les quatre biomes et les deux rôles, y compris l'ordre des espèces. Cette extraction ne change ni le catalogue Core, ni la persistance, ni le gameplay.
+
+
+## 4 bis. Deuxième extraction réalisée — composition des scènes biome
+
+Le constructeur de scène a été déplacé dans `src/client/biomes/create-biome-scene.ts`.
+
+Le module reçoit le biome, la référence temporelle partagée avec les shaders et, si nécessaire, un scénario précis. Il retourne un objet `BiomeScene` qui regroupe :
+- la scène Three.js créée par le constructeur du biome ;
+- le scénario exact utilisé par cette scène ;
+- les particules d'atmosphère ajoutées à cette scène ;
+- la configuration nécessaire à leur mise à jour.
+
+L'orchestrateur conserve la responsabilité des effets de bord propres à l'application : mise à jour des attributs de diagnostic du canvas, mesure de durée et remplacement de la scène active. Il possède maintenant une seule référence `currentBiomeScene` pour retrouver le scénario, l'atmosphère et sa configuration, au lieu de plusieurs variables mutables indépendantes.
+
+Les quatre constructeurs d'environnement, leurs présentations, leurs scénarios, les paramètres de l'atmosphère et la référence `biomeWindTime` sont transmis sans changement de valeurs. Les trois chemins de reconstruction (changement de biome, démarrage d'une partie, retour au menu) passent par le même remplacement de scène.
+
+Le test `tests/client/biomes/create-biome-scene.test.ts` vérifie les quatre associations biome/scénario, l'ajout de l'atmosphère, le scénario personnalisé et le rejet d'un scénario d'un autre biome. Les scènes de test libèrent leurs géométries et matériaux.
+
+Cette extraction ne déplace aucune règle de gameplay et ne modifie aucun constructeur d'environnement. Elle rend explicite la propriété des ressources associées à une scène ; la validation visuelle des transitions reste nécessaire.
 
 ## 5. Ordre recommandé pour les extractions suivantes
 
