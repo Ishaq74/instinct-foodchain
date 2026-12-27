@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
 import { createPrairieGrass } from "@/client/biomes/prairie/create-prairie-grass";
 import { createPrairieRocks } from "@/client/biomes/prairie/create-prairie-rocks";
 import { createPrairieHedgerows } from "@/client/biomes/prairie/create-prairie-hedgerows";
