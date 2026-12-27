@@ -1,6 +1,6 @@
 # Instinct FoodChain — documentation de référence
 
-Cette documentation décrit l'état réel du dépôt et conserve l'historique de la migration. Les audits du prototype ne décrivent pas automatiquement le comportement du pilote actuel.
+Cette documentation décrit l'état réel du dépôt et conserve l'historique de la migration. `index.html` est l'application principale migrée ; `prototype.html` est la référence historique conservée.
 
 ## Ordre de lecture
 
@@ -28,11 +28,11 @@ Une proposition ne devient pas une décision validée par répétition. Une fonc
 ## Référence de l'état courant
 
 - Dépôt : `Ishaq74/instinct-foodchain`.
-- Branche d'audit : `audit-and-client-cleanup`, créée depuis `main` au commit `73474028b8fe7868fa75e6e2628ac5770e9525b4`.
-- Entrée prototype : `index.html`.
-- Entrée pilote : `pilot.html`.
+- Branche de travail : `main`.
+- Entrée principale : `index.html` (application TypeScript/Vite).
+- Prototype historique : `prototype.html`.
 - Architecture : `src/core/`, `src/application/`, `src/client/`.
-- Audit statique ; les modifications de cette branche doivent encore être validées localement. Aucun résultat de test ne sera revendiqué sans exécution.
+- Le basculement des entrées est commité sur `main`. Les suites de validation doivent être exécutées localement après ce changement ; aucun résultat n'est présumé.
 
 Les SHA de fichiers des audits historiques identifient les versions lues à leur date de rédaction ; ils ne sont pas des références immuables de l'état courant.
 
@@ -47,7 +47,7 @@ Les SHA de fichiers des audits historiques identifient les versions lues à leur
 7. Tests et documentation font partie du développement.
 8. Toute extraction doit avoir des tests ciblés et une validation de non-régression.
 9. Distinguer faits, hypothèses, propositions et décisions.
-10. Ne pas supprimer le prototype avant validation de son remplacement.
+10. Conserver `prototype.html` comme référence tant que les comparaisons de parité sont utiles.
 
 ## Mise à jour obligatoire
 
