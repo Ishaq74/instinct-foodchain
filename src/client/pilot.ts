@@ -1246,6 +1246,13 @@ function startPilot(): void {
 
   const setup = selectedSetup();
   const scenario = randomizePilotScenario(currentScenario);
+
+  // Validate and build the lightweight gameplay state before rebuilding the
+  // biome scene or touching the current menu preview.
+  const match = createPilotMatch(
+    { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
+    scenario,
+  );
   const previousScene = scene;
 
   if (flairTrail !== null) {
@@ -1253,16 +1260,10 @@ function startPilot(): void {
     disposeFlairTrail(flairTrail);
     flairTrail = null;
   }
-  if (playerModel !== null) {
-    scene.remove(playerModel.group);
-    playerModel.dispose();
-    playerModel = null;
-  }
-  if (aiModel !== null) {
-    scene.remove(aiModel.group);
-    aiModel.dispose();
-    aiModel = null;
-  }
+  // Animal models are independent of their parent scene. Detach them here and
+  // reuse them for the match instead of disposing and rebuilding the preview.
+  playerModel && scene.remove(playerModel.group);
+  aiModel && scene.remove(aiModel.group);
 
   scene = createBiomeScene(currentBiome, scenario);
   renderer.domElement.dataset.biome = currentBiome;
@@ -1273,14 +1274,16 @@ function startPilot(): void {
   disposeScene(previousScene);
   setRefugeMarkerX(scenario.refuge.x);
 
-  const match = createPilotMatch(
-    { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
-    scenario,
-  );
   flairTrail = createFlairTrail(match.playerDefinition.role);
   scene.add(flairTrail);
-  playerModel = createAnimalModel(match.playerDefinition.id);
-  aiModel = createAnimalModel(match.aiDefinition.id);
+  if (playerModel?.group.name !== `animal-model-${match.playerDefinition.id}`) {
+    playerModel?.dispose();
+    playerModel = createAnimalModel(match.playerDefinition.id);
+  }
+  if (aiModel?.group.name !== `animal-model-${match.aiDefinition.id}`) {
+    aiModel?.dispose();
+    aiModel = createAnimalModel(match.aiDefinition.id);
+  }
   scene.add(playerModel.group, aiModel.group);
   pendingMatch = match;
   clashPlayerName.textContent = speciesName(match.playerDefinition.id);
@@ -1375,16 +1378,10 @@ function returnToMenuScreen(): void {
     disposeFlairTrail(flairTrail);
     flairTrail = null;
   }
-  if (playerModel !== null) {
-    scene.remove(playerModel.group);
-    playerModel.dispose();
-    playerModel = null;
-  }
-  if (aiModel !== null) {
-    scene.remove(aiModel.group);
-    aiModel.dispose();
-    aiModel = null;
-  }
+  // Keep the match models alive: the menu preview uses the same selected
+  // species, so it can reuse these objects after the biome scene is replaced.
+  playerModel && scene.remove(playerModel.group);
+  aiModel && scene.remove(aiModel.group);
 
   scene = createBiomeScene(currentBiome);
   renderer.domElement.dataset.biome = currentBiome;
@@ -1393,6 +1390,8 @@ function returnToMenuScreen(): void {
   applyRenderQualityMode(renderQualityMode);
   if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
   disposeScene(previousScene);
+  if (playerModel !== null) scene.add(playerModel.group);
+  if (aiModel !== null) scene.add(aiModel.group);
 
   updatePanels();
   playerAnimationPhase = 0;
