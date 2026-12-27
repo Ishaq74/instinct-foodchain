@@ -1229,7 +1229,7 @@ function setRefugeMarkerX(x: number): void {
   renderer.domElement.dataset.refugeX = String(x);
 }
 
-function startMatch(): void {
+function startSelectedMatch(): void {
   if (applicationState.status !== "menu" || clashIntro !== null) return;
   renderer.domElement.dataset.previewActive = "false";
   keyboard.releaseAllHeldKeys();
@@ -1316,7 +1316,7 @@ function startMatch(): void {
   showMessage("");
   updatePanels();
 }
-function pauseMatch(): void {
+function pauseCurrentMatch(): void {
   if (applicationState.status !== "playing") return;
   pauseView = "menu";
   applicationState = pauseMatch(applicationState);
@@ -1348,7 +1348,7 @@ function closePauseOptions(): void {
   updatePanels();
 }
 
-function resumeMatch(): void {
+function resumeCurrentMatch(): void {
   if (applicationState.status !== "paused") return;
   if (pauseView === "options") {
     closePauseOptions();
@@ -2091,11 +2091,11 @@ exposureInput.addEventListener("input", () => applyExposure(Number(exposureInput
 shadowsSelect.addEventListener("change", () => applyShadows(shadowsSelect.value));
 renderQualitySelect.addEventListener("change", () => applyRenderQualityMode(renderQualitySelect.value));
 developerModeSelect.addEventListener("change", () => applyDeveloperMode(developerModeSelect.value === "on"));
-requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startMatch);
-pauseButton.addEventListener("click", pauseMatch);
+requiredElement<HTMLButtonElement>("start-button").addEventListener("click", startSelectedMatch);
+pauseButton.addEventListener("click", pauseCurrentMatch);
 pauseOptionsButton.addEventListener("click", openPauseOptions);
 pauseOptionsBackButton.addEventListener("click", closePauseOptions);
-requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumeMatch);
+requiredElement<HTMLButtonElement>("resume-button").addEventListener("click", resumeCurrentMatch);
 requiredElement<HTMLButtonElement>("menu-button").addEventListener("click", returnToMenuScreen);
 
 function createCurrentPlayerAction() {
@@ -2207,9 +2207,9 @@ window.addEventListener("keydown", (event: KeyboardEvent) => {
   }
   if (event.code === "Escape") {
     event.preventDefault();
-    if (applicationState.status === "playing") pauseMatch();
+    if (applicationState.status === "playing") pauseCurrentMatch();
     else if (applicationState.status === "paused" && pauseView === "options") closePauseOptions();
-    else if (applicationState.status === "paused") resumeMatch();
+    else if (applicationState.status === "paused") resumeCurrentMatch();
     return;
   }
 
