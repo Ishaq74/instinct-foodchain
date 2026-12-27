@@ -40,7 +40,7 @@ async function closeMenuOptions(page: Page): Promise<void> {
 async function openPilot(page: Page): Promise<void> {
   // Module scripts are ready at DOMContentLoaded; later assertions wait for
   // the specific UI or WebGL state they need instead of blocking on "load".
-  await page.goto("/pilot.html", { waitUntil: "domcontentloaded" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
 }
 
 async function centerPilotSpawnRandomness(page: Page): Promise<void> {
@@ -1350,4 +1350,12 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
   await expect(page.getByTestId("pause-button")).toBeVisible();
 
   expect(browserErrors).toEqual([]);
+});
+
+
+test("the historical prototype remains available at /prototype.html", async ({ page }) => {
+  await page.goto("/prototype.html", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveTitle(/Instinct/);
+  await expect(page.locator("#menu")).toBeVisible();
+  await expect(page.locator("#fight")).toBeVisible();
 });
