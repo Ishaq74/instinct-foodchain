@@ -1682,10 +1682,10 @@ function animate(timestamp: number): void {
   lastAtmosphereTimestamp = timestamp;
   const match = currentMatch();
   updateBiomeAtmosphere(
-      currentBiomeScene.atmosphere,
-      currentBiomeScene.atmosphereConfig,
-      atmosphereDelta,
-      timestamp,
+    currentBiomeScene.atmosphere,
+    currentBiomeScene.atmosphereConfig,
+    atmosphereDelta,
+    timestamp,
     { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
   );
 
