@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
 import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
-import { forestPilotScenario } from "@/client/biomes/forest/forest-pilot";
+import { forestScenario } from "@/client/biomes/forest/forest-match";
 
 describe("createForestEnvironment", () => {
   it("builds the forest floor, canopy, understory, fallen wood and refuge", () => {
     const scene = createForestEnvironment(
-      forestPilotScenario,
+      forestScenario,
       forestPresentation,
       () => 0.5,
     );
@@ -52,7 +52,7 @@ describe("createForestEnvironment", () => {
     expect(() => createForestEnvironment()).not.toThrow();
     expect(() =>
       createForestEnvironment({
-        ...forestPilotScenario,
+        ...forestScenario,
         biome: "prairie",
       }),
     ).toThrow('The forest environment requires a "forest" scenario.');
