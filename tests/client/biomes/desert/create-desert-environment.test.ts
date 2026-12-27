@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
 import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
-import { desertScenario } from "@/client/biomes/desert/desert-match";
+import { desertScenario } from "@/client/biomes/desert/desert-scenario";
 
 describe("createDesertEnvironment", () => {
   it("builds the dunes, rocks, scrub, cactus, concealment and refuge", () => {
