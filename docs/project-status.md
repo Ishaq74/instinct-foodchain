@@ -59,8 +59,8 @@ La réutilisation des modèles animaux entre menu et match est déjà en place. 
 - La suite comprend des tests Vitest répartis entre `tests/core`, `tests/application` et `tests/client`, ainsi que `tests/browser/pilot.e2e.ts`.
 - La configuration Playwright stable reste séquentielle (`fullyParallel: false`, `workers: 1`) et utilise le reporter `list`. Ne pas modifier ces paramètres dans une tâche de nettoyage.
 - Le script Vitest par défaut conserve `--isolate=false`.
-- `test-results/.last-run.json` est un artefact Playwright suivi par erreur malgré l'exclusion du dossier dans `.gitignore` ; il doit être retiré du suivi.
-- Le dépôt ne contenait pas de workflow GitHub Actions ni de script `typecheck`. Un contrôle TypeScript et une CI légère sont ajoutés dans la branche d'audit, sans nouvelle dépendance.
+- `test-results/.last-run.json`, artefact Playwright obsolète suivi malgré l'exclusion du dossier dans `.gitignore`, a été retiré du suivi Git dans cette branche.
+- Le dépôt ne contenait pas de workflow GitHub Actions ni de script `typecheck`. Cette branche ajoute `pnpm typecheck` et un workflow CI pour typecheck, Vitest et build, sans nouvelle dépendance.
 - Il n'existe pas de dossier `tests/integration/` : les tests d'intégration sont actuellement couverts par les suites Application/Client et les parcours navigateur. La documentation ne doit pas faire référence à un répertoire absent.
 
 ## 7. Validation connue
