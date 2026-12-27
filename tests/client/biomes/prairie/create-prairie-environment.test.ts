@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
 import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
 import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
 
 describe("createPrairieEnvironment", () => {
