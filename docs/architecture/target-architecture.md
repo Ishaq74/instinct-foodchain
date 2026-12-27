@@ -486,7 +486,7 @@ En menu, pause ou fin, il ne consomme aucun temps et ne déclenche aucun tick. L
 
 Le module ne lit pas lui-même `performance.now()`, ne programme pas de `requestAnimationFrame` et ne manipule pas le clavier. Il reste donc déterministe et testable dans Vitest. Le Client conserve ses commandes ponctuelles tant que `oneShotConsumed` vaut `false`, puis les retire après consommation. Les commandes maintenues sont échantillonnées à chaque image.
 
-Le pilote `pilot.html` relie maintenant cet adaptateur à une scène Three.js minimale, aux commandes clavier/souris, à une caméra, à un HUD, à la pause et à la visibilité de l'onglet. Il valide une première tranche jouable gazelle contre lionne, sans prétendre remplacer les modèles, les biomes, les sons ou l'interface du jeu final. Le prototype historique `index.html` demeure inchangé.
+Le pilote `index.html` relie maintenant cet adaptateur à une scène Three.js minimale, aux commandes clavier/souris, à une caméra, à un HUD, à la pause et à la visibilité de l'onglet. Il valide une première tranche jouable gazelle contre lionne, sans prétendre remplacer les modèles, les biomes, les sons ou l'interface du jeu final. Le prototype historique `prototype.html` demeure inchangé.
 
 Le raccordement Client retourne également la même référence d'état Application lorsqu'une frame ne produit aucun tick. Seul le reliquat de l'horloge évolue alors. Cela évite une nouvelle enveloppe d'état et des mises à jour de présentation inutiles ; aucune commande ponctuelle n'est consommée.
 
@@ -506,7 +506,7 @@ Le module `src/client/keyboard-match-input.ts` traduit les codes clavier en `Mat
 
 ## Pilote navigateur isolé
 
-La page `pilot.html` est une entrée Vite distincte de l'ancien `index.html`. Elle sert à valider l'intégration Client sans remplacer le prototype historique.
+La page `index.html` est une entrée Vite distincte de l'ancien `prototype.html`. Elle sert à valider l'intégration Client sans remplacer le prototype historique.
 
 - `src/client/create-pilot-match.ts` compose un scénario déterministe gazelle (joueur) contre lionne (IA), à partir du catalogue Core et de `createMatchState()`. Les positions, le refuge et les zones de camouflage sont définis une seule fois dans ce module ; la scène réutilise les mêmes constantes pour aligner les repères visuels sur les règles de perception. Le vent est fourni explicitement.
 - `src/client/pilot.ts` crée la scène Three.js, collecte les événements clavier/souris, appelle `advanceClientMatchFrame()` depuis la boucle de rendu et affiche l'état renvoyé. Il n'implémente aucune règle de déplacement, de perception ou de victoire.
@@ -517,14 +517,14 @@ La page `pilot.html` est une entrée Vite distincte de l'ancien `index.html`. El
 
 ### Vérification manuelle du pilote
 
-Lancer `pnpm dev`, ouvrir `/pilot.html`, puis vérifier :
+Lancer `pnpm dev`, ouvrir `/index.html`, puis vérifier :
 1. le bouton démarre un match et le HUD affiche endurance, faim et temps ;
 2. ZQSD / flèches déplacent la gazelle relativement à la caméra, Maj active le sprint ;
 3. Espace déclenche l'esquive, E le cri, F le flair et V change la distance de caméra ;
 4. Échap et le bouton Pause arrêtent le temps ; Reprendre ne provoque aucun saut de position ;
 5. masquer puis réafficher l'onglet ne provoque aucun rattrapage temporel ;
 6. la lionne poursuit la gazelle et la victoire affiche un résultat ;
-7. `index.html` continue de servir l'ancien prototype inchangé.
+7. `prototype.html` continue de servir l'ancien prototype inchangé.
 
 La page pilote est également incluse dans le build multi-page Vite. Elle ne doit pas devenir l'entrée principale tant que ces vérifications manuelles n'ont pas été effectuées.
 
