@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createMatch } from "@/client/biomes/create-match-match";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-match";
-import { forestScenario } from "@/client/biomes/forest/forest-match";
-import { desertScenario } from "@/client/biomes/desert/desert-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
+import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
+import { forestScenario } from "@/client/biomes/forest/forest-scenario";
+import { desertScenario } from "@/client/biomes/desert/desert-scenario";
 import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
 
 describe("randomizeMatchScenario", () => {
