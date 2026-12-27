@@ -1,88 +1,83 @@
 # Registre des décisions — Instinct FoodChain
 
-Ce registre évite que les choix importants soient perdus ou réinterprétés. Chaque décision précise son statut et sa raison.
+Ce registre distingue les choix acceptés, les orientations de conception, les propositions et les sujets volontairement reportés.
 
 ## Statuts
 
-- **VALIDÉ** : choix explicitement indiqué comme validé dans les éléments de référence du projet.
-- **PROPOSÉ** : recommandation à accepter ou refuser explicitement.
+- **VALIDÉ** : choix explicitement accepté ou confirmé.
+- **ORIENTATION** : principe architectural déjà appliqué, susceptible d'être précisé.
+- **PROPOSÉ** : recommandation non encore acceptée.
 - **À DÉCIDER** : plusieurs possibilités restent ouvertes.
 - **REPORTÉ** : sujet volontairement repoussé, avec condition de réouverture.
-
-Ne jamais transformer une proposition en choix validé sans accord explicite.
+- **NON RETENU ACTUELLEMENT** : aucune justification actuelle pour l'introduire.
 
 ## Registre
 
 | ID | Sujet | Statut | Décision / orientation | Motif |
 |---|---|---|---|---|
-| D-001 | Langage principal | VALIDÉ | TypeScript | Typage strict et partage du gameplay client/serveur futur. |
-| D-002 | Moteur 3D | VALIDÉ | Three.js | Conserver l'investissement du prototype. |
+| D-001 | Langage principal | VALIDÉ | TypeScript | Typage strict et partage futur du gameplay. |
+| D-002 | Moteur 3D | VALIDÉ | Three.js | Conserver l'investissement existant. |
 | D-003 | Outil de build | VALIDÉ | Vite | Build et serveur local sans framework UI imposé. |
-| D-004 | Runtime | VALIDÉ dans le stack | Node.js 26 LTS | Environnement et futur serveur ; version active à revérifier. |
-| D-005 | Gestionnaire de paquets | VALIDÉ | pnpm | Gestionnaire retenu par le projet. |
-| D-006 | Tests unitaires | VALIDÉ | Vitest | Tester gameplay sans rendu 3D. |
-| D-007 | Tests navigateur | VALIDÉ | Playwright | Valider dans un vrai navigateur. |
-| D-008 | Frontière du Core | ORIENTATION | Core indépendant du DOM et de Three.js | Testabilité et réutilisation future serveur. |
+| D-004 | Runtime | VALIDÉ dans le stack | Node.js 26 LTS | Environnement de développement et futur serveur ; version locale à vérifier. |
+| D-005 | Gestionnaire de paquets | VALIDÉ | pnpm | Gestionnaire retenu et déjà configuré dans package.json. |
+| D-006 | Tests unitaires | VALIDÉ | Vitest | Tester les règles sans rendu 3D. |
+| D-007 | Tests navigateur | VALIDÉ | Playwright | Parcours dans un vrai navigateur. |
+| D-008 | Frontière du Core | ORIENTATION APPLIQUÉE | Core indépendant du DOM et de Three.js | Testabilité et réutilisation future. |
 | D-009 | Renderer initial | VALIDÉ dans le stack | WebGLRenderer | Première version structurée. |
-| D-010 | WebGPU | REPORTÉ | Réévaluer plus tard | Ne pas courir après une technologie non nécessaire maintenant. |
+| D-010 | WebGPU | REPORTÉ | Réévaluer plus tard | Aucun besoin immédiat démontré. |
 | D-011 | React / Vue | NON RETENU ACTUELLEMENT | Garder DOM simple | Aucun besoin démontré. |
-| D-012 | Rust / WASM | REPORTÉ | Seulement si profilage CPU le justifie | Éviter complexité sans gain mesuré. |
+| D-012 | Rust / WASM | REPORTÉ | Seulement si le profilage CPU le justifie | Éviter la complexité sans gain mesuré. |
 | D-013 | ECS complet | REPORTÉ | Systèmes simples au départ | Pas de besoin démontré. |
 | D-014 | Redis / Kubernetes | NON RETENU | Ne pas installer | Infrastructure prématurée. |
-| D-015 | Serveur / Colyseus | REPORTÉ | Évaluer en phase réseau | Pas de réseau dans première extraction. |
-| D-016 | Simulation à pas fixe | PROPOSÉ | Application pilote un tick fixe, cible 60 Hz | Découpler simulation et rendu ; mesurer impact. |
-| D-017 | Hasard | PROPOSÉ | Source aléatoire injectable dans Core | Tests reproductibles ; séparer hasard gameplay et décoratif. |
-| D-018 | Pause et fin | PROPOSÉ | running / paused / finished | Ne plus surcharger G.over. |
-| D-019 | Capacités génériques | REPORTÉ | Pas de framework avant extraction fidèle | Les capacités annoncées ne sont pas toutes présentes. |
-| D-020 | Structure du dépôt | VALIDÉ dans le stack | Un seul projet, pas de monorepo | Simplicité adaptée à la phase actuelle. |
+| D-015 | Serveur / Colyseus | REPORTÉ | Évaluer en phase réseau | Pas de réseau dans la version locale. |
+| D-016 | Simulation à pas fixe | VALIDÉ ET IMPLÉMENTÉ | Application orchestre des ticks fixes, indépendants du rendu | Déterminisme et stabilité de simulation. |
+| D-017 | Hasard | VALIDÉ ET IMPLÉMENTÉ | Source injectable dans le Core ; hasard visuel séparé | Reproductibilité des tests et séparation des responsabilités. |
+| D-018 | Pause et fin | VALIDÉ ET IMPLÉMENTÉ | États explicites menu / playing / paused / finished | Ne pas surcharger un booléen historique. |
+| D-019 | Capacités génériques | REPORTÉ | Pas de framework avant besoin réel | Éviter l'abstraction prématurée. |
+| D-020 | Structure du dépôt | VALIDÉ | Un seul projet, pas de monorepo | Simplicité adaptée à la phase actuelle. |
 
 ## Détails des décisions technologiques
 
-### D-001 — TypeScript (VALIDÉ)
+### D-001 — TypeScript
 
-Le gameplay doit pouvoir être vérifié par le compilateur. Le mode strict est attendu. Ne pas utiliser any comme échappatoire.
+Le gameplay est vérifié par le compilateur en mode strict. Ne pas utiliser `any` comme échappatoire.
 
-### D-002 — Three.js (VALIDÉ)
+### D-002 — Three.js
 
-Le prototype est déjà construit autour de Three.js. Le conserver réduit la réécriture. La version devra être migrée et testée séparément ; le prototype utilise actuellement r128 via CDN.
+Le prototype repose sur Three.js. Le conserver réduit la réécriture ; toute mise à niveau doit rester isolée et testée.
 
-### D-003 — Vite (VALIDÉ)
+### D-003 — Vite
 
-Vite fournit le serveur de développement et le build de production. Il ne remplace pas l'architecture du gameplay.
+Vite fournit le serveur de développement et le build de production, sans dicter l'architecture du gameplay.
 
-### D-004 — Node.js 26 LTS (VALIDÉ dans le stack)
+### D-004 — Node.js 26 LTS
 
-La version Node rapportée comme installée est 26.15.1, mais node --version a affiché v22.22.0 après nvm use 26.15.1. La version réellement utilisée doit être confirmée dans un terminal propre avant installation des dépendances.
+Le stack de référence désigne Node.js 26 LTS. Vérifier `node --version` dans le terminal qui exécute pnpm avant de conclure sur la version réellement utilisée.
 
-### D-005 — pnpm (VALIDÉ)
+### D-005 — pnpm
 
-pnpm est le gestionnaire choisi. package.json n'était pas présent lors du contrôle du dépôt : il reste à initialiser proprement.
+pnpm est le gestionnaire configuré dans `package.json`, avec version déclarée `pnpm@10.28.0` et lockfile suivi.
 
-### D-006 / D-007 — Vitest et Playwright (VALIDÉS)
+### D-006 / D-007 — Vitest et Playwright
 
-Vitest couvre les règles pures du Core ; Playwright couvre les parcours navigateur et intégrations Client. Ils ne se substituent pas l'un à l'autre.
+Vitest couvre les règles et modules TypeScript ; Playwright couvre les parcours navigateur. La suite E2E reste séquentielle pour préserver la stabilité.
 
-### D-008 — Core indépendant (ORIENTATION)
+### D-008 — Core indépendant
 
-Le Core ne connaît pas objets Three.js, DOM, audio, stockage navigateur ou événements physiques. Il reçoit des données et commandes simples, retourne état et éventuellement événements.
+Le Core ne connaît pas les objets Three.js, le DOM, l'audio, le stockage navigateur ou les événements physiques. Il reçoit des données et commandes et retourne l'état de simulation.
 
-### D-016 — Pas fixe (PROPOSÉ)
+### D-016 — Pas fixe (VALIDÉ)
 
-La cible 60 Hz vient du stack fourni. Tester stabilité, ressenti et performances avant de considérer ce comportement validé.
+L'horloge fixe est implémentée dans `src/application/fixed-step-clock.ts` et utilisée par `advance-match-fixed-steps.ts`. Le Client ne doit pas faire dépendre la simulation du nombre d'images affichées.
 
-### D-017 — Hasard injectable (PROPOSÉ)
+### D-017 — Hasard injectable (VALIDÉ)
 
-Le Core ne doit pas appeler directement Math.random. Le hasard décoratif reste Client. Une interface minimale suffit tant qu'aucun besoin supplémentaire n'est démontré.
+Le Core reçoit une source aléatoire injectable. Le hasard de présentation des biomes reste côté Client et est séparé du hasard gameplay.
+
+### D-018 — Cycle de vie explicite (VALIDÉ)
+
+Le cycle de vie Application représente les états menu, playing, paused et finished. La pause et la fin ne sont pas deux interprétations d'un même booléen.
 
 ## Ajouter une décision
 
-Créer ADR-NNN-titre.md avec :
-- contexte et problème ;
-- décision ;
-- statut ;
-- alternatives considérées ;
-- conséquences positives et négatives ;
-- date ;
-- liens vers tests ou changements qui la rendent effective.
-
-Une décision peut être remplacée, mais ne doit pas être effacée silencieusement : créer une nouvelle ADR qui la supplante.
+Créer un ADR seulement lorsqu'une décision nouvelle mérite un historique durable. Documenter contexte, décision, statut, alternatives, conséquences, date et liens vers les tests ou changements qui la rendent effective.
