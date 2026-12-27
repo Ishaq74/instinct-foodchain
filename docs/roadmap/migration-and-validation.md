@@ -17,9 +17,9 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 | Adaptateur Client et quatre biomes | Réalisé pour le pilote actuel | src/client/ |
 | CI et typecheck automatisé | En cours dans la branche d'audit | .github/workflows/ci.yml, script typecheck |
 | Découpage de l'orchestrateur Client | À poursuivre | src/client/pilot.ts |
-| Parité visuelle et fonctionnelle complète | À vérifier | prototype index.html vs pilot.html |
+| Parité visuelle et fonctionnelle complète | À valider | `index.html` vs `prototype.html` |
 | Profilage et optimisations additionnelles | À mesurer | CPU, GPU, mémoire et transitions |
-| Bascule de l'entrée principale | Reportée | après validation de parité |
+| Bascule de l'entrée principale | Réalisée | `index.html` = application migrée ; `prototype.html` = prototype historique |
 | Multijoueur | Reporté | serveur autoritaire à concevoir séparément |
 
 ## 3. Architecture à préserver
@@ -27,7 +27,7 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 - **Core** : règles, état, perception, déplacement, IA et victoire ; aucune dépendance au navigateur ou à Three.js.
 - **Application** : cycle de vie et progression à pas fixe.
 - **Client** : DOM, contrôles, caméra, rendu, modèles, biomes, audio et effets.
-- **Prototype** : référence historique tant que le pilote n'a pas passé la validation de parité.
+- **Prototype historique** : conservé dans `prototype.html` comme référence de comparaison.
 
 Les quatre dossiers `src/client/biomes/` sont déjà organisés par environnement. Ne pas les déplacer sans défaut architectural ou fonctionnel concret.
 
@@ -76,6 +76,8 @@ Mesurer séparément :
 La réutilisation des deux modèles animaux entre menu et partie est déjà implémentée. La scène biome complète n'est pas mise en cache : refuge, zones de camouflage et certains éléments de végétation dépendent du scénario. Séparer décor statique et éléments de scénario avant de proposer un cache, puis comparer les mesures avant/après.
 
 Aucune optimisation ne doit supprimer de couverture de test ni modifier le gameplay sans demande.
+
+Le découpage du nouvel `index.html` est différé jusqu'à la validation complète de la migration et des parcours de régression.
 
 ## 7. Qualité automatisée
 
