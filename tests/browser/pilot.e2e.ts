@@ -1220,7 +1220,7 @@ test("camera widens, bobs and shakes while sprinting, then settles when slowing 
     { timeout: 5_000 },
   ).toBe(0);
   await expect.poll(
-    async () => Math.abs(Number(await canvas.getAttribute("data-camera-shake"))),
+    async () => Number(await canvas.getAttribute("data-camera-shake-intensity")),
     { timeout: 5_000 },
   ).toBeLessThan(0.005);
 });
