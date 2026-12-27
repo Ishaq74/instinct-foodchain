@@ -184,7 +184,7 @@ test("messages expire after three seconds of active play and remain visible whil
   await page.getByTestId("player-role").selectOption("predator");
   await startApplicationMatch(page);
 
-  const message = page.getByTestId("match-message");
+  const message = page.getByTestId("application-message");
   await page.keyboard.press("e");
   await expect(message).toHaveText(
     "Votre cri révèle votre position à votre adversaire.",
@@ -206,7 +206,7 @@ test("loads the main application menu and its WebGL canvas without browser error
 
   await expect(page).toHaveTitle(/Instinct/);
   await expect(page.getByTestId("application-menu")).toBeVisible();
-  await expect(page.getByTestId("match-title")).toHaveText("INSTINCT");
+  await expect(page.getByTestId("application-title")).toHaveText("INSTINCT");
   await expect(page.getByTestId("start-button")).toBeVisible();
   await page.getByTestId("start-button").scrollIntoViewIfNeeded();
   await expect(page.getByTestId("start-button")).toBeInViewport();
@@ -438,7 +438,7 @@ test("pause options reuse live settings, keep the match paused and return safely
   await page.keyboard.press("Escape");
   const pausePanel = page.getByTestId("pause-panel");
   const settings = page.getByTestId("settings-controls");
-  const status = page.getByTestId("match-status");
+  const status = page.getByTestId("application-status");
   await expect(pausePanel).toBeVisible();
   await expect(page.getByTestId("pause-menu-view")).toBeVisible();
   await page.getByTestId("pause-options-button").click();
@@ -605,7 +605,7 @@ test("the HUD reports when the AI detects the player", async ({ page }) => {
   await openApplication(page);
   await startApplicationMatch(page);
 
-  const status = page.getByTestId("match-status");
+  const status = page.getByTestId("application-status");
   await expect(status).toHaveAttribute("data-detected", "true");
   await expect(status).toContainText("vous êtes repéré");
 });
@@ -661,7 +661,7 @@ test("keyboard bindings can be changed, persisted and used in a match", async ({
   await closeMenuOptions(page);
   await startApplicationMatch(page);
 
-  const status = page.getByTestId("match-status");
+  const status = page.getByTestId("application-status");
   await expect.poll(
     async () => readRefugeDistance(await status.innerText()),
     { timeout: 3_000 },
@@ -1067,7 +1067,7 @@ test("keyboard movement brings the gazelle closer to the refuge", async ({ page 
   await openApplication(page);
   await startApplicationMatch(page);
 
-  const status = page.getByTestId("match-status");
+  const status = page.getByTestId("application-status");
   await expect.poll(
     async () => readRefugeDistance(await status.innerText()),
     { timeout: 3_000 },
@@ -1124,7 +1124,7 @@ test("touch joystick moves the gazelle on a coarse-pointer device", async ({ bro
     expect(bounds).not.toBeNull();
     if (bounds === null) throw new Error("Touch joystick has no layout bounds.");
 
-    const status = page.getByTestId("match-status");
+    const status = page.getByTestId("application-status");
     await expect.poll(
       async () => readRefugeDistance(await status.innerText()),
       { timeout: 3_000 },
@@ -1283,7 +1283,7 @@ test("finishes a match, returns to the menu, and starts a fresh match", async ({
 
   const resultPanel = page.getByTestId("result-panel");
   const menu = page.getByTestId("application-menu");
-  const status = page.getByTestId("match-status");
+  const status = page.getByTestId("application-status");
 
   // The HUD receives its first distance value on the first rendered frame.
   // Wait for that observable state instead of racing the initial render.
