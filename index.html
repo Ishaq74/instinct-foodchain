@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#172018" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Instinct — Pilote navigateur</title>
+    <title>Instinct — Matche navigateur</title>
     <style>
       :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #172018; color: #f3ead4; }
       * { box-sizing: border-box; }
@@ -61,7 +61,7 @@
       @media (max-width: 360px) { #touch-actions { grid-template-columns: repeat(2, minmax(48px, 1fr)); width: 126px; } }
 
       /* Prototype-led arena menu: full-bleed composition, two role columns and a strong fight CTA. */
-      #menu.pilot-menu {
+      #menu.application-menu {
         position:fixed; z-index:2; inset:0; display:flex; flex-direction:column;
         overflow-y:auto; padding:clamp(14px,2.2vw,32px) max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));
         box-sizing:border-box; color:#fff; text-align:center;
@@ -128,7 +128,7 @@
       #settings-controls h2 { margin-top:18px; }
       #settings-controls-anchor { width:0; height:0; }
       @media (max-width:760px) {
-        #menu.pilot-menu { padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right)); }
+        #menu.application-menu { padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right)); }
         .menu-shell { min-height:100%; grid-template-rows:auto auto auto 1fr auto; gap:11px; }
         .menu-header { min-height:78px; }
         .menu-brand h1 { font-size:clamp(42px,12vw,68px); }
@@ -189,11 +189,11 @@
     </style>
   </head>
   <body>
-    <main id="menu" class="pilot-menu" data-test="pilot-menu">
+    <main id="menu" class="application-menu" data-test="application-menu">
       <div class="menu-shell">
         <header class="menu-header">
           <div class="menu-brand">
-            <h1 data-test="pilot-title">INSTINCT</h1>
+            <h1 data-test="application-title">INSTINCT</h1>
             <p id="menu-subtitle">Food Chain Arena</p>
             <p id="last-result" data-test="last-result" aria-live="polite" hidden></p>
           </div>
@@ -346,12 +346,12 @@
       </section>
     </main>
 
-    <section id="hud" data-test="pilot-hud" hidden aria-live="polite">
+    <section id="hud" data-test="match-hud" hidden aria-live="polite">
       <strong id="player-species-label" data-test="player-species-label">Gazelle — proie</strong>
       <div>Endurance</div><div class="meter"><span id="stamina" data-test="stamina-meter"></span></div>
       <div>Adversaire contrôlé par l'IA (<span id="ai-species-label" data-test="ai-species-label">Lionne — prédateur</span>)</div>
       <div>Faim du prédateur</div><div class="meter"><span id="hunger"></span></div>
-      <div id="status" data-test="pilot-status"></div>
+      <div id="status" data-test="application-status"></div>
     </section>
     <div id="danger-vignette" data-test="danger-vignette" data-vignette-alert="false" data-vignette-distance="" data-vignette-blur="60" data-vignette-color="#000" aria-hidden="true"></div>
     <button id="pause-button" data-test="pause-button" type="button" hidden>Pause</button>
@@ -360,7 +360,7 @@
       <h2 id="developer-journal-title">Journal</h2>
       <pre id="developer-journal" data-test="developer-journal" data-entry-count="0"></pre>
     </aside>
-    <div id="message" data-test="pilot-message" aria-live="polite"></div>
+    <div id="message" data-test="application-message" aria-live="polite"></div>
     <div id="instinct-indicator" data-test="instinct-indicator" data-active="false" data-alert="false" hidden></div>
     <div id="instinct-arrow" data-test="instinct-arrow" aria-hidden="true" hidden></div>
     <section id="clash-intro" data-test="clash-intro" hidden aria-live="polite" aria-label="Présentation de confrontation">
@@ -413,6 +413,6 @@
       </div>
     </section>
 
-    <script type="module" src="/src/client/pilot.ts"></script>
+    <script type="module" src="/src/client/application.ts"></script>
   </body>
 </html>
