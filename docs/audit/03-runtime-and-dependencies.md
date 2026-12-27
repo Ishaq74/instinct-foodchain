@@ -239,3 +239,19 @@ Les appels directs vers son, message et mesh sont des effets de bord à supprime
 - Validation des données de configuration.
 - Vérification des branches exactes de fin de dash et de faim.
 - Test de redémarrage répété et nettoyage des objets Three.js.
+
+## 12. Optimisation du cycle menu / partie — première étape implémentée
+
+Le pilote réutilise maintenant les deux modèles animaux entre les phases menu et partie :
+
+- au démarrage, `createPilotMatch()` valide et construit l'état Core avant la reconstruction du décor ;
+- les modèles de prévisualisation sont détachés de l'ancienne scène, conservés, puis ajoutés à la scène de partie ;
+- au retour au menu, les modèles de partie sont conservés et rattachés à la nouvelle scène ;
+- si une espèce change, `updateMenuPreview()` détruit uniquement le modèle devenu obsolète et construit celui de la nouvelle espèce ;
+- les identifiants UUID des groupes sont exposés dans les attributs de diagnostic du canvas afin que le test E2E vérifie leur identité avant et après une partie.
+
+Le test navigateur « finishes a match, returns to the menu, and starts a fresh match » vérifie désormais que les deux modèles sont identiques dans l'aperçu initial, le premier match, le menu de retour et le match suivant.
+
+**Limite volontaire de cette étape :** la scène du biome est toujours reconstruite au démarrage et au retour au menu. Les constructeurs de biome intègrent actuellement refuge, zones de dissimulation et parfois végétation dépendant du scénario aléatoire. Mettre la scène en cache sans séparer d'abord ces éléments dynamiques risquerait de désynchroniser le décor visible et les règles de camouflage. La prochaine étape doit isoler le décor statique des éléments liés au scénario, puis mesurer le gain avant de mettre en cache la scène.
+
+Aucun nouveau package n'est requis.
