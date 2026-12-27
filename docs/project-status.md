@@ -59,13 +59,13 @@ La réutilisation des modèles animaux entre menu et match est déjà en place. 
 - La suite comprend des tests Vitest répartis entre `tests/core`, `tests/application` et `tests/client`, ainsi que `tests/browser/application.e2e.ts`.
 - La configuration Playwright stable reste séquentielle (`fullyParallel: false`, `workers: 1`) et utilise le reporter `list`. Ne pas modifier ces paramètres dans une tâche de nettoyage.
 - Le script Vitest par défaut conserve `--isolate=false`.
-- `test-results/.last-run.json`, artefact Playwright obsolète suivi malgré l'exclusion du dossier dans `.gitignore`, a été retiré du suivi Git dans cette branche.
-- Le dépôt ne contenait pas de workflow GitHub Actions ni de script `typecheck`. Cette branche ajoute `pnpm typecheck` et un workflow CI pour typecheck, Vitest et build, sans nouvelle dépendance.
+- `test-results/.last-run.json`, artefact Playwright obsolète suivi malgré l'exclusion du dossier dans `.gitignore`, a été retiré du suivi Git sur `main`.
+- Le dépôt ne contenait pas de workflow GitHub Actions ni de script `typecheck`. Ils sont maintenant présents sur `main` : `pnpm typecheck` et un workflow CI pour typecheck, Vitest et build, sans nouvelle dépendance.
 - Il n'existe pas de dossier `tests/integration/` : les tests d'intégration sont actuellement couverts par les suites Application/Client et les parcours navigateur. La documentation ne doit pas faire référence à un répertoire absent.
 
 ## 7. Validation connue
 
-Le développeur a confirmé que la suite existante était verte sur `main` au commit de référence. Cela ne constitue pas une exécution des changements de cette branche. Les nouveaux contrôles doivent être exécutés localement avant fusion ; aucun résultat n'est présumé.
+Le développeur a confirmé que la suite existante était verte sur `main` au commit de référence. Cela ne constitue pas une exécution des changements de cette branche. Les contrôles après les derniers changements sur `main` doivent être exécutés localement ; aucun résultat n'est présumé.
 
 ## 8. Prochain ordre de travail
 
