@@ -174,7 +174,7 @@ describe("createMatch", () => {
     expect(() => createMatch({
       playerSpeciesId: "gazelle",
       aiSpeciesId: "zebra",
-    })).toThrow("The match match requires one predator and one prey.");
+    })).toThrow("A match requires one predator and one prey.");
   });
 
   it("rejects species from a different biome than the supplied scenario", () => {
