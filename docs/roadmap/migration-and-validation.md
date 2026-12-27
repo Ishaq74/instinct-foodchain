@@ -14,7 +14,7 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 | Tests unitaires et navigateur | Réalisé | Vitest, Playwright |
 | Core et données gameplay | Réalisé pour le périmètre actuel | src/core/ |
 | Cycle Application et horloge fixe | Réalisé | src/application/ |
-| Adaptateur Client et quatre biomes | Réalisé pour le applicatione actuel | src/client/ |
+| Adaptateur Client et quatre biomes | Réalisé pour l'application actuel | src/client/ |
 | CI et typecheck automatisé | Réalisé sur `main` | .github/workflows/ci.yml, script typecheck |
 | Découpage de l'orchestrateur Client | À poursuivre | src/client/application.ts |
 | Parité visuelle et fonctionnelle complète | À valider | `index.html` vs `prototype.html` |
@@ -31,7 +31,7 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 
 Les quatre dossiers `src/client/biomes/` sont déjà organisés par environnement. Ne pas les déplacer sans défaut architectural ou fonctionnel concret.
 
-## 4. Découpage de application.ts
+## 4. Découpage du module application.ts
 
 Le fichier `src/client/application.ts` concentre encore initialisation Three.js, création des scènes, préférences, localisation, sélection du menu, prévisualisation des modèles, HUD, transitions, caméra, entrées, boucle de rendu et diagnostics.
 
@@ -40,7 +40,7 @@ Procédure obligatoire pour chaque extraction :
 1. relever les variables et fonctions lues ou modifiées ;
 2. identifier le propriétaire de l'état et les effets de bord ;
 3. choisir une seule responsabilité cohérente ;
-4. définir une interface explicite avec le applicatione ;
+4. définir une interface explicite avec l'application ;
 5. écrire ou adapter les tests de caractérisation ;
 6. déplacer le code sans modifier son comportement ;
 7. exécuter typecheck, tests ciblés, suite Vitest, build et E2E pertinent ;
@@ -100,4 +100,4 @@ Aucun outil de lint ou formatage supplémentaire ne doit être ajouté sans beso
 
 ## 9. Multijoueur
 
-Le serveur autoritaire, matchmaking, synchronisation, sessions et persistance sont des chantiers futurs. Colyseus pourra être évalué à ce moment-là. Aucun package réseau n'est requis pour le applicatione local actuel.
+Le serveur autoritaire, matchmaking, synchronisation, sessions et persistance sont des chantiers futurs. Colyseus pourra être évalué à ce moment-là. Aucun package réseau n'est requis pour l'application local actuel.
