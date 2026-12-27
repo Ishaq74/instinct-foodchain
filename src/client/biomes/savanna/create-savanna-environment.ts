@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
-import type { PilotScenario } from "@/client/biomes/pilot-scenario";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import type { MatchScenario } from "@/client/biomes/match-scenario";
 import { createSavannaDecor } from "@/client/biomes/savanna/create-savanna-decor";
 import { createSavannaSky } from "@/client/biomes/savanna/create-savanna-sky";
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
 import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 
 /**
- * Builds the Three.js scene for the current savanna pilot.
- * Gameplay coordinates come from PilotScenario; visual values come from
+ * Builds the Three.js scene for the current savanna match.
+ * Gameplay coordinates come from MatchScenario; visual values come from
  * SavannaPresentation. This module owns the scene objects it creates.
  */
 export function createSavannaEnvironment(
-  scenario: PilotScenario = savannaPilotScenario,
+  scenario: MatchScenario = savannaScenario,
   presentation: SavannaPresentation = savannaPresentation,
   windTime: { value: number } = { value: 0 },
   random: () => number = createBiomeVisualRandom(0x5a7a11a),
