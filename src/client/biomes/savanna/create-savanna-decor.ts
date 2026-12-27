@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { savannaPresentation, type SavannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
 import { createBiomeVisualRandom } from "@/client/biomes/create-biome-visual-random";
 import type { ConcealmentZone } from "@/core/perception/is-hidden";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 import { createSavannaTrees } from "@/client/biomes/savanna/create-savanna-trees";
 import { createSavannaRocks } from "@/client/biomes/savanna/create-savanna-rocks";
 import { createSavannaGrass } from "@/client/biomes/savanna/create-savanna-grass";
