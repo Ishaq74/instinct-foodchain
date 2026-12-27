@@ -35,7 +35,7 @@ const DEFAULT_SCENARIOS = {
  */
 export function createBiomeScene(
   biome: MatchScenario["biome"],
-  windTime: { readonly value: number },
+  windTime: { value: number },
   scenarioOverride?: MatchScenario,
 ): BiomeScene {
   const scenario = scenarioOverride ?? DEFAULT_SCENARIOS[biome];
