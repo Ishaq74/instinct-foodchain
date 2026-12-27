@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { desertScenario } from "@/client/biomes/desert/desert-match";
+import { desertScenario } from "@/client/biomes/desert/desert-scenario";
 import type { MatchScenario } from "@/client/biomes/match-scenario";
 import {
   desertPresentation,
