@@ -8,7 +8,7 @@ describe("match localization", () => {
 
   it("translates match controls into English and Spanish", () => {
     expect(translateText("Votre proie", "en")).toBe("Your prey");
-    expect(translateText("Lancer une partiee", "es")).toBe("Iniciar matcho");
+    expect(translateText("Lancer une partie", "es")).toBe("Iniciar partida");
   });
 
   it("translates the interface into Arabic", () => {
