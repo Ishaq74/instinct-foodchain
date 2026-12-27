@@ -1,0 +1,21 @@
+import type { MatchScenario } from "@/client/biomes/match-scenario";
+
+/**
+ * Initial playable layout for the prairie. Gameplay coordinates are separate
+ * from the Three.js environment and are shared unchanged with the Core.
+ */
+export const prairieScenario = {
+  id: "prairie-match",
+  biome: "prairie",
+  playerSpawn: { x: 0, z: 0, angle: 0 },
+  aiSpawn: { x: 0, z: -45, angle: 0 },
+  refuge: { x: 0, z: 75 },
+  windAngle: Math.PI / 3,
+  randomizeHistoricalWorld: true,
+  concealmentZones: [
+    { x: -18, z: 8, radius: 8 },
+    { x: 17, z: 24, radius: 9 },
+    { x: -12, z: 43, radius: 10 },
+    { x: 20, z: 56, radius: 8 },
+  ],
+} as const satisfies MatchScenario;
