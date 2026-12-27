@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { desertPilotScenario } from "@/client/biomes/desert/desert-pilot";
-import type { PilotScenario } from "@/client/biomes/pilot-scenario";
+import { desertScenario } from "@/client/biomes/desert/desert-match";
+import type { MatchScenario } from "@/client/biomes/match-scenario";
 import {
   desertPresentation,
   type DesertPresentation,
@@ -14,7 +14,7 @@ export type DesertRandomSource = () => number;
 
 /** Assembles the desert scene from its sky, dunes, decor and gameplay zones. */
 export function createDesertEnvironment(
-  scenario: PilotScenario = desertPilotScenario,
+  scenario: MatchScenario = desertScenario,
   presentation: DesertPresentation = desertPresentation,
   random: DesertRandomSource = createBiomeVisualRandom(0xd35e47),
   windTime: { readonly value: number } = { value: 0 },
