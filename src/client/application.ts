@@ -23,7 +23,7 @@ import {
   KeyboardMatchInput,
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
-import { createMatch } from "@/client/biomes/create-match-match";
+import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
 import { animalPresentation, getAnimalStealthRating } from "@/client/animals/animal-presentation";
