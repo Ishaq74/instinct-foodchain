@@ -226,13 +226,13 @@ Ces tests prouvent les contrats des modules testés, pas la parité visuelle et 
 
 ## 6. Priorités de continuation
 
-Ordre proposé, sans changement prématuré de point d'entrée :
+Ordre de validation après basculement des entrées :
 
 1. **Valider localement les quatre biomes et les deux rôles** : exécuter TypeScript, tests unitaires, E2E et build ; vérifier la sélection, la persistance, les espèces, les scènes et les démarrages de match.
 2. **Comparer les quatre biomes au prototype** : vérifier les parcours complets, les règles, les capacités, les conditions de victoire et les limites de présentation restantes.
 3. **Compléter la savane** : vérifier les couches de décor historiques restantes et comparer visuellement les environnements avec le prototype.
 4. **Valider l'audio sur appareils réels** et comparer des parcours complets prototype/pilote.
-5. **Transition du point d'entrée** : seulement après la parité, décider du devenir de `prototype.html` et de `prototype.html`.
+5. **Validation du basculement** : vérifier localement les tests, le build et l'accès aux deux pages ; conserver `prototype.html` comme référence et `index.html` comme entrée principale.
 
 ## 7. Décision
 
