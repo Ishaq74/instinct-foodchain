@@ -179,13 +179,21 @@ test("clash intro keeps the VS centred with long species names on a narrow viewp
 
 test("messages expire after three seconds of active play and remain visible while paused", async ({ page }) => {
   await openPilot(page);
+  await page.getByTestId("player-species").selectOption("zebra");
   await startPilotMatch(page);
 
   const message = page.getByTestId("pilot-message");
-  await page.keyboard.press("e");
-  await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ShiftLeft");
+  try {
+    await page.keyboard.press("e");
+    await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
+    await page.getByTestId("pause-button").click({ timeout: 5_000 });
+  } finally {
+    await page.keyboard.up("ShiftLeft");
+    await page.keyboard.up("ArrowUp");
+  }
 
-  await page.getByTestId("pause-button").click();
   await page.waitForTimeout(3_200);
   await expect(message).toHaveText("Votre cri révèle votre position à votre adversaire.");
 
@@ -580,15 +588,15 @@ test("pilot language switches between French, English, Spanish and Arabic", asyn
   await expect(page.locator('label[for="player-species"]')).toHaveText("Your prey");
   await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
 
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("language")).toHaveValue("en");
-  await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
-  await openMenuOptions(page);
   await page.getByTestId("biome").selectOption("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
   await expect(page.getByTestId("ai-species").locator("option")).toHaveText(["Falcon", "Fox"]);
 
+  // One reload verifies both persisted preferences. Biome persistence is also
+  // covered independently by each biome's browser test.
   await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("language")).toHaveValue("en");
+  await expect(page.getByTestId("start-button")).toHaveText("FIGHT");
   await expect(page.getByTestId("biome")).toHaveValue("prairie");
   await expect(page.getByTestId("player-species").locator("option")).toHaveText(["Rabbit"]);
   await openMenuOptions(page);
