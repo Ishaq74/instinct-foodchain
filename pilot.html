@@ -11,7 +11,7 @@
       * { box-sizing: border-box; }
       html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
       body { background: #172018; }
-      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      canvas { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; touch-action: none; }
       [hidden] { display: none !important; }
       .panel { position: fixed; z-index: 2; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px; background: #101811d9; text-align: center; }
       .panel-card { flex: 0 0 auto; width: min(520px, 100%); margin-block: auto; padding: 28px; border: 1px solid #a9a078; border-radius: 12px; background: #202b20f2; box-shadow: 0 18px 70px #0008; }
@@ -65,7 +65,7 @@
         position:fixed; z-index:2; inset:0; display:flex; flex-direction:column;
         overflow-y:auto; padding:clamp(14px,2.2vw,32px) max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));
         box-sizing:border-box; color:#fff; text-align:center;
-        background:linear-gradient(90deg,#000c,#0000 40%,#0000 60%,#000c);
+        background:linear-gradient(90deg,#0006,#0000 28%,#0000 72%,#0006);
         font-family:Impact,"Arial Narrow",sans-serif; letter-spacing:.04em;
       }
       .menu-shell { width:100%; max-width:none; min-height:100%; margin:0 auto; display:grid; grid-template-rows:auto auto auto 1fr auto; gap:clamp(10px,1.8vh,20px); }
@@ -96,7 +96,7 @@
       .side-panel h3 { margin:10px 0 7px; color:#f2dca6; font:700 11px system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
       .animal-choices { display:flex; flex-wrap:wrap; align-items:flex-start; gap:7px; }
       .animal-choice { min-width:clamp(100px,11vw,148px); padding:8px 13px; transform:skewX(-8deg); text-align:center; }
-      .animal-card { margin-top:12px; padding:10px 13px; border:0; border-left:4px solid #ffd35a; border-radius:0; background:#000b; }
+      .animal-card { margin-top:12px; padding:10px 13px; border:0; border-left:4px solid #ffd35a; border-radius:0; background:#0006; }
       .ai-animal-card { border-left-color:#9bb2d0; }
       .animal-card header { display:flex; align-items:center; gap:9px; margin-bottom:6px; }
       .card-owner-icon { font-size:19px; }
