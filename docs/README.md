@@ -5,13 +5,13 @@ Cette documentation décrit l'état réel du dépôt et conserve l'historique de
 ## Ordre de lecture
 
 1. [État actuel du projet](project-status.md) — référence courante.
-2. [Carte du pilote Client](audit/05-client-pilot-map.md) — responsabilités et plan de découpage.
+2. [Carte du applicatione Client](audit/05-client-application-map.md) — responsabilités et plan de découpage.
 3. [Architecture](architecture/target-architecture.md) — architecture effectivement en place et cible future.
 4. [Registre des décisions](decisions/README.md) — choix validés, proposés et reportés.
 5. [Audit du prototype : inventaire](audit/01-prototype-inventory.md) — historique.
 6. [Audit du prototype : règles de gameplay](audit/02-gameplay-rules.md) — comportement historique à préserver.
 7. [Audit du prototype : runtime et dépendances](audit/03-runtime-and-dependencies.md) — analyse historique, complétée par l'état actuel.
-8. [Parité fonctionnelle](audit/04-function-parity.md) — comparaison prototype / pilote.
+8. [Parité fonctionnelle](audit/04-function-parity.md) — comparaison prototype / applicatione.
 9. [Roadmap et validation](roadmap/migration-and-validation.md).
 
 ## Statut des informations
