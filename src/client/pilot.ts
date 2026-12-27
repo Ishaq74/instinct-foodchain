@@ -24,6 +24,7 @@ import {
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { createPilotMatch } from "@/client/biomes/create-pilot-match";
+import { getPilotSpeciesOptions } from "@/client/biomes/get-pilot-species-options";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
 import { animalPresentation, getAnimalStealthRating } from "@/client/animals/animal-presentation";
 import {
@@ -905,16 +906,7 @@ function updateSpeciesOptionsForBiome(
     preferredPlayerSpecies ?? playerSpeciesSelect.value as AnimalSpeciesId;
   const selectedAiSpecies =
     preferredAiSpecies ?? aiSpeciesSelect.value as AnimalSpeciesId;
-  const biomeSpecies = Object.values(animalCatalog).filter(
-    (animal) => animal.biome === currentBiome,
-  );
-  const aiRole: AnimalRole = playerRole === "prey" ? "predator" : "prey";
-  const playerSpecies = biomeSpecies
-    .filter((animal) => animal.role === playerRole)
-    .map((animal) => animal.id);
-  const aiSpecies = biomeSpecies
-    .filter((animal) => animal.role === aiRole)
-    .map((animal) => animal.id);
+  const { playerSpecies, aiSpecies } = getPilotSpeciesOptions(currentBiome, playerRole);
 
   replaceSpeciesOptions(playerSpeciesSelect, playerSpecies);
   replaceSpeciesOptions(aiSpeciesSelect, aiSpecies);
