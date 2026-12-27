@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna-environment";
 import { createSavannaGround } from "@/client/biomes/savanna/create-savanna-ground";
 import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
-import { savannaPilotScenario } from "@/client/biomes/savanna/savanna-pilot";
-import { randomizePilotScenario } from "@/client/biomes/pilot-scenario";
+import { savannaScenario } from "@/client/biomes/savanna/savanna-match";
+import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
 
 function getSoilTexture(
   ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>,
@@ -104,11 +104,11 @@ describe("createSavannaEnvironment", () => {
 
     expect(concealment).toBeInstanceOf(THREE.Group);
     expect(concealment?.children).toHaveLength(
-      savannaPilotScenario.concealmentZones.length,
+      savannaScenario.concealmentZones.length,
     );
     expect(concealment?.children.filter((child) =>
       child.name.startsWith("savanna-concealment-patch-"),
-    )).toHaveLength(savannaPilotScenario.concealmentZones.length);
+    )).toHaveLength(savannaScenario.concealmentZones.length);
   });
 
   it("places the refuge ring and beacon at the scenario refuge coordinates", () => {
@@ -118,15 +118,15 @@ describe("createSavannaEnvironment", () => {
     const beacon = scene.getObjectByName("savanna-refuge-beacon");
 
     expect(refuge).toBeInstanceOf(THREE.Group);
-    expect(ring?.position.x).toBe(savannaPilotScenario.refuge.x);
-    expect(ring?.position.z).toBe(savannaPilotScenario.refuge.z);
-    expect(beacon?.position.x).toBe(savannaPilotScenario.refuge.x);
+    expect(ring?.position.x).toBe(savannaScenario.refuge.x);
+    expect(ring?.position.z).toBe(savannaScenario.refuge.z);
+    expect(beacon?.position.x).toBe(savannaScenario.refuge.x);
     expect(beacon?.position.y).toBe(savannaPresentation.refuge.beaconHeight / 2);
-    expect(beacon?.position.z).toBe(savannaPilotScenario.refuge.z);
+    expect(beacon?.position.z).toBe(savannaScenario.refuge.z);
   });
 
   it("rebuilds the 30 historical camouflage patches and grass from one scenario", () => {
-    const scenario = randomizePilotScenario(savannaPilotScenario, () => 0.5);
+    const scenario = randomizeMatchScenario(savannaScenario, () => 0.5);
     scene = createSavannaEnvironment(scenario);
     const concealment = scene.getObjectByName("savanna-concealment");
     const grass = scene.getObjectByName("savanna-grass-tuft-instances") as THREE.InstancedMesh;
@@ -148,15 +148,15 @@ describe("createSavannaEnvironment", () => {
   it("rejects a scenario from another biome", () => {
     expect(() =>
       createSavannaEnvironment({
-        ...savannaPilotScenario,
+        ...savannaScenario,
         biome: "prairie",
       }),
     ).toThrow('The savanna environment requires a "savanna" scenario.');
   });
 
-  it("uses supplied scenario coordinates instead of hard-coded pilot positions", () => {
+  it("uses supplied scenario coordinates instead of hard-coded match positions", () => {
     const customScenario = {
-      ...savannaPilotScenario,
+      ...savannaScenario,
       refuge: { x: 41, z: 62 },
       concealmentZones: [{ x: -7, z: 13, radius: 5 }],
     };
