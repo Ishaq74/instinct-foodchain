@@ -1,8 +1,8 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 27 décembre 2026.
-Fichier étudié : `src/client/application.ts` (2 215 lignes au commit `27820ea760922fcc5f6c0aaff19a2954e6606a19`).
-Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent ce commit et devront être recalées après les extractions suivantes.
+Fichier étudié : `src/client/application.ts` (2 182 lignes au commit `30ea39fe3e80b970746fa8cd488345899cd7e5f4`).
+Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent le commit indiqué ; elles doivent être recalées après chaque extraction.
 
 ## 1. Diagnostic
 
@@ -31,16 +31,16 @@ L'application orchestre ces modules ; il ne faut pas réimplémenter leurs respo
 
 | Zone actuelle | Responsabilités | Couplages principaux |
 |---|---|---|
-| Imports et éléments DOM (1–182) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
-| Préférences, langue et raccourcis (183–550, 654–695) | localStorage, migration des préférences, réglages audio/vidéo, traduction, raccourcis | DOM, renderer, navigateur, audio |
-| Renderer et composition du biome (551–653) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
-| État de match, sélection et prévisualisation (696–1066) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
-| Messages, panneaux et transitions (1067–1318) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
-| HUD et rendu des modèles (1319–1550) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
-| Entrées et diagnostics (1551–1650) | snapshot d'entrée, overlay développeur et métriques | clavier/tactile, renderer, état de match |
-| Boucle de rendu (1651–1856) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
-| Réglages et événements de menu (1857–2009) | resize, options, sélection, paramètres et actions de match | DOM, préférences, Application |
-| Entrées tactiles/clavier et cycle de vie (2010–2215) | joystick, pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
+| Imports et éléments DOM (1–183) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
+| Journal, préférences, langue et raccourcis (184–550, 655–707) | diagnostic, localStorage, migration, réglages audio/vidéo, traduction, raccourcis | DOM, renderer, navigateur, audio |
+| Renderer et composition du biome (551–654) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
+| État de match, sélection et prévisualisation (708–1067) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
+| Messages, panneaux et transitions (1068–1319) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
+| HUD et rendu des modèles (1320–1551) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
+| Adaptation des entrées et diagnostics (1552–1617) | fusion des snapshots clavier/tactile, overlay développeur et métriques | adaptateurs clavier/tactile, renderer, état de match |
+| Boucle de rendu (1618–1823) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
+| Réglages et événements de menu (1824–2017) | resize, options, sélection, paramètres et actions tactiles | DOM, préférences, Application |
+| Listeners clavier/tactile et cycle de vie (2018–2182) | pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
 
 ## 4. Première extraction réalisée
 
@@ -73,6 +73,22 @@ Les quatre constructeurs d'environnement, leurs présentations, leurs scénarios
 Le test `tests/client/biomes/create-biome-scene.test.ts` vérifie les quatre associations biome/scénario, l'ajout de l'atmosphère, le scénario personnalisé et le rejet d'un scénario d'un autre biome. Les scènes de test libèrent leurs géométries et matériaux.
 
 Cette extraction ne déplace aucune règle de gameplay et ne modifie aucun constructeur d'environnement. Elle rend explicite la propriété des ressources associées à une scène ; la validation visuelle des transitions reste nécessaire.
+
+
+## 4 ter. Troisième extraction réalisée — fusion des entrées clavier et tactiles
+
+La fonction locale `createInputSnapshot()` ne gérait pas des événements navigateur : elle combinait deux objets déjà normalisés par les adaptateurs `KeyboardMatchInput` et `TouchMatchInput`. Cette composition pure est maintenant isolée dans `src/client/combine-match-input-snapshots.ts`.
+
+Le comportement conservé est explicite :
+- additionner les vecteurs de déplacement clavier et tactile ;
+- normaliser le vecteur uniquement si sa longueur dépasse 1 ;
+- activer la course si l'une des deux sources la demande ;
+- donner priorité à l'action ponctuelle clavier si les deux sources en ont une en attente ;
+- fusionner les demandes de cri et de flair par OU logique.
+
+L'application reste propriétaire de la caméra et demande toujours un snapshot à chaque adaptateur avec le même `cameraYaw`. Le nouveau module ne connaît ni le DOM, ni les classes concrètes d'entrée, ni le cycle de simulation.
+
+Le test `tests/client/combine-match-input-snapshots.test.ts` couvre la somme et la normalisation des mouvements, la course, la priorité des actions, le transfert d'une action tactile et l'absence de mutation des snapshots d'origine. Aucun seuil, mapping clavier, paramètre de joystick ou comportement de simulation n'a été changé.
 
 ## 5. Ordre recommandé pour les extractions suivantes
 
