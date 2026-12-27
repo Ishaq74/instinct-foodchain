@@ -15,7 +15,7 @@ Le dépôt a dépassé les premières phases de socle et d'extraction du Core. C
 | Core et données gameplay | Réalisé pour le périmètre actuel | src/core/ |
 | Cycle Application et horloge fixe | Réalisé | src/application/ |
 | Adaptateur Client et quatre biomes | Réalisé pour le pilote actuel | src/client/ |
-| CI et typecheck automatisé | En cours dans la branche d'audit | .github/workflows/ci.yml, script typecheck |
+| CI et typecheck automatisé | Réalisé sur `main` | .github/workflows/ci.yml, script typecheck |
 | Découpage de l'orchestrateur Client | À poursuivre | src/client/pilot.ts |
 | Parité visuelle et fonctionnelle complète | À valider | `index.html` vs `prototype.html` |
 | Profilage et optimisations additionnelles | À mesurer | CPU, GPU, mémoire et transitions |
@@ -90,7 +90,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-La CI proposée exécute typecheck, tests Vitest et build. La suite Playwright complète dure historiquement environ onze minutes ; elle reste exécutée localement ou dans un job dédié après choix explicite de la politique CI. La configuration Playwright séquentielle (`workers: 1`, `fullyParallel: false`) doit rester inchangée.
+La CI du dépôt exécute typecheck, tests Vitest et build. La suite Playwright complète dure historiquement environ onze minutes ; elle reste exécutée localement ou dans un job dédié après choix explicite de la politique CI. La configuration Playwright séquentielle (`workers: 1`, `fullyParallel: false`) doit rester inchangée.
 
 Aucun outil de lint ou formatage supplémentaire ne doit être ajouté sans besoin démontré et configuration réellement utilisée.
 
