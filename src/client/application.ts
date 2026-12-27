@@ -38,24 +38,10 @@ import {
   updateClashIntro,
   type ClashIntro,
 } from "@/client/effects/create-clash-intro";
-import { createSavannaEnvironment } from "@/client/biomes/savanna/create-savanna-environment";
-import { createBiomeAtmosphere, updateBiomeAtmosphere, type BiomeAtmosphereConfig } from "@/client/biomes/create-biome-atmosphere";
-import { createPrairieEnvironment } from "@/client/biomes/prairie/create-prairie-environment";
-import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
-import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
-import { forestScenario } from "@/client/biomes/forest/forest-scenario";
-import { createDesertEnvironment } from "@/client/biomes/desert/create-desert-environment";
-import { desertPresentation } from "@/client/biomes/desert/desert-presentation";
-import { desertScenario } from "@/client/biomes/desert/desert-scenario";
-import { prairiePresentation } from "@/client/biomes/prairie/prairie-presentation";
-import { prairieScenario } from "@/client/biomes/prairie/prairie-scenario";
-import {
-  randomizeMatchScenario,
-  type MatchScenario,
-} from "@/client/biomes/match-scenario";
-import { savannaPresentation } from "@/client/biomes/savanna/savanna-presentation";
+import { updateBiomeAtmosphere } from "@/client/biomes/create-biome-atmosphere";
+import { randomizeMatchScenario } from "@/client/biomes/match-scenario";
+import { createBiomeScene, type BiomeScene } from "@/client/biomes/create-biome-scene";
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/savanna/apply-savanna-ambience";
-import { savannaScenario } from "@/client/biomes/savanna/savanna-scenario";
 import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
 import {
   createDefaultKeyboardBindings,
@@ -615,98 +601,26 @@ document.body.prepend(renderer.domElement);
 
 const biomeWindTime = { value: 0 };
 let currentBiome: MatchBiome = readStoredBiome();
-let currentScenario: MatchScenario = savannaScenario;
-let biomeAtmosphere: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | null = null;
-let biomeAtmosphereConfig: BiomeAtmosphereConfig | null = null;
-let atmosphereParticleCount = 0;
-let scene: THREE.Scene;
 
-function createBiomeScene(
-  biome: MatchBiome,
-  scenarioOverride?: MatchScenario,
-): THREE.Scene {
+function buildBiomeScene(biome: MatchBiome, scenarioOverride?: BiomeScene["scenario"]): BiomeScene {
   const startedAtMilliseconds = performance.now();
-  const finishScene = (createdScene: THREE.Scene): THREE.Scene => {
-    recordJournalEntry(`Décor ${Math.round(performance.now() - startedAtMilliseconds)} ms`);
-    return createdScene;
-  };
-  biomeAtmosphere = null;
-  biomeAtmosphereConfig = null;
-  atmosphereParticleCount = 0;
-
-  const scenario = scenarioOverride ?? (
-    biome === "desert"
-      ? desertScenario
-      : biome === "forest"
-        ? forestScenario
-        : biome === "prairie"
-          ? prairieScenario
-          : savannaScenario
-  );
-  currentScenario = scenario;
-  renderer.domElement.dataset.concealmentZones = String(scenario.concealmentZones.length);
-
-  if (biome === "desert") {
-    const atmosphereConfig = desertPresentation.atmosphere;
-    biomeAtmosphereConfig = atmosphereConfig;
-    atmosphereParticleCount = atmosphereConfig.count;
-    const desertScene = createDesertEnvironment(
-      scenario,
-      desertPresentation,
-      undefined,
-      biomeWindTime,
-    );
-    biomeAtmosphere = createBiomeAtmosphere("desert", atmosphereConfig);
-    desertScene.add(biomeAtmosphere);
-    return finishScene(desertScene);
-  }
-
-  if (biome === "forest") {
-    const atmosphereConfig = forestPresentation.atmosphere;
-    biomeAtmosphereConfig = atmosphereConfig;
-    atmosphereParticleCount = atmosphereConfig.count;
-    const forestScene = createForestEnvironment(
-      scenario,
-      forestPresentation,
-      undefined,
-      biomeWindTime,
-    );
-    biomeAtmosphere = createBiomeAtmosphere("forest", atmosphereConfig);
-    forestScene.add(biomeAtmosphere);
-    return finishScene(forestScene);
-  }
-
-  if (biome === "prairie") {
-    const atmosphereConfig = prairiePresentation.atmosphere;
-    biomeAtmosphereConfig = atmosphereConfig;
-    atmosphereParticleCount = atmosphereConfig.count;
-    const prairieScene = createPrairieEnvironment(
-      scenario,
-      prairiePresentation,
-      undefined,
-      biomeWindTime,
-    );
-    biomeAtmosphere = createBiomeAtmosphere("prairie", atmosphereConfig);
-    prairieScene.add(biomeAtmosphere);
-    return finishScene(prairieScene);
-  }
-
-  const atmosphereConfig = savannaPresentation.atmosphere;
-  biomeAtmosphereConfig = atmosphereConfig;
-  atmosphereParticleCount = atmosphereConfig.count;
-  const savannaScene = createSavannaEnvironment(
-    scenario,
-    savannaPresentation,
-    biomeWindTime,
-  );
-  biomeAtmosphere = createBiomeAtmosphere("savanna", atmosphereConfig);
-  savannaScene.add(biomeAtmosphere);
-  return finishScene(savannaScene);
+  const result = createBiomeScene(biome, biomeWindTime, scenarioOverride);
+  renderer.domElement.dataset.biome = biome;
+  renderer.domElement.dataset.concealmentZones = String(result.scenario.concealmentZones.length);
+  renderer.domElement.dataset.atmosphereParticles = String(result.atmosphereParticleCount);
+  renderer.domElement.dataset.refugeX = String(result.scenario.refuge.x);
+  recordJournalEntry(`Décor ${Math.round(performance.now() - startedAtMilliseconds)} ms`);
+  return result;
 }
-scene = createBiomeScene(currentBiome);
-renderer.domElement.dataset.biome = currentBiome;
-renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
-renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+
+let currentBiomeScene = buildBiomeScene(currentBiome);
+let scene = currentBiomeScene.scene;
+
+function setBiomeScene(biome: MatchBiome, scenarioOverride?: BiomeScene["scenario"]): void {
+  currentBiomeScene = buildBiomeScene(biome, scenarioOverride);
+  scene = currentBiomeScene.scene;
+}
+
 ambienceSelect.disabled = currentBiome !== "savanna";
 applyRenderQualityMode(readStoredRenderQuality());
 applyAmbience(readStoredAmbience());
@@ -877,10 +791,7 @@ function selectBiome(biome: MatchBiome): void {
   }
 
   currentBiome = biome;
-  scene = createBiomeScene(currentBiome);
-  renderer.domElement.dataset.biome = currentBiome;
-  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
-  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+  setBiomeScene(currentBiome);
   disposeScene(previousScene);
   camera.position.set(0, 4.2, -11);
   camera.lookAt(0, 1, 0);
@@ -1237,7 +1148,7 @@ function startSelectedMatch(): void {
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
   const setup = selectedSetup();
-  const scenario = randomizeMatchScenario(currentScenario);
+  const scenario = randomizeMatchScenario(currentBiomeScene.scenario);
 
   // Validate and build the lightweight gameplay state before rebuilding the
   // biome scene or touching the current menu preview.
@@ -1258,10 +1169,7 @@ function startSelectedMatch(): void {
   playerModel && scene.remove(playerModel.group);
   aiModel && scene.remove(aiModel.group);
 
-  scene = createBiomeScene(currentBiome, scenario);
-  renderer.domElement.dataset.biome = currentBiome;
-  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
-  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+  setBiomeScene(currentBiome, scenario);
   applyRenderQualityMode(renderQualityMode);
   if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
   disposeScene(previousScene);
@@ -1384,10 +1292,7 @@ function returnToMenuScreen(): void {
   playerModel && scene.remove(playerModel.group);
   aiModel && scene.remove(aiModel.group);
 
-  scene = createBiomeScene(currentBiome);
-  renderer.domElement.dataset.biome = currentBiome;
-  renderer.domElement.dataset.atmosphereParticles = String(atmosphereParticleCount);
-  renderer.domElement.dataset.refugeX = String(currentScenario.refuge.x);
+  setBiomeScene(currentBiome);
   applyRenderQualityMode(renderQualityMode);
   if (currentBiome === "savanna") applyAmbience(ambienceSelect.value);
   disposeScene(previousScene);
@@ -1770,10 +1675,10 @@ function animate(timestamp: number): void {
       : Math.min(0.05, Math.max(0, (timestamp - lastAtmosphereTimestamp) / 1000));
   lastAtmosphereTimestamp = timestamp;
   const match = currentMatch();
-  if (biomeAtmosphere !== null && biomeAtmosphereConfig !== null) {
+  if (currentBiomeScene.atmosphere !== null && currentBiomeScene.atmosphereConfig !== null) {
     updateBiomeAtmosphere(
-      biomeAtmosphere,
-      biomeAtmosphereConfig,
+      currentBiomeScene.atmosphere,
+      currentBiomeScene.atmosphereConfig,
       atmosphereDelta,
       timestamp,
       { x: match?.player.x ?? 0, z: match?.player.z ?? 0 },
@@ -2291,9 +2196,9 @@ document.addEventListener("mousemove", (event: MouseEvent) => {
 window.addEventListener("resize", resize);
 window.addEventListener("pagehide", () => {
   renderer.setAnimationLoop(null);
-  if (biomeAtmosphere !== null) {
-    biomeAtmosphere.geometry.dispose();
-    biomeAtmosphere.material.dispose();
+  if (currentBiomeScene.atmosphere !== null) {
+    currentBiomeScene.atmosphere.geometry.dispose();
+    currentBiomeScene.atmosphere.material.dispose();
   }
   if (flairTrail !== null) disposeFlairTrail(flairTrail);
   matchAudio.dispose();
