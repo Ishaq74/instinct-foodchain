@@ -1,4 +1,4 @@
-> **Portée historique :** cet audit décrit les règles observées dans le prototype monolithique au moment de son inventaire. Il sert de référence de caractérisation et de comparaison. Il ne signifie pas que ces règles sont absentes du pilote : une grande partie est maintenant implémentée dans `src/core/` et utilisée par l'application `index.html`. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [l'audit de parité](04-function-parity.md).
+> **Portée historique :** cet audit décrit les règles observées dans le prototype monolithique au moment de son inventaire. Il sert de référence de caractérisation et de comparaison. Il ne signifie pas que ces règles sont absentes du applicatione : une grande partie est maintenant implémentée dans `src/core/` et utilisée par l'application `index.html`. Pour l'état courant, lire [docs/project-status.md](../project-status.md) et [l'audit de parité](04-function-parity.md).
 
 > Le prototype historique observé lors de cet audit est désormais conservé sous `prototype.html`. Les références à son ancien nom sont historiques.
 
