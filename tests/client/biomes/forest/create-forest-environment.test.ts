@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createForestEnvironment } from "@/client/biomes/forest/create-forest-environment";
 import { forestPresentation } from "@/client/biomes/forest/forest-presentation";
-import { forestScenario } from "@/client/biomes/forest/forest-match";
+import { forestScenario } from "@/client/biomes/forest/forest-scenario";
 
 describe("createForestEnvironment", () => {
   it("builds the forest floor, canopy, understory, fallen wood and refuge", () => {
