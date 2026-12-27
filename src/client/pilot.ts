@@ -1244,8 +1244,6 @@ function startPilot(): void {
   touch.reset();
   keyboard.consumeOneShot();
   keyboard.consumeViewToggleRequest();
-  matchAudio.resume();
-
   const setup = selectedSetup();
   const scenario = randomizePilotScenario(currentScenario);
 
@@ -1255,6 +1253,7 @@ function startPilot(): void {
     { ...setup, difficulty: difficultySelect.value as PilotDifficulty },
     scenario,
   );
+  matchAudio.resume();
   const previousScene = scene;
 
   if (flairTrail !== null) {
@@ -1278,11 +1277,17 @@ function startPilot(): void {
 
   flairTrail = createFlairTrail(match.playerDefinition.role);
   scene.add(flairTrail);
-  if (playerModel === null || playerModel.group.name !== `animal-model-${match.playerDefinition.id}`) {
+  if (
+    playerModel === null ||
+    playerModel.group.name !== `animal-model-${match.playerDefinition.id}`
+  ) {
     playerModel?.dispose();
     playerModel = createAnimalModel(match.playerDefinition.id);
   }
-  if (aiModel === null || aiModel.group.name !== `animal-model-${match.aiDefinition.id}`) {
+  if (
+    aiModel === null ||
+    aiModel.group.name !== `animal-model-${match.aiDefinition.id}`
+  ) {
     aiModel?.dispose();
     aiModel = createAnimalModel(match.aiDefinition.id);
   }
