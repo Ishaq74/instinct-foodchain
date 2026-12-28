@@ -58,7 +58,7 @@ import {
   createKeyboardMovementKeys,
   KEYBOARD_ACTIONS,
   normalizeKeyboardBindings,
-  readLegacyKeyboardBindings,
+  readKeyboardBindingsPreference,
   rebindKeyboardAction,
   resolveKeyboardCode,
   type KeyboardActionId,
@@ -622,13 +622,10 @@ function readStoredLanguage(): ApplicationLanguage {
 }
 
 function readStoredKeyboardBindings(): KeyboardBindings {
-  try {
-    const stored = localStorage.getItem(KEYBOARD_BINDINGS_STORAGE_KEY);
-    if (stored !== null) return normalizeKeyboardBindings(JSON.parse(stored));
-  } catch {
-    // Fall through to the prototype preference object.
-  }
-  return readLegacyKeyboardBindings(legacyPreferences);
+  return readKeyboardBindingsPreference(
+    () => localStorage.getItem(KEYBOARD_BINDINGS_STORAGE_KEY),
+    legacyPreferences,
+  );
 }
 
 let keyboardBindings = readStoredKeyboardBindings();
