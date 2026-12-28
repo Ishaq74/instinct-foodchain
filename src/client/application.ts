@@ -24,6 +24,7 @@ import {
 } from "@/client/keyboard-match-input";
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { readLegacyPreferences } from "@/client/read-legacy-preferences";
+import { readMatchSelection } from "@/client/read-match-selection";
 import { combineMatchInputSnapshots } from "@/client/combine-match-input-snapshots";
 import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
@@ -239,31 +240,10 @@ function updateDangerVignette(distance: number | null, playerRole?: AnimalRole):
   dangerVignette.style.boxShadow = `inset 0 0 ${blur}px ${color}`;
 }
 
-interface StoredMatchSelection {
-  readonly playerRole: AnimalRole;
-  readonly playerSpecies?: AnimalSpeciesId;
-  readonly aiSpecies?: AnimalSpeciesId;
-}
-
-function readStoredMatchSelection(): StoredMatchSelection {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(MATCH_SELECTION_STORAGE_KEY) ?? "null");
-    if (raw === null || typeof raw !== "object") return { playerRole: "prey" };
-    const value = raw as Record<string, unknown>;
-    const isSpecies = (candidate: unknown): candidate is AnimalSpeciesId =>
-      typeof candidate === "string" &&
-      Object.prototype.hasOwnProperty.call(animalCatalog, candidate);
-    return {
-      playerRole: value.playerRole === "predator" ? "predator" : "prey",
-      ...(isSpecies(value.playerSpecies) ? { playerSpecies: value.playerSpecies } : {}),
-      ...(isSpecies(value.aiSpecies) ? { aiSpecies: value.aiSpecies } : {}),
-    };
-  } catch {
-    return { playerRole: "prey" };
-  }
-}
-
-const storedMatchSelection = readStoredMatchSelection();
+const storedMatchSelection = readMatchSelection(
+  () => localStorage.getItem(MATCH_SELECTION_STORAGE_KEY),
+  (species) => Object.prototype.hasOwnProperty.call(animalCatalog, species),
+);
 let playerRole: AnimalRole = storedMatchSelection.playerRole;
 type PauseView = "menu" | "options";
 let pauseView: PauseView = "menu";
