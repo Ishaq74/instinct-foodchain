@@ -180,3 +180,15 @@ Les replis sont volontairement différents et préservés :
 - ombres : valeur actuelle valide, sinon ancienne valeur numérique avec seuil inclusif de `0.5` ; cette migration reste appliquée même si la lecture actuelle déclenche une exception.
 
 Le test `tests/client/read-graphics-preferences.test.ts` couvre les priorités, valeurs absentes/invalides, seuils et exceptions de stockage, y compris le fait de ne pas consulter inutilement les anciennes valeurs. Aucun réglage visuel ni effet runtime n'a été déplacé.
+
+
+## 4 octies. Huitième extraction — lecture des raccourcis clavier persistés
+
+La lecture des raccourcis enregistrés est maintenant portée par `readKeyboardBindingsPreference` dans le module de domaine existant `src/client/keyboard-bindings.ts`. Aucun nouveau fichier n'est nécessaire : validation, normalisation, import du format historique et chargement des préférences relèvent tous du domaine des raccourcis.
+
+Le comportement est préservé précisément :
+- une valeur JSON persistée non nulle est normalisée et prioritaire ;
+- une valeur absente, un JSON invalide ou une exception de stockage déclenche le repli vers les préférences historiques ;
+- un JSON valide mais incomplet ou non conforme est normalisé en raccourcis par défaut, sans basculer vers l'ancien format.
+
+Le test existant `tests/client/keyboard-bindings.test.ts` couvre désormais ces chemins. La gestion des événements clavier, l'affichage des touches et la sauvegarde restent dans `application.ts`.
