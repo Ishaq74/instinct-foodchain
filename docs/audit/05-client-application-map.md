@@ -166,3 +166,17 @@ Dernière étape seulement. Elle coordonne simulation, audio, caméra, animation
 ## 7. Décision
 
 Le prochain lot ne doit pas être un découpage massif de `application.ts`. Continuer par une responsabilité pure et testable, puis une seule frontière DOM/renderer à la fois. Si une extraction ne réduit pas le couplage ou ne permet pas de tester une règle isolément, ne pas la faire.
+
+
+## 4 septies. Septième extraction — lecture des préférences graphiques
+
+Les lectures persistées de la qualité de rendu, de l'ambiance et des ombres sont regroupées dans `src/client/read-graphics-preferences.ts`. Elles partagent le même domaine fonctionnel (préférences graphiques), mais conservent leurs règles de migration distinctes.
+
+Le module reçoit des fonctions de lecture plutôt que d'accéder directement à `localStorage` ou à l'objet historique. Les fonctions d'application restent dans `application.ts`, car elles modifient respectivement les contrôles, le renderer et la scène.
+
+Les replis sont volontairement différents et préservés :
+- qualité : valeur actuelle valide, sinon ancienne valeur valide, sinon `auto` ; une exception de stockage donne directement `auto` sans lire l'ancienne valeur ;
+- ambiance : valeur actuelle valide, sinon ancienne valeur (`dusk`/`night`, toute autre valeur donnant `day`) ; une exception de stockage donne directement `day` sans migration ;
+- ombres : valeur actuelle valide, sinon ancienne valeur numérique avec seuil inclusif de `0.5` ; cette migration reste appliquée même si la lecture actuelle déclenche une exception.
+
+Le test `tests/client/read-graphics-preferences.test.ts` couvre les priorités, valeurs absentes/invalides, seuils et exceptions de stockage, y compris le fait de ne pas consulter inutilement les anciennes valeurs. Aucun réglage visuel ni effet runtime n'a été déplacé.
