@@ -57,7 +57,6 @@ import {
   createDefaultKeyboardBindings,
   createKeyboardMovementKeys,
   KEYBOARD_ACTIONS,
-  normalizeKeyboardBindings,
   readKeyboardBindingsPreference,
   rebindKeyboardAction,
   resolveKeyboardCode,
