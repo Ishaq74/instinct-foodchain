@@ -3,6 +3,7 @@ import {
   createDefaultKeyboardBindings,
   createKeyboardMovementKeys,
   normalizeKeyboardBindings,
+  readKeyboardBindingsPreference,
   readLegacyKeyboardBindings,
   rebindKeyboardAction,
   resolveKeyboardCode,
@@ -57,4 +58,36 @@ describe("keyboard bindings", () => {
     expect(bindings.left).toEqual({ code: "KeyJ", label: "J" });
     expect(bindings.backward).toEqual({ code: "KeyS", label: "S" });
   });
+  it("prefers valid stored bindings over legacy prototype bindings", () => {
+    const stored = JSON.stringify({
+      forward: { code: "KeyI", label: "I" },
+    });
+    const legacy = { bind: { KeyW: "KeyJ" }, lab: { KeyW: "J" } };
+
+    expect(readKeyboardBindingsPreference(() => stored, legacy).forward).toEqual({
+      code: "KeyI",
+      label: "I",
+    });
+  });
+
+  it("falls back to legacy bindings when storage is empty, invalid, or unavailable", () => {
+    const legacy = { bind: { KeyW: "KeyJ" }, lab: { KeyW: "J" } };
+    const expected = { code: "KeyJ", label: "J" };
+
+    expect(readKeyboardBindingsPreference(() => null, legacy).forward).toEqual(expected);
+    expect(readKeyboardBindingsPreference(() => "{", legacy).forward).toEqual(expected);
+    expect(
+      readKeyboardBindingsPreference(() => { throw new Error("unavailable"); }, legacy).forward,
+    ).toEqual(expected);
+  });
+
+  it("keeps the existing default normalization for valid but incomplete stored data", () => {
+    const bindings = readKeyboardBindingsPreference(() => "null", {
+      bind: { KeyW: "KeyJ" },
+      lab: { KeyW: "J" },
+    });
+
+    expect(bindings.forward).toEqual({ code: "KeyW", label: "Z" });
+  });
+
 });
