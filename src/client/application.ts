@@ -30,7 +30,7 @@ import { combineMatchInputSnapshots } from "@/client/combine-match-input-snapsho
 import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
 import { createAnimalModel, type AnimalModel } from "@/client/animals/create-animal-model";
-import { animalPresentation, getAnimalStealthRating } from "@/client/animals/animal-presentation";
+import { animalPresentation, getAnimalStatRatings } from "@/client/animals/animal-presentation";
 import {
   createFlairTrail,
   disposeFlairTrail,
@@ -881,11 +881,11 @@ function renderAnimalStats(
     stealth: HTMLElement;
   },
 ): void {
-  const animal = animalCatalog[speciesId];
-  renderAnimalRating(elements.speed, animal.sprintSpeed / 4.2);
-  renderAnimalRating(elements.stamina, 40 / animal.staminaDrain);
-  renderAnimalRating(elements.perception, animal.visionRange / 18);
-  renderAnimalRating(elements.stealth, getAnimalStealthRating(speciesId));
+  const ratings = getAnimalStatRatings(speciesId);
+  renderAnimalRating(elements.speed, ratings.speed);
+  renderAnimalRating(elements.stamina, ratings.stamina);
+  renderAnimalRating(elements.perception, ratings.perception);
+  renderAnimalRating(elements.stealth, ratings.stealth);
 }
 
 function renderBiomeChoices(): void {
