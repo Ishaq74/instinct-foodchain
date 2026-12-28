@@ -31,7 +31,7 @@ describe("readMatchSelection", () => {
     )).toEqual({ playerRole: "prey" });
   });
 
-  it.each([null, "null", '"text"', "42", "[1,2]", "{"]) (
+  it.each([null, "null", '"text"', "42", "[1,2]", "{"])(
     "returns the default selection for malformed or non-object data: %s",
     (stored) => {
       expect(readMatchSelection(() => stored, isKnownSpecies)).toEqual({ playerRole: "prey" });
