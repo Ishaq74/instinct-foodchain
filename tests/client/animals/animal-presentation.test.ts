@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { animalCatalog } from "@/core/data/animals";
-import { animalPresentation, getAnimalStatRatings, getAnimalStealthRating } from "@/client/animals/animal-presentation";
+import {
+  animalPresentation,
+  getAnimalStatRatings,
+  getAnimalStealthRating,
+} from "@/client/animals/animal-presentation";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 
 const speciesIds: readonly AnimalSpeciesId[] = [
