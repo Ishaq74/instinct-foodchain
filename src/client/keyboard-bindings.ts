@@ -90,6 +90,20 @@ export function normalizeKeyboardBindings(value: unknown): KeyboardBindings {
   return normalized;
 }
 
+/** Reads persisted bindings first, falling back to the prototype format. */
+export function readKeyboardBindingsPreference(
+  readValue: () => string | null,
+  legacyPreferences: unknown,
+): KeyboardBindings {
+  try {
+    const stored = readValue();
+    if (stored !== null) return normalizeKeyboardBindings(JSON.parse(stored));
+  } catch {
+    // Fall through to the prototype preference object.
+  }
+  return readLegacyKeyboardBindings(legacyPreferences);
+}
+
 /** Reassigns a key and swaps the previous binding when another action used it. */
 export function rebindKeyboardAction(
   bindings: KeyboardBindings,
