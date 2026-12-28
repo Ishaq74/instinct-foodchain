@@ -18,8 +18,9 @@ describe("readRenderQualityPreference", () => {
     ["high", "high"],
     ["invalid", "auto"],
     [null, "auto"],
-  ] as const)("uses legacy quality %s when current value is %s", (legacy, expected) => {
+  ] as const)("maps legacy quality %s to %s", (legacy, expected) => {
     expect(readRenderQualityPreference(() => null, () => legacy)).toBe(expected);
+    expect(readRenderQualityPreference(() => "invalid", () => legacy)).toBe(expected);
   });
 
   it("uses automatic quality and skips migration when storage throws", () => {
@@ -44,6 +45,7 @@ describe("readAmbiencePreference", () => {
     [null, "day"],
   ] as const)("maps legacy ambience %s to %s", (legacy, expected) => {
     expect(readAmbiencePreference(() => null, () => legacy)).toBe(expected);
+    expect(readAmbiencePreference(() => "invalid", () => legacy)).toBe(expected);
   });
 
   it("uses day and skips legacy migration when storage throws", () => {
