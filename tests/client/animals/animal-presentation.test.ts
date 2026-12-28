@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { animalPresentation, getAnimalStealthRating } from "@/client/animals/animal-presentation";
+import { animalCatalog } from "@/core/data/animals";
+import { animalPresentation, getAnimalStatRatings, getAnimalStealthRating } from "@/client/animals/animal-presentation";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 
 const speciesIds: readonly AnimalSpeciesId[] = [
@@ -49,5 +50,17 @@ describe("animalPresentation", () => {
 
     expect(getAnimalStealthRating("fox")).toBe(3);
     expect(getAnimalStealthRating("falcon")).toBe(5);
+  });
+
+  it("calculates the four animal card ratings from the existing presentation formulas", () => {
+    for (const speciesId of speciesIds) {
+      const animal = animalCatalog[speciesId];
+      expect(getAnimalStatRatings(speciesId)).toEqual({
+        speed: Math.min(5, Math.max(1, Math.round(animal.sprintSpeed / 4.2))),
+        stamina: Math.min(5, Math.max(1, Math.round(40 / animal.staminaDrain))),
+        perception: Math.min(5, Math.max(1, Math.round(animal.visionRange / 18))),
+        stealth: getAnimalStealthRating(speciesId),
+      });
+    }
   });
 });
