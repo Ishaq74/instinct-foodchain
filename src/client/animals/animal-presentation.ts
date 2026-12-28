@@ -1,3 +1,4 @@
+import { animalCatalog } from "@/core/data/animals";
 import type { AnimalSpeciesId } from "@/core/types/animal";
 
 /**
@@ -38,4 +39,23 @@ export function getAnimalStealthRating(speciesId: AnimalSpeciesId): number {
     5,
     Math.max(1, Math.round(2.6 / animalPresentation[speciesId].eyeHeight)),
   );
+}
+
+/** Returns the four bounded ratings displayed on an animal selection card. */
+export function getAnimalStatRatings(speciesId: AnimalSpeciesId): {
+  speed: number;
+  stamina: number;
+  perception: number;
+  stealth: number;
+} {
+  const animal = animalCatalog[speciesId];
+  const rating = (value: number): number =>
+    Math.min(5, Math.max(1, Math.round(value)));
+
+  return {
+    speed: rating(animal.sprintSpeed / 4.2),
+    stamina: rating(40 / animal.staminaDrain),
+    perception: rating(animal.visionRange / 18),
+    stealth: getAnimalStealthRating(speciesId),
+  };
 }
