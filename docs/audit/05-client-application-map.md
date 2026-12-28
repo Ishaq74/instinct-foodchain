@@ -1,7 +1,7 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 28 décembre 2026.
-Fichier étudié : `src/client/application.ts` (2 137 lignes après la sixième extraction).
+Fichier étudié : `src/client/application.ts` (2 115 lignes après la neuvième extraction).
 Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent le commit indiqué ; elles doivent être recalées après chaque extraction.
 
 ## 1. Diagnostic
@@ -192,3 +192,12 @@ Le comportement est préservé précisément :
 - un JSON valide mais incomplet ou non conforme est normalisé en raccourcis par défaut, sans basculer vers l'ancien format.
 
 Le test existant `tests/client/keyboard-bindings.test.ts` couvre désormais ces chemins. La gestion des événements clavier, l'affichage des touches et la sauvegarde restent dans `application.ts`.
+
+
+## 4 nonies. Neuvième extraction — calcul des notes des fiches animales
+
+Les quatre notes visibles sur les fiches de sélection (vitesse, endurance, perception et discrétion) étaient calculées directement dans `application.ts`. Les formules sont maintenant regroupées dans `getAnimalStatRatings`, au sein du module existant `src/client/animals/animal-presentation.ts`, qui porte déjà les données de présentation propres aux espèces et la note de discrétion.
+
+Le module retourne les quatre notes bornées entre 1 et 5. Les formules et constantes historiques sont inchangées : vitesse divisée par 4,2 ; endurance calculée avec 40 divisé par la consommation ; perception avec la portée visuelle divisée par 18 ; discrétion selon la formule existante fondée sur la hauteur des yeux.
+
+`application.ts` conserve uniquement la mise à jour des éléments DOM et leur rendu. Le test `tests/client/animals/animal-presentation.test.ts` vérifie les quatre valeurs pour toutes les espèces du catalogue, en s'appuyant sur les mêmes données Core. Aucun attribut du catalogue, paramètre de gameplay ou rendu visuel n'est modifié.
