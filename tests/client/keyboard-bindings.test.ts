@@ -58,6 +58,7 @@ describe("keyboard bindings", () => {
     expect(bindings.left).toEqual({ code: "KeyJ", label: "J" });
     expect(bindings.backward).toEqual({ code: "KeyS", label: "S" });
   });
+
   it("prefers valid stored bindings over legacy prototype bindings", () => {
     const stored = JSON.stringify({
       forward: { code: "KeyI", label: "I" },
@@ -89,5 +90,4 @@ describe("keyboard bindings", () => {
 
     expect(bindings.forward).toEqual({ code: "KeyW", label: "Z" });
   });
-
 });
