@@ -48,6 +48,12 @@ import { createBiomeScene, type BiomeScene } from "@/client/biomes/create-biome-
 import { applySavannaAmbience, type SavannaAmbience } from "@/client/biomes/savanna/apply-savanna-ambience";
 import { createAdaptiveRenderQualityController } from "@/client/graphics/adaptive-render-quality";
 import {
+  readAmbiencePreference,
+  readRenderQualityPreference,
+  readShadowPreference,
+  type RenderQualityMode,
+} from "@/client/read-graphics-preferences";
+import {
   createDefaultKeyboardBindings,
   createKeyboardMovementKeys,
   KEYBOARD_ACTIONS,
@@ -271,7 +277,6 @@ function readStoredBiome(): MatchBiome {
   }
 }
 const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
-type RenderQualityMode = "auto" | "low" | "high";
 let renderQualityMode: RenderQualityMode = "auto";
 let language: ApplicationLanguage = readStoredLanguage();
 let cameraSensitivity = 1;
@@ -440,17 +445,11 @@ function readLegacyNumber(key: "vol" | "sens" | "diff" | "expo" | "shadow", fall
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
-function readLegacyAmbience(): SavannaAmbience {
-  const value = legacyPreferences.amb;
-  return value === "dusk" || value === "night" ? value : "day";
-}
-
 function readStoredAmbience(): SavannaAmbience {
-  try {
-    const stored = localStorage.getItem(AMBIENCE_STORAGE_KEY);
-    if (stored === "day" || stored === "dusk" || stored === "night") return stored;
-  } catch { return "day"; }
-  return readLegacyAmbience();
+  return readAmbiencePreference(
+    () => localStorage.getItem(AMBIENCE_STORAGE_KEY),
+    () => legacyPreferences.amb,
+  );
 }
 
 function applyAmbience(value: string): void {
@@ -471,11 +470,10 @@ function applyExposure(value: number): void {
 }
 
 function readStoredShadows(): "on" | "off" {
-  try {
-    const stored = localStorage.getItem(SHADOWS_STORAGE_KEY);
-    if (stored === "on" || stored === "off") return stored;
-  } catch { return readLegacyNumber("shadow", 1) >= 0.5 ? "on" : "off"; }
-  return readLegacyNumber("shadow", 1) >= 0.5 ? "on" : "off";
+  return readShadowPreference(
+    () => localStorage.getItem(SHADOWS_STORAGE_KEY),
+    () => readLegacyNumber("shadow", 1),
+  );
 }
 
 function applyShadows(value: string): void {
@@ -485,18 +483,10 @@ function applyShadows(value: string): void {
   try { localStorage.setItem(SHADOWS_STORAGE_KEY, enabled ? "on" : "off"); } catch { /* Session-only when storage is unavailable. */ }
 }
 function readStoredRenderQuality(): RenderQualityMode {
-  try {
-    const stored = localStorage.getItem(RENDER_QUALITY_STORAGE_KEY);
-    if (stored === "auto" || stored === "low" || stored === "high") return stored;
-
-    const legacyQuality = legacyPreferences.q;
-    if (legacyQuality === "auto" || legacyQuality === "low" || legacyQuality === "high") {
-      return legacyQuality;
-    }
-  } catch {
-    // Use automatic quality when storage is unavailable or malformed.
-  }
-  return "auto";
+  return readRenderQualityPreference(
+    () => localStorage.getItem(RENDER_QUALITY_STORAGE_KEY),
+    () => legacyPreferences.q,
+  );
 }
 
 function readStoredAudioVolume(): number {
