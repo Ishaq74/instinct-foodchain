@@ -1,7 +1,7 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
 Date de lecture : 28 décembre 2026.
-Fichier étudié : `src/client/application.ts` (2 115 lignes après la neuvième extraction).
+Fichier étudié : `src/client/application.ts` (2 123 lignes après la neuvième extraction).
 Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent le commit indiqué ; elles doivent être recalées après chaque extraction.
 
 ## 1. Diagnostic
