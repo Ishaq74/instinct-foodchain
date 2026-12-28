@@ -25,6 +25,7 @@ import {
 import { TouchMatchInput } from "@/client/touch-match-input";
 import { readLegacyPreferences } from "@/client/read-legacy-preferences";
 import { readMatchSelection } from "@/client/read-match-selection";
+import { readMatchDifficulty, type MatchDifficulty } from "@/client/read-match-difficulty";
 import { combineMatchInputSnapshots } from "@/client/combine-match-input-snapshots";
 import { createMatch } from "@/client/biomes/create-match";
 import { getMatchSpeciesOptions } from "@/client/biomes/get-match-species-options";
@@ -270,7 +271,6 @@ function readStoredBiome(): MatchBiome {
   }
 }
 const KEYBOARD_BINDINGS_STORAGE_KEY = "instinct.client.input.bindings";
-type MatchDifficulty = "easy" | "normal" | "hard";
 type RenderQualityMode = "auto" | "low" | "high";
 let renderQualityMode: RenderQualityMode = "auto";
 let language: ApplicationLanguage = readStoredLanguage();
@@ -408,17 +408,10 @@ function readStoredNumber(key: string, fallback: number, minimum: number, maximu
 }
 
 function readStoredDifficulty(): MatchDifficulty {
-  try {
-    const stored = localStorage.getItem(AI_DIFFICULTY_STORAGE_KEY);
-    if (stored === "easy" || stored === "hard" || stored === "normal") return stored;
-  } catch {
-    return "normal";
-  }
-
-  const legacyDifficulty = readLegacyNumber("diff", 1);
-  if (legacyDifficulty <= 0.85) return "easy";
-  if (legacyDifficulty >= 1.12) return "hard";
-  return "normal";
+  return readMatchDifficulty(
+    () => localStorage.getItem(AI_DIFFICULTY_STORAGE_KEY),
+    readLegacyNumber("diff", 1),
+  );
 }
 
 function applyCameraSensitivity(value: number): void {
