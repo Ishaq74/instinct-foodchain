@@ -1,7 +1,7 @@
 # Audit 05 — Carte des responsabilités de l'application Client
 
-Date de lecture : 27 décembre 2026.
-Fichier étudié : `src/client/application.ts` (2 144 lignes au commit `6120a28a1d759e6a198255f710565845a155023b`).
+Date de lecture : 28 décembre 2026.
+Fichier étudié : `src/client/application.ts` (2 137 lignes après la sixième extraction).
 Portée : audit statique des imports, fonctions, états partagés et points d'entrée. Ce document ne prétend pas mesurer les performances runtime. Les plages ci-dessous décrivent le commit indiqué ; elles doivent être recalées après chaque extraction.
 
 ## 1. Diagnostic
@@ -32,15 +32,15 @@ L'application orchestre ces modules ; il ne faut pas réimplémenter leurs respo
 | Zone actuelle | Responsabilités | Couplages principaux |
 |---|---|---|
 | Imports et éléments DOM (1–186) | composition et résolution des éléments HTML | DOM, modules de tous les domaines |
-| Journal et préférences persistées (187–514, 628–655) | diagnostic, lecture des préférences, migration historique, réglages audio/vidéo, langue et raccourcis | DOM, renderer, navigateur, audio, modules de lecture |
-| Renderer et composition du biome (515–627) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
-| État de match, sélection et prévisualisation (688–1047) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
-| Messages, panneaux et transitions (1048–1299) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
-| HUD et rendu des modèles (1300–1531) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
-| Adaptation des entrées et diagnostics (1532–1597) | fusion des snapshots clavier/tactile, overlay développeur et métriques | adaptateurs clavier/tactile, renderer, état de match |
-| Boucle de rendu (1598–1803) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
-| Réglages et événements de menu (1804–1997) | resize, options, sélection et application des paramètres | DOM, préférences, Application |
-| Listeners clavier/tactile et cycle de vie (1998–2144) | pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
+| Journal et préférences persistées (187–511, 621–648) | diagnostic, lecture des préférences, migration historique, réglages audio/vidéo, langue et raccourcis | DOM, renderer, navigateur, audio, modules de lecture |
+| Renderer et composition du biome (512–620) | initialisation WebGL, qualité adaptative, sélection du scénario et construction de la scène | renderer, temps, journal, module biome |
+| État de match, sélection et prévisualisation (681–1040) | état applicatif, espèce, rôle, biome, cartes et modèles menu | Core catalog, DOM, modèles, scène |
+| Messages, panneaux et transitions (1041–1292) | HUD de menu, démarrage, pause, reprise, retour menu | Application, audio, modèles, scène, DOM |
+| HUD et rendu des modèles (1293–1524) | perception affichée, caméra, animations, flair et événements de frame | état Core, Three.js, audio, effets |
+| Adaptation des entrées et diagnostics (1525–1590) | fusion des snapshots clavier/tactile, overlay développeur et métriques | adaptateurs clavier/tactile, renderer, état de match |
+| Boucle de rendu (1591–1796) | progression simulation, animation, audio, caméra, rendu | presque tous les domaines |
+| Réglages et événements de menu (1797–1990) | resize, options, sélection et application des paramètres | DOM, préférences, Application |
+| Listeners clavier/tactile et cycle de vie (1991–2137) | pointeurs, clavier, blur, visibilité, pagehide et démarrage | DOM, entrées, renderer, Application, audio |
 
 ## 4. Première extraction réalisée
 
@@ -111,6 +111,20 @@ La fonction `readMatchSelection` est maintenant isolée dans `src/client/read-ma
 Le test `tests/client/read-match-selection.test.ts` couvre une sélection valide, le rôle inconnu, les espèces inconnues ou mal typées, les valeurs absentes/non objet, le JSON invalide et l'échec d'accès au stockage.
 
 La règle de repli reste identique : rôle `prey` par défaut, espèces omises lorsqu'elles ne sont pas reconnues. La persistance, le catalogue, les options affichées et les transitions de match ne sont pas déplacés ni modifiés.
+
+
+## 4 sexies. Sixième extraction réalisée — migration de la difficulté
+
+La lecture de la difficulté mélangeait l'accès au stockage récent et la conversion de l'ancienne préférence numérique `diff`. Cette règle est maintenant isolée dans `src/client/read-match-difficulty.ts` ; le module reçoit un lecteur de la valeur actuelle et la valeur historique déjà lue.
+
+La priorité est conservée à l'identique :
+- `easy`, `normal` ou `hard` enregistrés sont prioritaires ;
+- si la valeur actuelle est absente ou invalide, une ancienne valeur inférieure ou égale à 0,85 donne `easy`, une valeur supérieure ou égale à 1,12 donne `hard`, sinon `normal` ;
+- si la lecture du stockage récent déclenche une exception, le résultat reste directement `normal`, sans migration.
+
+Le type `MatchDifficulty` est exporté par ce module et réutilisé par l'application. Le test `tests/client/read-match-difficulty.test.ts` vérifie les trois valeurs récentes, les deux seuils inclusifs, les intervalles intermédiaires, l'absence/invalidité de la valeur actuelle et l'exception de stockage.
+
+Aucun contrôle DOM, réglage IA en cours de partie, seuil de difficulté ou comportement de simulation n'a été modifié.
 
 ## 5. Ordre recommandé pour les extractions suivantes
 
